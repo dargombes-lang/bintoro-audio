@@ -1,87 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GP Digital Mixer - Langkah 4</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Roboto, monospace;
+    }
 
-.channel-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: flex-start;
-}
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #0f1115;
+      color: #e5e7eb;
+    }
 
-.channel-strip {
-  width: 132px;
-  background: #222630;
-  border: 1px solid #353b4a;
-  border-radius: 8px;
-  padding: 10px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
+    .top-panel {
+      max-width: 960px;
+      margin: 0 auto 16px;
+      padding: 14px 18px;
+      background: #181b22;
+      border: 1px solid #2b303c;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-.ch-badge {
-  width: 100%;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 0;
-  border-radius: 4px;
-  background: #14171d;
-  color: #93c5fd;
-}
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
 
-.fader-box {
-  height: 156px;
-  width: 100%;
-  background: #14171d;
-  border: 1px solid #2a2f3b;
-  border-radius: 6px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
+    .lcd-box {
+      background: #09131d;
+      color: #38bdf8;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      min-width: 260px;
+    }
 
-input[type="range"].ch-fader {
-  width: 136px;
-  transform: rotate(-90deg);
-  cursor: ns-resize;
-}
+    .controls-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-.db-label {
-  width: 90%;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: #38bdf8;
-  background: #0d1520;
-  padding: 4px;
-  border-radius: 4px;
-}
+    .btn-power,
+    .btn-tone {
+      border: none;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: #2563eb;
+    }
 
-.btn-mute {
-  width: 90%;
-  padding: 6px 0;
-  border: 1px solid #4b5563;
-  border-radius: 4px;
-  background: #181b22;
-  color: #e5e7eb;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
+    .btn-power.is-on {
+      background: #16a34a;
+    }
 
-.btn-mute.is-muted {
-  background: #dc2626;
-  border-color: #f87171;
-  color: #ffffff;
-}
+    .btn-tone {
+      background: #374151;
+    }
 
-.ch-name-input {
-  width: 90%;
-  padding: 5px 6px;
-  border-radius: 4px;
-  border: 1px solid #374151;
-  background: #111318;
-  color: #f9fafb;
-  font-size: 11px;
-  text-align: center;
-}
+    .btn-tone.is-active {
+      background: #d97706;
+      color: #111827;
+    }
+
+    #mixer-root {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+      background: #181b22;
+      border: 1px solid #2b303c;
+      border-radius: 8px;
+      min-height: 140px;
+    }
+
+    .channel-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .channel-strip {
+      width: 148px;
+      background: #222630;
+      border: 1px solid #353b4a;
+      border-radius: 8px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ch-badge {
+      width: 100%;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 0;
+      border-radius: 4px;
+      background: #14171d;
+      color: #93c5fd;
+    }
+
+    .load-label {
+      width: 92%;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 6px;
+      border-radius: 4px;
+      background: #2b313e;
+      color: #e5e7eb;
+      cursor: pointer;
+      border: 1px solid #424a5e;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .fader-meter-row {
+      width: 100%;
+      height: 160px;
+      background: #14171d;
+      border: 1px solid #2a2f3b;
+      border-radius: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 6px;
+    }
+
+    input[type="range"].ch-fader {
+      width: 132px;
+      transform: rotate(-90deg);
+      cursor: ns-resize;
+    }
+
+    .vu-bar-bg {
+      width: 12px;
+      height: 136px;
+      background: #090b0e;
+      border-radius: 3px;
+      padding: 2px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .vu-bar-fill {
+      width: 100%;
+      height: 0%;
+      border-radius: 2px;
+      background: linear-gradient(to top, #22c55e 0%, #eab308 75%, #ef4444 100%);
+      transition: height 0.05s linear;
+    }
+
+    .db-label {
+      width: 92%;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #38bdf8;
+      background: #0d1520;
+      padding: 4px;
+      border-radius: 4px;
+    }
+
+    .btn-mute {
+      width: 92%;
+      padding: 6px 0;
+      border: 1px solid #4b5563;
+      border-radius: 4px;
+      background: #181b22;
+      color: #e5e7eb;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mute.is-muted {
+      background: #dc2626;
+      border-color: #f87171;
+      color: #ffffff;
+    }
+
+    .ch-name-input {
+      width: 92%;
+      padding: 5px 6px;
+      border-radius: 4px;
+      border: 1px solid #374151;
+      background: #111318;
+      color: #f9fafb;
+      font-size: 11px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-panel">
+    <div>
+      <div class="brand-title">GP MIXER PROTOTYPE</div>
+      <div style="font-size: 12px; color: #9ca3af;">Web Audio API, Test Tone &amp; VU Meter</div>
+    </div>
+
+    <div class="lcd-box" id="lcd-status">
+      ENGINE: OFF — Klik Power lalu Test Tone atau Load Audio
+    </div>
+
+    <div class="controls-group">
+      <button class="btn-power" id="btn-power" type="button">POWER ENGINE: OFF</button>
+      <button class="btn-tone" id="btn-tone" type="button">TEST TONE: OFF</button>
+    </div>
+  </header>
+
+  <main id="mixer-root"></main>
+
+  <script src="app.js"></script>
+</body>
+</html>
