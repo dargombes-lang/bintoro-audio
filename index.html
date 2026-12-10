@@ -1,1 +1,87 @@
 
+.channel-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.channel-strip {
+  width: 132px;
+  background: #222630;
+  border: 1px solid #353b4a;
+  border-radius: 8px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ch-badge {
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 0;
+  border-radius: 4px;
+  background: #14171d;
+  color: #93c5fd;
+}
+
+.fader-box {
+  height: 156px;
+  width: 100%;
+  background: #14171d;
+  border: 1px solid #2a2f3b;
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+input[type="range"].ch-fader {
+  width: 136px;
+  transform: rotate(-90deg);
+  cursor: ns-resize;
+}
+
+.db-label {
+  width: 90%;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+  background: #0d1520;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.btn-mute {
+  width: 90%;
+  padding: 6px 0;
+  border: 1px solid #4b5563;
+  border-radius: 4px;
+  background: #181b22;
+  color: #e5e7eb;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-mute.is-muted {
+  background: #dc2626;
+  border-color: #f87171;
+  color: #ffffff;
+}
+
+.ch-name-input {
+  width: 90%;
+  padding: 5px 6px;
+  border-radius: 4px;
+  border: 1px solid #374151;
+  background: #111318;
+  color: #f9fafb;
+  font-size: 11px;
+  text-align: center;
+}
