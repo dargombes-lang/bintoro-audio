@@ -244,6 +244,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
 
     .grid-io {
@@ -252,11 +253,14 @@
       gap: 10px;
       align-items: stretch;
     }
-    @media (max-width: 900px) {
-      .grid-io { grid-template-columns: 1fr 1fr; }
+    .grid-dyn {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
     }
-    @media (max-width: 560px) {
-      .grid-io { grid-template-columns: 1fr; }
+    @media (max-width: 900px) {
+      .grid-io, .grid-dyn { grid-template-columns: 1fr; }
     }
 
     select, input[type="text"] {
@@ -277,7 +281,8 @@
       display: flex;
       justify-content: space-around;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
       padding: 4px 0;
     }
     .knob-unit {
@@ -285,11 +290,12 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
+      min-width: 64px;
     }
     .knob-dial {
       position: relative;
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: conic-gradient(from 220deg, #3b404a 0deg, #1b1e24 90deg, #3b404a 180deg, #16181d 270deg, #3b404a 360deg);
       border: 2px solid #090a0c;
@@ -302,8 +308,8 @@
       cursor: ns-resize;
     }
     .knob-cap {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #373c46 0%, #15171c 85%);
       border: 1px solid #0b0c0e;
@@ -317,27 +323,46 @@
       left: 50%;
       transform: translateX(-50%);
       width: 2.5px;
-      height: 10px;
+      height: 9px;
       background: var(--behringer-amber);
       border-radius: 2px;
       box-shadow: 0 0 4px var(--behringer-amber);
     }
     .knob-title {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 800;
       color: var(--silkscreen);
       margin-top: 5px;
       letter-spacing: 0.4px;
     }
     .knob-val {
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
       color: var(--cyan-vfd);
       font-variant-numeric: tabular-nums;
       margin-top: 1px;
     }
 
-    /* HARDWARE 16-SEGMENT LED METER BRIDGE */
+    .dyn-status-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: #0a0c0f;
+      border: 1px solid #2a303a;
+      color: var(--silkscreen-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .dyn-status-pill.gate-open {
+      color: var(--led-green);
+      border-color: rgba(24, 230, 90, 0.45);
+    }
+    .dyn-status-pill.comp-active {
+      color: var(--behringer-amber);
+      border-color: rgba(255, 157, 0, 0.45);
+    }
+
+    /* HARDWARE 24-SEGMENT LED METER BRIDGE */
     .led-meter-bridge {
       background: #08090b;
       border: 1px solid #2b303a;
@@ -427,7 +452,6 @@
       border-color: rgba(255, 157, 0, 0.45);
     }
 
-    /* SILKSCREEN SCALE TICKS BESIDE EACH FADER */
     .fader-track-box {
       position: relative;
       height: 158px;
@@ -446,7 +470,6 @@
       background-repeat: no-repeat;
     }
 
-    /* CENTER 0dB DETENT LINE */
     .fader-track-box::before {
       content: "";
       position: absolute;
@@ -459,7 +482,6 @@
       pointer-events: none;
     }
 
-    /* RECESSED FADER SLOT */
     .fader-track-box::after {
       content: "";
       position: absolute;
@@ -484,7 +506,6 @@
       outline: none;
     }
 
-    /* REALISTIC BEHRINGER FADER CAP WITH EMBEDDED FBQ LED */
     input[type="range"].hw-fader::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
@@ -500,7 +521,6 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
-    /* WHEN FBQ DETECTS FEEDBACK: LED INSIDE FADER CAP GLOWS BRIGHT RED */
     .fader-strip.fbq-hot input[type="range"].hw-fader::-webkit-slider-thumb {
       background:
         radial-gradient(circle at 50% 50%, #ff9aa4 0%, #ff1e32 45%, #8f000d 75%, transparent 80%),
@@ -552,17 +572,13 @@
 </head>
 <body>
 
-  <!-- UPPER 19-INCH RACK: I/O ROUTING, PREAMP, METER BRIDGE -->
+  <!-- UPPER 19-INCH RACK: I/O ROUTING, GATE/COMPRESSOR, METER BRIDGE -->
   <div class="rack-unit">
     <div class="screw tl"></div><div class="screw tr"></div><div class="screw bl"></div><div class="screw br"></div>
 
     <div class="rack-topbar">
       <div class="brand-plate">
         <div class="logo-badge">BINTORO AUDIO</div>
-        <div class="model-title">
-          <h1>ULTRAGRAPH PRO FBQ-3200</h1>
-          <span>32-Band Audiophile Graphic / Parametric Equalizer &bull; FBQ Feedback Detection</span>
-        </div>
       </div>
 
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -627,6 +643,84 @@
       </div>
     </div>
 
+    <!-- NOISE GATE & DYNAMIC COMPRESSOR MODULE -->
+    <div class="grid-dyn">
+      <!-- NOISE GATE -->
+      <div class="panel-bay">
+        <div class="bay-label">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button id="gateBypassBtn" class="hw-btn active-green" style="padding:2px 7px; font-size:8.5px;"><span class="btn-led"></span>Gate ON</button>
+            <span>Noise Gate</span>
+          </div>
+          <span id="gateStateBadge" class="dyn-status-pill">GATE CLOSED</span>
+        </div>
+        <div class="knob-row">
+          <div class="knob-unit">
+            <div class="knob-dial" id="gateThreshKnob">
+              <div class="knob-cap" id="gateThreshCap"></div>
+            </div>
+            <div class="knob-title">THRESHOLD</div>
+            <div class="knob-val" id="gateThreshVal">-50 dB</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="gateAttackKnob">
+              <div class="knob-cap" id="gateAttackCap"></div>
+            </div>
+            <div class="knob-title">ATTACK</div>
+            <div class="knob-val" id="gateAttackVal">5 ms</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="gateReleaseKnob">
+              <div class="knob-cap" id="gateReleaseCap"></div>
+            </div>
+            <div class="knob-title">RELEASE</div>
+            <div class="knob-val" id="gateReleaseVal">120 ms</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DYNAMIC COMPRESSOR -->
+      <div class="panel-bay">
+        <div class="bay-label">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button id="compBypassBtn" class="hw-btn active-amber" style="padding:2px 7px; font-size:8.5px;"><span class="btn-led"></span>Comp ON</button>
+            <span>Dynamics Compressor</span>
+          </div>
+          <span id="compGrBadge" class="dyn-status-pill">GR: 0.0 dB</span>
+        </div>
+        <div class="knob-row">
+          <div class="knob-unit">
+            <div class="knob-dial" id="compThreshKnob">
+              <div class="knob-cap" id="compThreshCap"></div>
+            </div>
+            <div class="knob-title">THRESHOLD</div>
+            <div class="knob-val" id="compThreshVal">-18 dB</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="compRatioKnob">
+              <div class="knob-cap" id="compRatioCap"></div>
+            </div>
+            <div class="knob-title">RATIO</div>
+            <div class="knob-val" id="compRatioVal">4.0 : 1</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="compAttackKnob">
+              <div class="knob-cap" id="compAttackCap"></div>
+            </div>
+            <div class="knob-title">ATTACK</div>
+            <div class="knob-val" id="compAttackVal">10 ms</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="compMakeupKnob">
+              <div class="knob-cap" id="compMakeupCap"></div>
+            </div>
+            <div class="knob-title">MAKEUP</div>
+            <div class="knob-val" id="compMakeupVal">0.0 dB</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 24-SEGMENT HARDWARE LED METER BRIDGE -->
     <div class="led-meter-bridge">
       <div class="led-strip-row">
@@ -638,7 +732,7 @@
         <div class="led-segments" id="outLedSegments"></div>
       </div>
       <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--silkscreen-dim); margin-top:6px; font-variant-numeric:tabular-nums;">
-        <span id="routingStatus">STANDBY &mdash; Tekan POWER / DSP untuk mengaktifkan sirkuit audio</span>
+        <span id="routingStatus">STANDBY — Tekan POWER / DSP untuk mengaktifkan sirkuit audio</span>
         <span id="dbReadout" style="color:var(--cyan-vfd);">IN: -inf dB | OUT: -inf dB</span>
       </div>
     </div>
