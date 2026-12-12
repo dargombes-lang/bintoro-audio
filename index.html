@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BINTORO AUDIO PRO DSP</title>
+  <title>BINTORO AUDIO — 32-Band Pro EQ</title>
   <style>
     :root {
       --bg: #08090c;
@@ -11,7 +11,7 @@
       --surface-2: #181d27;
       --border: #262e3d;
       --accent: #00e5ff;
-      --accent-glow: rgba(0, 229, 255, 0.25);
+      --accent-glow: rgba(0, 229, 255, 0.22);
       --amber: #ffab00;
       --danger: #ff2e55;
       --ok: #00e676;
@@ -19,12 +19,12 @@
       --muted: #8b96a8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding: 12px; padding-bottom: 36px; max-width: 960px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: 10px; padding-bottom: 36px; max-width: 1180px; margin: 0 auto; }
 
-    /* TOP RACK HEADER */
+    /* HEADER */
     .topbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      background: linear-gradient(180deg, #161b24 0%, #0f1218 100%);
+      background: linear-gradient(180deg, #171c26 0%, #0f1218 100%);
       border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.45);
     }
@@ -34,7 +34,7 @@
       box-shadow: 0 0 8px var(--danger); transition: all 0.2s;
     }
     .led-indicator.on { background: var(--ok); box-shadow: 0 0 12px var(--ok); }
-    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: 1.2px; color: var(--text); }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 1.2px; color: var(--text); }
     .brand h1 span { color: var(--accent); }
     .brand p { font-size: 10px; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; }
 
@@ -49,7 +49,7 @@
     }
     .power-btn.active { background: var(--ok); color: #041a0d; box-shadow: 0 0 14px rgba(0, 230, 118, 0.35); }
 
-    /* RACK MODULE CARD */
+    /* RACK CARD */
     .rack-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 14px; margin-bottom: 12px;
@@ -62,33 +62,35 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 640px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
     }
 
     label { display: block; font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.4px; }
     select, input[type="text"] {
       width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); padding: 9px 10px; border-radius: 8px; font-size: 12px; outline: none;
+      border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 12px; outline: none;
     }
     select:focus, input[type="text"]:focus { border-color: var(--accent); }
 
     .btn {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      padding: 8px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
       transition: all 0.15s; text-align: center;
     }
     .btn:active { transform: scale(0.98); }
     .btn-accent { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
     .btn-active { background: var(--accent); color: #051318; border-color: var(--accent); }
-    .btn-warn { border-color: var(--amber); color: var(--amber); background: rgba(255, 171, 0, 0.12); }
+    .btn-warn { border-color: var(--amber); color: var(--amber); background: rgba(255, 171, 0, 0.14); }
+    .btn-fbq { border-color: var(--danger); color: var(--danger); background: rgba(255, 46, 85, 0.16); }
 
-    /* STEREO METERS */
-    .meter-group { margin-top: 12px; background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 8px; }
+    /* METERS */
+    .meter-group { margin-top: 10px; background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 8px; }
     .meter-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
     .meter-row:last-of-type { margin-bottom: 0; }
-    .ch-tag { font-size: 10px; font-weight: 800; color: var(--muted); width: 22px; }
-    .meter-track { flex: 1; height: 8px; background: #141820; border-radius: 4px; overflow: hidden; position: relative; }
+    .ch-tag { font-size: 10px; font-weight: 800; color: var(--muted); width: 24px; }
+    .meter-track { flex: 1; height: 8px; background: #141820; border-radius: 4px; overflow: hidden; }
     .meter-fill {
       height: 100%; width: 0%;
       background: linear-gradient(90deg, var(--ok) 0%, var(--ok) 70%, var(--amber) 86%, var(--danger) 96%);
@@ -96,51 +98,90 @@
     }
     .meter-footer { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
 
-    /* RTA + EQ CANVAS */
-    .canvas-wrap { position: relative; margin-bottom: 12px; }
+    /* RTA & CURVE DISPLAY */
     canvas#eqCanvas {
-      width: 100%; height: 220px; background: radial-gradient(circle at center, #0e131c 0%, #07090d 100%);
-      border: 1px solid var(--border); border-radius: 10px; display: block; touch-action: none; cursor: crosshair;
-    }
-    .canvas-hint {
-      position: absolute; top: 8px; right: 10px; font-size: 10px; color: rgba(255,255,255,0.45);
-      pointer-events: none; background: rgba(8,9,12,0.6); padding: 2px 6px; border-radius: 4px;
+      width: 100%; height: 155px; background: radial-gradient(circle at center, #0e131c 0%, #07090d 100%);
+      border: 1px solid var(--border); border-radius: 10px; display: block; margin-bottom: 12px;
     }
 
-    /* BAND SELECTOR */
-    .band-strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin-bottom: 12px; }
-    .band-pill {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-      padding: 7px 2px; text-align: center; cursor: pointer;
+    /* BEHRINGER 32-BAND FADER RACK */
+    .eq-rack-scroll {
+      overflow-x: auto; background: #090b0f; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 8px; margin-bottom: 12px;
     }
-    .band-pill .b-num { font-size: 11px; font-weight: 800; color: var(--text); display: block; }
-    .band-pill .b-freq { font-size: 9px; color: var(--muted); display: block; margin-top: 2px; }
-    .band-pill.selected { border-color: var(--accent); background: var(--accent-glow); }
-    .band-pill.selected .b-num { color: var(--accent); }
-    .band-pill.off { opacity: 0.4; }
+    .eq-32-grid {
+      display: grid; grid-template-columns: repeat(32, minmax(30px, 1fr)); gap: 3px;
+      min-width: 980px; align-items: center;
+    }
+    .fader-col {
+      display: flex; flex-direction: column; align-items: center;
+      background: #0f131b; border: 1px solid #1b2230; border-radius: 6px; padding: 6px 2px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .fader-col.selected { border-color: var(--accent); background: #141c28; }
+    .fader-col.fbq-hot { border-color: var(--danger); box-shadow: inset 0 0 10px rgba(255, 46, 85, 0.35); }
 
-    /* SLIDERS */
+    .fbq-led {
+      width: 7px; height: 7px; border-radius: 50%; background: #222936; margin-bottom: 4px;
+      transition: all 0.08s;
+    }
+    .fbq-led.lit { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .fader-db {
+      font-size: 9px; font-weight: 700; color: var(--muted); height: 14px;
+      font-variant-numeric: tabular-nums; margin-bottom: 4px;
+    }
+    .fader-col.selected .fader-db { color: var(--accent); }
+
+    .v-slider-wrap {
+      height: 150px; width: 24px; display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .v-slider-wrap::before {
+      content: ""; position: absolute; left: 2px; right: 2px; top: 50%; height: 1px;
+      background: rgba(255,255,255,0.18); pointer-events: none;
+    }
+    input[type="range"].v-fader {
+      -webkit-appearance: none; appearance: none;
+      width: 142px; height: 4px; background: #232b3b; border-radius: 2px;
+      transform: rotate(-90deg); cursor: pointer; outline: none;
+    }
+    input[type="range"].v-fader::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 14px; height: 22px; border-radius: 3px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 50%, #cbd5e1 100%);
+      border: 1px solid #0f172a; box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+    }
+    .fader-col.selected input[type="range"].v-fader::-webkit-slider-thumb {
+      background: linear-gradient(180deg, #67e8f9 0%, #00e5ff 50%, #0891b2 100%);
+    }
+
+    .fader-freq {
+      font-size: 9px; font-weight: 800; color: var(--text); margin-top: 6px; letter-spacing: -0.2px;
+    }
+    .fader-band-idx {
+      font-size: 8px; color: #58647a; margin-top: 2px;
+    }
+
+    /* PARAMETRIC FINE-TUNE BAR */
     .param-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .slider-item { margin-bottom: 12px; }
-    .slider-item:last-child { margin-bottom: 0; }
-    .slider-meta { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 5px; }
+    .slider-meta { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; }
     .slider-meta span:first-child { color: var(--muted); font-weight: 600; }
     .slider-meta span:last-child { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
-    input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
+    input[type="range"].h-slider { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
 
     .action-bar { display: flex; gap: 6px; flex-wrap: wrap; }
-    .action-bar .btn { flex: 1; min-width: 75px; }
+    .action-bar .btn { flex: 1; min-width: 72px; }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
+  <!-- TOP RACK BAR -->
   <div class="topbar">
     <div class="brand">
       <div id="statusLed" class="led-indicator"></div>
       <div>
         <h1>BINTORO <span>AUDIO</span></h1>
-        <p>8-Band Parametric EQ &bull; RTA &bull; Device Router</p>
+        <p>32-Band Behringer-Style Graphic/Parametric EQ &bull; FBQ &bull; Device Router</p>
       </div>
     </div>
     <div class="header-actions">
@@ -149,7 +190,7 @@
     </div>
   </div>
 
-  <!-- SECTION 1: HARDWARE ROUTING & I/O GAIN -->
+  <!-- SECTION 1: HARDWARE ROUTING & I/O -->
   <div class="rack-card">
     <div class="rack-header">
       <span class="rack-title">01 // Hardware I/O &amp; Signal Routing</span>
@@ -167,23 +208,30 @@
       </div>
     </div>
 
-    <div class="grid-3" style="margin-top: 10px;">
+    <div class="grid-4" style="margin-top: 10px;">
       <div>
-        <label for="channelMode">Input Channel Routing</label>
+        <label for="channelMode">Mode Channel</label>
         <select id="channelMode">
           <option value="mono">Mono Sum (Mic / OTG Ch 1)</option>
           <option value="stereo">True Stereo (L + R)</option>
         </select>
       </div>
       <div>
-        <label>Signal Polarity &amp; Protection</label>
+        <label>Behringer FBQ &amp; Range</label>
         <div class="action-bar">
-          <button id="phaseBtn" class="btn">Ø Phase: 0°</button>
+          <button id="fbqBtn" class="btn btn-fbq">FBQ: ON</button>
+          <button id="rangeBtn" class="btn">Range: ±12dB</button>
+        </div>
+      </div>
+      <div>
+        <label>Phase &amp; Limiter</label>
+        <div class="action-bar">
+          <button id="phaseBtn" class="btn">Ø 0°</button>
           <button id="limiterBtn" class="btn btn-active">Limiter: ON</button>
         </div>
       </div>
       <div>
-        <label>Spectrum Analyzer (RTA)</label>
+        <label>RTA Spectrum</label>
         <div class="action-bar">
           <button id="rtaBtn" class="btn btn-active">RTA: ON</button>
           <button id="peakHoldBtn" class="btn">Peak Hold</button>
@@ -191,18 +239,14 @@
       </div>
     </div>
 
-    <div class="grid-2" style="margin-top: 12px;">
+    <div class="grid-2" style="margin-top: 10px;">
       <div class="param-box">
-        <div class="slider-item">
-          <div class="slider-meta"><span>INPUT PREAMP GAIN</span><span id="preGainVal">0.0 dB</span></div>
-          <input type="range" id="preGain" min="-18" max="24" step="0.5" value="0" />
-        </div>
+        <div class="slider-meta"><span>INPUT PREAMP GAIN</span><span id="preGainVal">0.0 dB</span></div>
+        <input type="range" id="preGain" class="h-slider" min="-18" max="24" step="0.5" value="0" />
       </div>
       <div class="param-box">
-        <div class="slider-item">
-          <div class="slider-meta"><span>MASTER OUTPUT TRIM</span><span id="masterGainVal">0.0 dB</span></div>
-          <input type="range" id="masterGain" min="-36" max="12" step="0.5" value="0" />
-        </div>
+        <div class="slider-meta"><span>MASTER OUTPUT TRIM</span><span id="masterGainVal">0.0 dB</span></div>
+        <input type="range" id="masterGain" class="h-slider" min="-36" max="12" step="0.5" value="0" />
       </div>
     </div>
 
@@ -216,85 +260,72 @@
         <div class="meter-track"><div id="outMeterFill" class="meter-fill"></div></div>
       </div>
       <div class="meter-footer">
-        <span id="routingStatus">Ready &mdash; Klik ENGINE ON untuk memulai routing</span>
+        <span id="routingStatus">Ready &mdash; Klik ENGINE ON untuk mengaktifkan DSP</span>
         <span id="dbReadout">IN: -inf dB | OUT: -inf dB</span>
       </div>
     </div>
   </div>
 
-  <!-- SECTION 2: 8-BAND PARAMETRIC EQUALIZER -->
+  <!-- SECTION 2: 32-BAND BEHRINGER GRAPHIC / PARAMETRIC EQUALIZER -->
   <div class="rack-card">
     <div class="rack-header">
-      <span class="rack-title">02 // 8-Band Parametric Equalizer</span>
+      <span class="rack-title">02 // 32-Band Ultragraph &amp; Parametric EQ (16 Hz – 20 kHz)</span>
       <div class="action-bar" style="width: auto;">
         <button id="abBtn" class="btn" style="padding: 5px 10px;">A / B: A</button>
-        <button id="globalBypassBtn" class="btn" style="padding: 5px 10px;">Bypass EQ</button>
-        <button id="resetEqBtn" class="btn" style="padding: 5px 10px;">Flat</button>
+        <button id="globalBypassBtn" class="btn" style="padding: 5px 10px;">EQ In/Out: ON</button>
+        <button id="resetEqBtn" class="btn" style="padding: 5px 10px;">Zero All (0 dB)</button>
       </div>
     </div>
 
-    <div class="canvas-wrap">
-      <canvas id="eqCanvas" width="840" height="260"></canvas>
-      <div class="canvas-hint">Geser titik node di grafik untuk atur Freq &amp; Gain</div>
+    <!-- Real-Time Spectrum & EQ Curve -->
+    <canvas id="eqCanvas" width="960" height="190"></canvas>
+
+    <!-- 32-Band Fader Bank -->
+    <div class="eq-rack-scroll">
+      <div class="eq-32-grid" id="eq32Grid"></div>
     </div>
 
-    <div class="band-strip" id="bandStrip"></div>
-
-    <div class="grid-2" style="margin-bottom: 10px;">
-      <div>
-        <label for="filterType">Tipe Filter Band <span id="activeBandLabel">1</span></label>
-        <select id="filterType">
-          <option value="highpass">High-Pass Filter (HPF)</option>
-          <option value="lowshelf">Low Shelf</option>
-          <option value="peaking">Peaking (Bell)</option>
-          <option value="highshelf">High Shelf</option>
-          <option value="lowpass">Low-Pass Filter (LPF)</option>
-          <option value="notch">Notch (Anti-Feedback Cut)</option>
-        </select>
+    <!-- Sweepable HPF/LPF & Parametric Fine-Tune Selected Band -->
+    <div class="grid-3">
+      <div class="param-box">
+        <div class="slider-meta"><span>SWEEPABLE LOW CUT (HPF)</span><span id="hpfVal">20 Hz (OFF)</span></div>
+        <input type="range" id="hpfSlider" class="h-slider" min="20" max="400" step="1" value="20" />
       </div>
-      <div>
-        <label>Kontrol Band Aktif</label>
-        <div class="action-bar">
-          <button id="bandToggleBtn" class="btn btn-active">Band Enabled</button>
-          <button id="soloBandBtn" class="btn">Solo Band</button>
+      <div class="param-box">
+        <div class="slider-meta"><span>SWEEPABLE HIGH CUT (LPF)</span><span id="lpfVal">20.0 kHz (OFF)</span></div>
+        <input type="range" id="lpfSlider" class="h-slider" min="2500" max="20000" step="50" value="20000" />
+      </div>
+      <div class="param-box">
+        <div class="slider-meta">
+          <span>BAND <b id="selBandIdx">16</b> PARAMETRIC Q &amp; FREQ</span>
+          <span id="selBandInfo">500 Hz | Q: 4.30</span>
         </div>
-      </div>
-    </div>
-
-    <div class="param-box">
-      <div class="slider-item">
-        <div class="slider-meta"><span>CENTER FREQUENCY (Hz)</span><span id="freqVal">45 Hz</span></div>
-        <input type="range" id="freqSlider" min="0" max="1000" step="1" value="117" />
-      </div>
-      <div class="slider-item">
-        <div class="slider-meta"><span>GAIN / ATTENUATION (dB)</span><span id="gainVal">0.0 dB</span></div>
-        <input type="range" id="gainSlider" min="-18" max="18" step="0.1" value="0" />
-      </div>
-      <div class="slider-item">
-        <div class="slider-meta"><span>Q FACTOR / BANDWIDTH</span><span id="qVal">0.71</span></div>
-        <input type="range" id="qSlider" min="0.2" max="18" step="0.05" value="0.71" />
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+          <input type="range" id="bandQSlider" class="h-slider" min="0.5" max="18" step="0.1" value="4.3" title="Parametric Q Bandwidth" />
+          <input type="range" id="bandFineFreqSlider" class="h-slider" min="-15" max="15" step="0.5" value="0" title="Fine Frequency Shift (%)" />
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- SECTION 3: PRESET MANAGER -->
+  <!-- SECTION 3: PRESET & MEMORY BANK -->
   <div class="rack-card">
     <div class="rack-header">
       <span class="rack-title">03 // Preset &amp; Memory Bank</span>
     </div>
     <div class="grid-2">
       <div>
-        <label for="presetSelect">Pilih Preset Pabrik / Tersimpan</label>
+        <label for="presetSelect">Preset Pabrik &amp; Tersimpan</label>
         <select id="presetSelect">
-          <option value="flat">Factory: Flat Reference</option>
-          <option value="vocal">Factory: Vocal Presence &amp; Clarity</option>
-          <option value="bass">Factory: Sub &amp; Punch Bass</option>
-          <option value="live">Factory: Live PA Anti-Feedback</option>
-          <option value="acoustic">Factory: Acoustic &amp; Podcast Warmth</option>
+          <option value="flat">Factory: Flat Reference (All 0.0 dB)</option>
+          <option value="vocal">Factory: Live Vocal Presence &amp; Clarity</option>
+          <option value="foh">Factory: FOH PA System Contour</option>
+          <option value="bass">Factory: Sub &amp; Kick Punch</option>
+          <option value="feedback">Factory: Stage Monitor Anti-Feedback</option>
         </select>
       </div>
       <div>
-        <label for="customPresetName">Simpan Setting EQ ke Memori HP</label>
+        <label for="customPresetName">Simpan Kurva 32-Band ke Memori HP</label>
         <div style="display: flex; gap: 6px;">
           <input type="text" id="customPresetName" placeholder="Nama preset baru..." />
           <button id="savePresetBtn" class="btn btn-accent" style="white-space: nowrap;">Simpan</button>
