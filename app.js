@@ -61,25 +61,25 @@ const ISO_32_FREQS = [
 ];
 
 const VIRTUAL_INPUT_PRESETS = [
-  { id: "virtual-in-1-2", label: "VIRTUAL REC 1/2 (Studio 4 PRO OTG)", match: "virtual rec 1/2", offset: 0 },
-  { id: "virtual-in-3-4", label: "VIRTUAL REC 3/4 (Studio 4 PRO OTG)", match: "virtual rec 3/4", offset: 2 },
-  { id: "virtual-in-5-6", label: "VIRTUAL REC 5/6 (Studio 4 PRO OTG)", match: "virtual rec 5/6", offset: 4 },
-  { id: "virtual-in-7-8", label: "VIRTUAL REC 7/8 (Studio 4 PRO OTG)", match: "virtual rec 7/8", offset: 6 },
-  { id: "virtual-in-9-10", label: "VIRTUAL REC 9/10 (Studio 4 PRO OTG)", match: "virtual rec 9/10", offset: 8 },
-  { id: "virtual-in-11-12", label: "VIRTUAL REC 11/12 (Studio 4 PRO OTG)", match: "virtual rec 11/12", offset: 10 },
-  { id: "analog-in-1-2", label: "Analog In 1/2 (Studio 4 PRO OTG)", match: "analog in 1/2", offset: 0 },
-  { id: "analog-in-3-4", label: "Analog In 3/4 (Studio 4 PRO OTG)", match: "analog in 3/4", offset: 2 }
+  { id: "virtual-in-1-2", label: "VIRTUAL REC 1/2 (Studio 4 PRO OTG)", patterns: ["virtual rec 1/2", "virtual rec 1-2", "rec 1/2"] },
+  { id: "virtual-in-3-4", label: "VIRTUAL REC 3/4 (Studio 4 PRO OTG)", patterns: ["virtual rec 3/4", "virtual rec 3-4", "rec 3/4"] },
+  { id: "virtual-in-5-6", label: "VIRTUAL REC 5/6 (Studio 4 PRO OTG)", patterns: ["virtual rec 5/6", "virtual rec 5-6", "rec 5/6"] },
+  { id: "virtual-in-7-8", label: "VIRTUAL REC 7/8 (Studio 4 PRO OTG)", patterns: ["virtual rec 7/8", "virtual rec 7-8", "rec 7/8", "playback 7/8", "playback 7-8"] },
+  { id: "virtual-in-9-10", label: "VIRTUAL REC 9/10 (Studio 4 PRO OTG)", patterns: ["virtual rec 9/10", "virtual rec 9-10", "rec 9/10", "playback 9/10", "playback 9-10"] },
+  { id: "virtual-in-11-12", label: "VIRTUAL REC 11/12 (Studio 4 PRO OTG)", patterns: ["virtual rec 11/12", "virtual rec 11-12", "rec 11/12", "playback 11/12", "playback 11-12"] },
+  { id: "analog-in-1-2", label: "Analog In 1/2 (Studio 4 PRO OTG)", patterns: ["analog in 1/2", "analog in 1-2"] },
+  { id: "analog-in-3-4", label: "Analog In 3/4 (Studio 4 PRO OTG)", patterns: ["analog in 3/4", "analog in 3-4"] }
 ];
 
 const VIRTUAL_OUTPUT_PRESETS = [
-  { id: "playback-1-2", label: "PLAYBACK 1/2 (Studio 4 PRO OTG)", match: "playback 1/2", offset: 0 },
-  { id: "playback-3-4", label: "PLAYBACK 3/4 (Studio 4 PRO OTG)", match: "playback 3/4", offset: 2 },
-  { id: "playback-5-6", label: "PLAYBACK 5/6 (Studio 4 PRO OTG)", match: "playback 5/6", offset: 4 },
-  { id: "playback-7-8", label: "PLAYBACK 7/8 (Studio 4 PRO OTG)", match: "playback 7/8", offset: 6 },
-  { id: "playback-9-10", label: "PLAYBACK 9/10 (Studio 4 PRO OTG)", match: "playback 9/10", offset: 8 },
-  { id: "playback-11-12", label: "PLAYBACK 11/12 (Studio 4 PRO OTG)", match: "playback 11/12", offset: 10 },
-  { id: "analog-out-1-2", label: "Analog Out 1/2 (Studio 4 PRO OTG)", match: "analog out 1/2", offset: 0 },
-  { id: "analog-out-3-4", label: "Analog Out 3/4 (Studio 4 PRO OTG)", match: "analog out 3/4", offset: 2 }
+  { id: "playback-1-2", label: "PLAYBACK 1/2 (Studio 4 PRO OTG)", patterns: ["playback 1/2", "playback 1-2"] },
+  { id: "playback-3-4", label: "PLAYBACK 3/4 (Studio 4 PRO OTG)", patterns: ["playback 3/4", "playback 3-4"] },
+  { id: "playback-5-6", label: "PLAYBACK 5/6 (Studio 4 PRO OTG)", patterns: ["playback 5/6", "playback 5-6"] },
+  { id: "playback-7-8", label: "PLAYBACK 7/8 (Studio 4 PRO OTG)", patterns: ["playback 7/8", "playback 7-8"] },
+  { id: "playback-9-10", label: "PLAYBACK 9/10 (Studio 4 PRO OTG)", patterns: ["playback 9/10", "playback 9-10"] },
+  { id: "playback-11-12", label: "PLAYBACK 11/12 (Studio 4 PRO OTG)", patterns: ["playback 11/12", "playback 11-12"] },
+  { id: "analog-out-1-2", label: "Analog Out 1/2 (Studio 4 PRO OTG)", patterns: ["analog out 1/2", "analog out 1-2"] },
+  { id: "analog-out-3-4", label: "Analog Out 3/4 (Studio 4 PRO OTG)", patterns: ["analog out 3/4", "analog out 3-4"] }
 ];
 
 let detectedAudioInputs = [];
@@ -317,7 +317,14 @@ function selectBand(idx) {
   fineKnobCtrl?.setValue(b.finePct);
 }
 
-// Scan perangkat input & output fisik + jalur VIRTUAL REC / PLAYBACK 1/2 sampai 11/12
+function matchPresetDevice(deviceList, patterns) {
+  return deviceList.find((d) => {
+    const lbl = d.label.toLowerCase();
+    return !lbl.startsWith("default") && patterns.some((p) => lbl.includes(p));
+  });
+}
+
+// Scan perangkat input & output fisik/virtual (jalur 7-12 memakai jalur langsung sama seperti jalur 1-6)
 async function refreshAudioDevices() {
   const inputSel = el("inputSelect");
   const outputSel = el("outputSelect");
@@ -332,6 +339,7 @@ async function refreshAudioDevices() {
     detectedAudioInputs = devices.filter((d) => d.kind === "audioinput");
     detectedAudioOutputs = devices.filter((d) => d.kind === "audiooutput");
 
+    // Input Routing: Browser Tab + seluruh perangkat fisik/virtual (1/2 s/d 11/12)
     inputSel.innerHTML = `<option value="browser-audio">Browser Tab / System Audio (Loopback)</option>`;
     detectedAudioInputs.forEach((dev, idx) => {
       const opt = document.createElement("option");
@@ -340,15 +348,15 @@ async function refreshAudioDevices() {
       inputSel.appendChild(opt);
     });
     VIRTUAL_INPUT_PRESETS.forEach((preset) => {
-      const exists = detectedAudioInputs.some((d) => d.label.toLowerCase().includes(preset.match));
-      if (!exists) {
+      if (!matchPresetDevice(detectedAudioInputs, preset.patterns)) {
         const opt = document.createElement("option");
         opt.value = preset.id;
-        opt.textContent = `${preset.label} [Bus Ch ${preset.offset + 1}/${preset.offset + 2}]`;
+        opt.textContent = preset.label;
         inputSel.appendChild(opt);
       }
     });
 
+    // Output Routing: seluruh perangkat output fisik/virtual (PLAYBACK 1/2 s/d 11/12)
     outputSel.innerHTML = "";
     detectedAudioOutputs.forEach((dev, idx) => {
       const opt = document.createElement("option");
@@ -357,11 +365,10 @@ async function refreshAudioDevices() {
       outputSel.appendChild(opt);
     });
     VIRTUAL_OUTPUT_PRESETS.forEach((preset) => {
-      const exists = detectedAudioOutputs.some((d) => d.label.toLowerCase().includes(preset.match));
-      if (!exists) {
+      if (!matchPresetDevice(detectedAudioOutputs, preset.patterns)) {
         const opt = document.createElement("option");
         opt.value = preset.id;
-        opt.textContent = `${preset.label} [Bus Ch ${preset.offset + 1}/${preset.offset + 2}]`;
+        opt.textContent = preset.label;
         outputSel.appendChild(opt);
       }
     });
@@ -369,9 +376,9 @@ async function refreshAudioDevices() {
     if (prevIn && Array.from(inputSel.options).some((o) => o.value === prevIn)) inputSel.value = prevIn;
     if (prevOut && Array.from(outputSel.options).some((o) => o.value === prevOut)) outputSel.value = prevOut;
 
-    el("routingStatus").textContent = `I/O READY — ${detectedAudioInputs.length} Input & ${detectedAudioOutputs.length} Output (Jalur 1/2 – 11/12 Siap)`;
+    el("routingStatus").textContent = `I/O READY — ${detectedAudioInputs.length} Input & ${detectedAudioOutputs.length} Output (Jalur 1/2 – 11/12 Terhubung)`;
   } catch (err) {
-    el("routingStatus").textContent = "MODE STANDAR — Jalur Routing 1/2 – 11/12 & Browser Tab Siap";
+    el("routingStatus").textContent = "MODE STANDAR — Jalur Input & Output 1/2 – 11/12 Siap";
   }
 }
 
@@ -379,15 +386,13 @@ function resolveRealDeviceId(selectedVal, deviceList, presetList) {
   if (!selectedVal || selectedVal === "default" || selectedVal === "browser-audio") return "";
   const preset = presetList.find((p) => p.id === selectedVal);
   if (preset) {
-    const matched = deviceList.find(
-      (d) => d.label.toLowerCase().includes(preset.match) && !d.label.toLowerCase().startsWith("default")
-    );
+    const matched = matchPresetDevice(deviceList, preset.patterns);
     return matched ? matched.deviceId : "";
   }
   return selectedVal;
 }
 
-// Ambil aliran audio dari Browser Tab / System Audio atau Perangkat Hardware (Ch 1/2 s/d 11/12)
+// Ambil aliran audio dari Browser Tab atau perangkat Input (jalur 7-12 sama persis dengan jalur 1-6)
 async function getSelectedInputStream() {
   const rawDeviceId = el("inputSelect").value;
   const isStereo = el("channelMode").value === "stereo";
@@ -421,19 +426,12 @@ async function getSelectedInputStream() {
     return new MediaStream(audioTracks);
   }
 
-  const preset = VIRTUAL_INPUT_PRESETS.find((p) => p.id === rawDeviceId);
-  if (preset && el("inChannelPair")) {
-    el("inChannelPair").value = String(preset.offset);
-  }
-
   const realId = resolveRealDeviceId(rawDeviceId, detectedAudioInputs, VIRTUAL_INPUT_PRESETS);
-  const busOffset = parseInt(el("inChannelPair")?.value || "0", 10);
-  const desiredChannels = Math.max(isStereo ? 2 : 1, busOffset + 2);
 
   return await navigator.mediaDevices.getUserMedia({
     audio: {
       deviceId: realId ? { exact: realId } : undefined,
-      channelCount: { ideal: desiredChannels },
+      channelCount: isStereo ? 2 : 1,
       echoCancellation: false,
       noiseSuppression: false,
       autoGainControl: false,
@@ -442,14 +440,10 @@ async function getSelectedInputStream() {
   });
 }
 
-// Routing kanal keluaran: Stereo, Mono Sum, Left, Right pada Bus 1/2 s/d Bus 11/12
+// Output Routing 7-12 memakai jalur stereo Ch 1/2 perangkat tujuan, sama seperti jalur 1-6
 function applyOutputChannelRouting() {
   if (!outLeftGain || !outRightGain || !outSplitterNode || !outMergerNode || !audioCtx) return;
   const mode = el("outChannelMode")?.value || "stereo";
-  const busOffset = parseInt(el("outBusPair")?.value || "0", 10);
-  const maxCh = outMergerNode.numberOfInputs;
-  const chL = Math.min(maxCh - 1, busOffset);
-  const chR = Math.min(maxCh - 1, busOffset + 1);
   const now = audioCtx.currentTime;
 
   try {
@@ -464,25 +458,25 @@ function applyOutputChannelRouting() {
     outLeftGain.gain.setTargetAtTime(0.5, now, 0.01);
     outRightGain.gain.setTargetAtTime(0.5, now, 0.01);
 
-    outLeftGain.connect(outMergerNode, 0, chL);
-    outLeftGain.connect(outMergerNode, 0, chR);
-    outRightGain.connect(outMergerNode, 0, chL);
-    outRightGain.connect(outMergerNode, 0, chR);
+    outLeftGain.connect(outMergerNode, 0, 0);
+    outLeftGain.connect(outMergerNode, 0, 1);
+    outRightGain.connect(outMergerNode, 0, 0);
+    outRightGain.connect(outMergerNode, 0, 1);
   } else if (mode === "left") {
     outSplitterNode.connect(outLeftGain, 0);
     outLeftGain.gain.setTargetAtTime(1, now, 0.01);
-    outLeftGain.connect(outMergerNode, 0, chL);
+    outLeftGain.connect(outMergerNode, 0, 0);
   } else if (mode === "right") {
     outSplitterNode.connect(outRightGain, 1);
     outRightGain.gain.setTargetAtTime(1, now, 0.01);
-    outRightGain.connect(outMergerNode, 0, chR);
+    outRightGain.connect(outMergerNode, 0, 1);
   } else {
     outSplitterNode.connect(outLeftGain, 0);
     outSplitterNode.connect(outRightGain, 1);
     outLeftGain.gain.setTargetAtTime(1, now, 0.01);
     outRightGain.gain.setTargetAtTime(1, now, 0.01);
-    outLeftGain.connect(outMergerNode, 0, chL);
-    outRightGain.connect(outMergerNode, 0, chR);
+    outLeftGain.connect(outMergerNode, 0, 0);
+    outRightGain.connect(outMergerNode, 0, 1);
   }
 }
 
@@ -491,13 +485,6 @@ async function applyOutputDevice() {
   if (!audioCtx || !outMergerNode) return;
   const outputId = el("outputSelect").value;
   const label = el("outputSelect").selectedOptions[0]?.text || outputId;
-
-  const preset = VIRTUAL_OUTPUT_PRESETS.find((p) => p.id === outputId);
-  if (preset && el("outBusPair")) {
-    el("outBusPair").value = String(preset.offset);
-    applyOutputChannelRouting();
-  }
-
   const realSinkId = resolveRealDeviceId(outputId, detectedAudioOutputs, VIRTUAL_OUTPUT_PRESETS);
 
   try {
@@ -554,24 +541,6 @@ async function startAudioEngine() {
 
   sourceNode = audioCtx.createMediaStreamSource(mediaStream);
 
-  // Jika input multi-kanal (>2 ch), arahkan pasangan kanal IN Bus (1/2 s/d 11/12) ke bus stereo DSP
-  const inBusOffset = parseInt(el("inChannelPair")?.value || "0", 10);
-  const srcChannels = sourceNode.channelCount || 2;
-  let dspEntryNode = sourceNode;
-
-  if (inBusOffset > 0 && srcChannels > inBusOffset) {
-    const inSplit = audioCtx.createChannelSplitter(Math.min(12, srcChannels));
-    const inMerge = audioCtx.createChannelMerger(2);
-    sourceNode.connect(inSplit);
-    inSplit.connect(inMerge, inBusOffset, 0);
-    if (inBusOffset + 1 < srcChannels) {
-      inSplit.connect(inMerge, inBusOffset + 1, 1);
-    } else {
-      inSplit.connect(inMerge, inBusOffset, 1);
-    }
-    dspEntryNode = inMerge;
-  }
-
   preGainNode = audioCtx.createGain();
   preGainNode.gain.value = dbToGain(preGainDb);
 
@@ -623,7 +592,7 @@ async function startAudioEngine() {
   outAnalyser.smoothingTimeConstant = 0.8;
 
   // Rantai DSP: Input -> PreGain -> Phase -> InAnalyser -> Gate -> Compressor -> Makeup -> HPF -> LPF -> 32-EQ -> Limiter -> Master -> OutAnalyser
-  dspEntryNode.connect(preGainNode);
+  sourceNode.connect(preGainNode);
   preGainNode.connect(phaseGainNode);
   phaseGainNode.connect(inAnalyser);
   inAnalyser.connect(gateGainNode);
@@ -642,16 +611,8 @@ async function startAudioEngine() {
   limiterNode.connect(masterGainNode);
   masterGainNode.connect(outAnalyser);
 
-  const maxOutChannels = Math.min(12, Math.max(2, audioCtx.destination.maxChannelCount || 2));
-  if (audioCtx.destination.maxChannelCount >= 2) {
-    try {
-      audioCtx.destination.channelCount = maxOutChannels;
-      audioCtx.destination.channelCountMode = "explicit";
-    } catch (e) {}
-  }
-
   outSplitterNode = audioCtx.createChannelSplitter(2);
-  outMergerNode = audioCtx.createChannelMerger(maxOutChannels);
+  outMergerNode = audioCtx.createChannelMerger(2);
   outLeftGain = audioCtx.createGain();
   outRightGain = audioCtx.createGain();
 
@@ -1107,7 +1068,6 @@ fineKnobCtrl = setupRotaryKnob({
 el("engineBtn").onclick = async () => (isRunning ? stopAudioEngine() : startAudioEngine());
 el("refreshDevicesBtn").onclick = refreshAudioDevices;
 if (el("outChannelMode")) el("outChannelMode").onchange = applyOutputChannelRouting;
-if (el("outBusPair")) el("outBusPair").onchange = applyOutputChannelRouting;
 
 if (el("captureTabBtn")) {
   el("captureTabBtn").onclick = async () => {
@@ -1125,7 +1085,7 @@ el("outputSelect").onchange = async () => {
   }
 };
 
-// Test Out mengirim nada 1 kHz langsung ke perangkat & bus Output Routing yang dipilih
+// Test Out mengirim nada 1 kHz langsung ke perangkat Output Routing yang dipilih
 if (el("testToneBtn")) {
   el("testToneBtn").onclick = async () => {
     const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -1156,7 +1116,7 @@ if (el("testToneBtn")) {
   };
 }
 
-["inputSelect", "channelMode", "inChannelPair"].forEach((id) => {
+["inputSelect", "channelMode"].forEach((id) => {
   const node = el(id);
   if (!node) return;
   node.onchange = async () => {
