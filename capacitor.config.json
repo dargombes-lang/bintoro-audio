@@ -1,5 +1,9 @@
 {
-  "appId": "com.gombesmix.c16",
-  "appName": "GOMBESMix C16",
-  "webDir": "."
+  "appId": "com.bintoro.audio",
+  "appName": "BINTORO AUDIO",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
 }
