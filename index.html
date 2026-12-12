@@ -601,7 +601,7 @@
     </div>
 
     <div class="grid-io">
-      <!-- INPUT ROUTING (MIC, USB OTG CH 1-12 & BROWSER TAB AUDIO) -->
+      <!-- INPUT ROUTING (MIC, USB OTG & BROWSER TAB AUDIO) -->
       <div class="panel-bay">
         <div class="bay-label">
           <span>Input Routing (Audio In)</span>
@@ -622,20 +622,10 @@
           <option value="analog-in-1-2">Analog In 1/2 (Studio 4 PRO OTG)</option>
           <option value="analog-in-3-4">Analog In 3/4 (Studio 4 PRO OTG)</option>
         </select>
-        <div style="display: flex; gap: 6px;">
-          <select id="inChannelPair" style="flex: 1;">
-            <option value="0">IN Bus: Ch 1/2</option>
-            <option value="2">IN Bus: Ch 3/4</option>
-            <option value="4">IN Bus: Ch 5/6</option>
-            <option value="6">IN Bus: Ch 7/8</option>
-            <option value="8">IN Bus: Ch 9/10</option>
-            <option value="10">IN Bus: Ch 11/12</option>
-          </select>
-          <select id="channelMode" style="flex: 1;">
-            <option value="stereo">Stereo (L + R)</option>
-            <option value="mono">Mono Sum</option>
-          </select>
-        </div>
+        <select id="channelMode">
+          <option value="stereo">Stereo (L + R)</option>
+          <option value="mono">Mono Sum</option>
+        </select>
       </div>
 
       <!-- OUTPUT ROUTING (PLAYBACK 1/2 SAMPAI PLAYBACK 11/12) -->
@@ -656,22 +646,14 @@
           <option value="analog-out-3-4">Analog Out 3/4 (Studio 4 PRO OTG)</option>
         </select>
         <div style="display: flex; gap: 6px; align-items: center;">
-          <select id="outBusPair" style="flex: 1.1; padding: 6px 5px;">
-            <option value="0">Bus 1/2</option>
-            <option value="2">Bus 3/4</option>
-            <option value="4">Bus 5/6</option>
-            <option value="6">Bus 7/8</option>
-            <option value="8">Bus 9/10</option>
-            <option value="10">Bus 11/12</option>
+          <select id="outChannelMode" style="flex: 1;">
+            <option value="stereo">Stereo Out (L + R)</option>
+            <option value="mono">Mono Sum Out</option>
+            <option value="left">Left Only (Ch 1)</option>
+            <option value="right">Right Only (Ch 2)</option>
           </select>
-          <select id="outChannelMode" style="flex: 1.1; padding: 6px 5px;">
-            <option value="stereo">Stereo</option>
-            <option value="mono">Mono</option>
-            <option value="left">Left</option>
-            <option value="right">Right</option>
-          </select>
-          <button id="phaseBtn" class="hw-btn" style="padding: 6px 7px;"><span class="btn-led"></span>Ø</button>
-          <button id="limiterBtn" class="hw-btn active-amber" style="padding: 6px 7px;"><span class="btn-led"></span>Lim</button>
+          <button id="phaseBtn" class="hw-btn" style="padding: 6px 9px;"><span class="btn-led"></span>Ø</button>
+          <button id="limiterBtn" class="hw-btn active-amber" style="padding: 6px 9px;"><span class="btn-led"></span>Lim</button>
         </div>
       </div>
 
