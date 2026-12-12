@@ -14,7 +14,7 @@
       --silkscreen: #d4d8df;
       --silkscreen-dim: #8a919e;
       --behringer-amber: #ff9d00;
-      --fbq-red: #ff2438;
+      --fbq-green: #18e65a;
       --led-green: #18e65a;
       --led-yellow: #ffd000;
       --led-red: #ff2438;
@@ -115,7 +115,7 @@
     }
 
     .hw-btn.active-red {
-      border-color: var(--fbq-red);
+      border-color: var(--led-red);
       color: #ff8b96;
       box-shadow: 0 0 10px rgba(255, 36, 56, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
@@ -140,14 +140,14 @@
     }
 
     .hw-btn.active-red .btn-led {
-      background: var(--fbq-red);
-      box-shadow: 0 0 6px var(--fbq-red);
+      background: var(--led-red);
+      box-shadow: 0 0 6px var(--led-red);
     }
 
-    /* 4 Kotak Sejajar: [1: Gate] [2: Comp] [3: LOGO SUPER BESAR + IN/OUT] [4: Filter + Routing Ringkas] */
+    /* 4 Kotak Sejajar: Kotak 3 Logo Paling Besar (2.05fr), Kotak 4 Filter+Routing Diperkecil (0.88fr) */
     .top-sections {
       display: grid;
-      grid-template-columns: 0.78fr 1.05fr 1.75fr 1.15fr;
+      grid-template-columns: 0.75fr 1.02fr 2.05fr 0.88fr;
       gap: 10px;
       padding: 12px;
       background: #14161a;
@@ -157,7 +157,7 @@
 
     @media (max-width: 1280px) {
       .top-sections {
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       }
     }
 
@@ -165,14 +165,14 @@
       background: linear-gradient(180deg, #22252b 0%, #181a1f 100%);
       border: 1px solid #333842;
       border-radius: 6px;
-      padding: 10px 12px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
     }
 
-    /* Kotak 3 (Gabungan 3+4): Logo Besar & Menonjol + Indikator IN/OUT */
+    /* Kotak 3: Logo Super Besar & Menonjol + Indikator IN/OUT di Paling Bawah */
     .brand-center-box {
       background: linear-gradient(180deg, #1e2229 0%, #101217 100%);
       border: 1.5px solid #4c5463;
@@ -211,40 +211,41 @@
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
+      width: 40px;
+      height: 40px;
       stroke: var(--behringer-amber);
       flex-shrink: 0;
-      filter: drop-shadow(0 0 6px rgba(255, 157, 0, 0.45));
+      filter: drop-shadow(0 0 8px rgba(255, 157, 0, 0.5));
     }
 
     .brand-main {
-      font-size: 32px;
+      font-size: 38px;
       font-weight: 900;
-      letter-spacing: 3.5px;
+      letter-spacing: 3.8px;
       text-transform: uppercase;
       color: #f6f8fc;
       line-height: 1.02;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
     }
 
     .brand-sub {
-      width: 82%;
-      margin-top: 7px;
+      width: 80%;
+      margin-top: 8px;
       padding-top: 6px;
       border-top: 1.5px solid rgba(255, 157, 0, 0.55);
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
-      letter-spacing: 5px;
+      letter-spacing: 5.5px;
       color: var(--behringer-amber);
       text-transform: uppercase;
     }
 
     .brand-rack-desc {
       margin-top: 7px;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.6px;
       color: #939cad;
       text-transform: uppercase;
     }
@@ -270,10 +271,11 @@
       text-transform: uppercase;
     }
 
-    /* Kotak 4 (Gabungan Filter + Routing Super Ringkas) */
+    /* Kotak 4: Filter + Routing Dipendekkan & Lebih Kecil */
     .filter-routing-box {
-      padding: 9px 10px;
-      gap: 7px;
+      padding: 8px 9px;
+      gap: 6px;
+      min-width: 0;
     }
 
     .mini-divider {
@@ -286,6 +288,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
 
     .routing-row {
@@ -293,14 +296,15 @@
       gap: 4px;
       flex-wrap: nowrap;
       align-items: center;
+      min-width: 0;
     }
 
     .io-tag {
-      width: 24px;
-      font-size: 9px;
+      width: 22px;
+      font-size: 8.5px;
       font-weight: 800;
       color: var(--behringer-amber);
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       flex-shrink: 0;
     }
 
@@ -310,29 +314,31 @@
       color: var(--silkscreen);
       border: 1px solid #3a404b;
       border-radius: 4px;
-      padding: 3.5px 6px;
-      font-size: 10px;
+      padding: 3.5px 5px;
+      font-size: 9.5px;
       min-width: 0;
     }
 
     .compact-routing-group .routing-row select.hw-select:nth-child(2) {
-      flex: 1.8;
+      flex: 1;
+      max-width: 145px;
+      text-overflow: ellipsis;
     }
 
     .compact-routing-group .routing-row select.hw-select:last-child {
-      flex: 1;
-      max-width: 76px;
+      width: 58px;
+      flex: 0 0 58px;
     }
 
     .status-bar {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
       color: var(--cyan-vfd);
       background: #0b0d10;
       border: 1px solid #262b34;
       border-radius: 4px;
-      padding: 3.5px 6px;
+      padding: 3px 5px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
@@ -340,9 +346,9 @@
     }
 
     .panel-title {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.2px;
       color: var(--behringer-amber);
       text-transform: uppercase;
       display: flex;
@@ -355,7 +361,7 @@
       justify-content: space-around;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 4px;
     }
 
     .knob-item {
@@ -366,8 +372,8 @@
     }
 
     .knob-dial {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #444954 0%, #1c1f24 75%);
       border: 2px solid #0c0e11;
@@ -398,15 +404,15 @@
     }
 
     .knob-label {
-      font-size: 8.5px;
+      font-size: 8px;
       font-weight: 700;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       color: var(--silkscreen-dim);
       text-transform: uppercase;
     }
 
     .knob-val {
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
       color: var(--silkscreen);
       font-variant-numeric: tabular-nums;
@@ -449,7 +455,7 @@
     .led-seg.on-red { background: var(--led-red); box-shadow: 0 0 5px var(--led-red); }
 
     .badge-pill {
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 3px;
@@ -528,9 +534,10 @@
       box-shadow: inset 0 0 8px rgba(28, 232, 255, 0.18);
     }
 
+    /* Indikator FBQ Berwarna Hijau */
     .fader-strip.fbq-hot {
-      border-color: var(--fbq-red);
-      box-shadow: 0 0 10px rgba(255, 36, 56, 0.45);
+      border-color: var(--fbq-green);
+      box-shadow: 0 0 10px rgba(24, 230, 90, 0.45);
     }
 
     .gain-readout-mini {
@@ -627,15 +634,15 @@
     }
 
     .fader-strip.fbq-hot input.hw-fader::-webkit-slider-thumb {
-      background: linear-gradient(180deg, #ff5c6a 0%, #d91426 60%, #8a0713 100%);
-      border-color: #ff9aa3;
-      box-shadow: 0 0 8px rgba(255, 36, 56, 0.85);
+      background: linear-gradient(180deg, #4dff88 0%, #14b847 60%, #096b27 100%);
+      border-color: #9effbe;
+      box-shadow: 0 0 8px rgba(24, 230, 90, 0.85);
     }
 
     .fader-strip.fbq-hot input.hw-fader::-moz-range-thumb {
-      background: linear-gradient(180deg, #ff5c6a 0%, #d91426 60%, #8a0713 100%);
-      border-color: #ff9aa3;
-      box-shadow: 0 0 8px rgba(255, 36, 56, 0.85);
+      background: linear-gradient(180deg, #4dff88 0%, #14b847 60%, #096b27 100%);
+      border-color: #9effbe;
+      box-shadow: 0 0 8px rgba(24, 230, 90, 0.85);
     }
 
     .freq-plate {
@@ -651,9 +658,9 @@
     }
 
     .fader-strip.fbq-hot .freq-plate {
-      background: var(--fbq-red);
-      color: #ffffff;
-      border-color: var(--fbq-red);
+      background: var(--fbq-green);
+      color: #09120c;
+      border-color: var(--fbq-green);
     }
   </style>
 </head>
@@ -744,7 +751,7 @@
         </div>
       </div>
 
-      <!-- Kotak 3 (Gabungan 3 + 4): Logo Besar & Menonjol + Indikator IN/OUT di Paling Bawah -->
+      <!-- Kotak 3 (Paling Besar): Logo BINTORO AUDIO — Cawet Pro + Indikator IN/OUT di Paling Bawah -->
       <div class="brand-center-box">
         <div class="brand-plate-inner">
           <div class="brand-emblem-row">
@@ -778,11 +785,11 @@
         </div>
       </div>
 
-      <!-- Kotak 4 (Gabungan Filter & Routing Super Ringkas) -->
+      <!-- Kotak 4 (Diperkecil): Filter & Routing Pendek -->
       <div class="panel-box filter-routing-box">
         <div class="panel-title">
           <span>Filter &amp; Band</span>
-          <span>ISO 1/3 OCT</span>
+          <span>1/3 OCT</span>
         </div>
         <div class="knobs-row">
           <div class="knob-item">
@@ -852,7 +859,7 @@
         <div class="eq-sub-info">Selected Band: <strong id="selBandInfo">500 Hz</strong></div>
 
         <div class="routing-row">
-          <button class="hw-btn active-red" id="fbqBtn"><span class="btn-led"></span>FBQ</button>
+          <button class="hw-btn active-green" id="fbqBtn"><span class="btn-led"></span>FBQ</button>
           <button class="hw-btn" id="rangeBtn"><span class="btn-led"></span>±6/±12</button>
           <button class="hw-btn active-green" id="rtaBtn"><span class="btn-led"></span>RTA</button>
           <button class="hw-btn" id="peakHoldBtn"><span class="btn-led"></span>PEAK</button>
