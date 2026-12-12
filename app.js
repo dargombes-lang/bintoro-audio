@@ -1,904 +1,736 @@
-let audioCtx = null;
-let mediaStream = null;
-let sourceNode = null;
-let preGainNode = null;
-let phaseGainNode = null;
-let hpfNode = null;
-let lpfNode = null;
-let eqFilterNodes = [];
-let limiterNode = null;
-let masterGainNode = null;
-let inAnalyser = null;
-let outAnalyser = null;
-let destAudioEl = null;
-
-let isRunning = false;
-let eqBypassed = false;
-let fbqEnabled = true;
-let phaseInverted = false;
-let limiterEnabled = true;
-let rtaEnabled = true;
-let peakHoldEnabled = false;
-let faderRangeDb = 12;
-let selectedBand = 15;
-
-let preGainDb = 0;
-let masterGainDb = 0;
-let hpfFreq = 20;
-let lpfFreq = 20000;
-
-let activeSlot = "A";
-let slotBState = null;
-let peakBins = null;
-
-const STORAGE_KEY = "bintoro_audio_analog_32_presets_v1";
-
-const ISO_32_FREQS = [
-  16, 20, 25, 31.5, 40, 50, 63, 80,
-  100, 125, 160, 200, 250, 315, 400, 500,
-  630, 800, 1000, 1250, 1600, 2000, 2500, 3150,
-  4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000
-];
-
-const formatFreqLabel = (f) => {
-  if (f >= 10000) return `${Math.round(f / 1000)}k`;
-  if (f >= 1000) return `${(f / 1000).toFixed(f % 1000 === 0 ? 0 : 2).replace(/\.?0+$/, "")}k`;
-  return `${f}`;
-};
-
-const createFlat32Bands = () =>
-  ISO_32_FREQS.map((baseFreq) => ({
-    baseFreq,
-    freq: baseFreq,
-    gain: 0,
-    q: 4.32,
-    finePct: 0
-  }));
-
-let bands = createFlat32Bands();
-slotBState = { bands: createFlat32Bands(), hpf: 20, lpf: 20000 };
-
-const factoryPresets = {
-  flat: () => createFlat32Bands(),
-  vocal: () => {
-    const b = createFlat32Bands();
-    const gains = [
-      -12, -12, -10, -8, -6, -4, -2, -1,
-      -1.5, -2, -2.5, -3, -2.5, -1.5, 0, 0.5,
-      1, 1.5, 2, 2.5, 3, 3.5, 4, 3.5,
-      3, 2.5, 2, 2.5, 3, 2, 1, 0
-    ];
-    b.forEach((item, i) => (item.gain = gains[i]));
-    return b;
-  },
-  foh: () => {
-    const b = createFlat32Bands();
-    const gains = [
-      -12, -6, 0, 2.5, 4, 4.5, 3.5, 2,
-      0.5, -1, -2, -2.5, -2, -1, 0, 0.5,
-      1, 1, 1.5, 2, 2.5, 2.5, 2, 1.5,
-      2, 2.5, 3, 3.5, 4, 3, 1.5, 0
-    ];
-    b.forEach((item, i) => (item.gain = gains[i]));
-    return b;
-  },
-  bass: () => {
-    const b = createFlat32Bands();
-    const gains = [
-      -6, 1, 4, 6.5, 7, 6, 4.5, 3,
-      1.5, 0, -1.5, -2.5, -2, -1, 0, 0,
-      0.5, 0.5, 1, 1.5, 2, 2.5, 2, 1.5,
-      1.5, 2, 2.5, 2, 1.5, 1, 0, 0
-    ];
-    b.forEach((item, i) => (item.gain = gains[i]));
-    return b;
-  },
-  feedback: () => {
-    const b = createFlat32Bands();
-    const gains = [
-      -12, -12, -12, -10, -8, -6, -4, -2,
-      -1, -1.5, -2, -3, -4.5, -3, -1.5, 0,
-      0, -2, -5.5, -2, 0, 1, -4, -6,
-      -2, 1, -5, -2, 0, -1, -3, -6
-    ];
-    b.forEach((item, i) => (item.gain = gains[i]));
-    return b;
-  }
-};
-
-const dbToGain = (db) => Math.pow(10, db / 20);
-const el = (id) => document.getElementById(id);
-
-// Bangun 24 Segmen LED Fisik untuk IN & OUT Meter
-function buildLedMeters() {
-  ["inLedSegments", "outLedSegments"].forEach((containerId) => {
-    const box = el(containerId);
-    box.innerHTML = "";
-    for (let i = 0; i < 24; i++) {
-      const seg = document.createElement("div");
-      seg.className = "led-seg";
-      seg.id = `${containerId}-${i}`;
-      box.appendChild(seg);
-    }
-  });
-}
-
-function updateLedMeterStrip(containerId, dbValue) {
-  const activeCount = Math.max(0, Math.min(24, Math.round(((dbValue + 54) / 54) * 24)));
-  for (let i = 0; i < 24; i++) {
-    const seg = el(`${containerId}-${i}`);
-    if (!seg) continue;
-    seg.className = "led-seg";
-    if (i < activeCount) {
-      if (i >= 21) seg.classList.add("on-red");
-      else if (i >= 16) seg.classList.add("on-yellow");
-      else seg.classList.add("on-green");
-    }
-  }
-}
-
-// Helper Rotary Knob Interaktif (Sentuh/Geser Vertikal atau Klik Ganda Reset)
-function setupRotaryKnob({ dialId, capId, min, max, initial, step, onChange }) {
-  const dial = el(dialId);
-  const cap = el(capId);
-  let value = initial;
-  let startY = 0;
-  let startVal = initial;
-  let dragging = false;
-
-  const updateRotation = (v) => {
-    value = Math.max(min, Math.min(max, v));
-    const ratio = (value - min) / (max - min);
-    const angle = -135 + ratio * 270;
-    cap.style.transform = `rotate(${angle}deg)`;
-  };
-
-  updateRotation(initial);
-
-  const onStart = (clientY) => {
-    dragging = true;
-    startY = clientY;
-    startVal = value;
-  };
-
-  const onMove = (clientY) => {
-    if (!dragging) return;
-    const delta = startY - clientY;
-    const range = max - min;
-    const raw = startVal + (delta / 130) * range;
-    const snapped = Math.round(raw / step) * step;
-    updateRotation(snapped);
-    onChange(value);
-  };
-
-  const onEnd = () => { dragging = false; };
-
-  dial.addEventListener("mousedown", (e) => { e.preventDefault(); onStart(e.clientY); });
-  window.addEventListener("mousemove", (e) => onMove(e.clientY));
-  window.addEventListener("mouseup", onEnd);
-
-  dial.addEventListener("touchstart", (e) => { e.preventDefault(); onStart(e.touches[0].clientY); }, { passive: false });
-  dial.addEventListener("touchmove", (e) => { e.preventDefault(); onMove(e.touches[0].clientY); }, { passive: false });
-  window.addEventListener("touchend", onEnd);
-
-  dial.addEventListener("dblclick", () => {
-    updateRotation(initial);
-    onChange(value);
-  });
-
-  return {
-    setValue: (v) => updateRotation(v)
-  };
-}
-
-// Bangun 32-Band Physical Fader UI
-function build32FaderUI() {
-  const grid = el("eq32Grid");
-  grid.innerHTML = "";
-
-  bands.forEach((b, idx) => {
-    const strip = document.createElement("div");
-    strip.className = `fader-strip ${idx === selectedBand ? "selected" : ""}`;
-    strip.id = `fstrip-${idx}`;
-
-    const gainLbl = document.createElement("div");
-    gainLbl.className = "gain-readout-mini";
-    gainLbl.id = `fdb-${idx}`;
-    gainLbl.textContent = "0.0";
-
-    const trackBox = document.createElement("div");
-    trackBox.className = "fader-track-box";
-
-    const slider = document.createElement("input");
-    slider.type = "range";
-    slider.className = "hw-fader";
-    slider.id = `fslider-${idx}`;
-    slider.min = -faderRangeDb;
-    slider.max = faderRangeDb;
-    slider.step = 0.1;
-    slider.value = b.gain;
-
-    slider.oninput = (e) => {
-      e.stopPropagation();
-      selectBand(idx);
-      bands[idx].gain = parseFloat(e.target.value);
-      updateSingleFaderDisplay(idx);
-      applyAllFiltersToDSP();
-      if (!isRunning) drawEqAndRta();
-    };
-
-    trackBox.appendChild(slider);
-
-    const freqPlate = document.createElement("div");
-    freqPlate.className = "freq-plate";
-    freqPlate.textContent = formatFreqLabel(b.baseFreq);
-
-    strip.appendChild(gainLbl);
-    strip.appendChild(trackBox);
-    strip.appendChild(freqPlate);
-
-    strip.onclick = () => selectBand(idx);
-    grid.appendChild(strip);
-  });
-}
-
-function updateSingleFaderDisplay(idx) {
-  const b = bands[idx];
-  const dbEl = el(`fdb-${idx}`);
-  const slEl = el(`fslider-${idx}`);
-  if (dbEl) dbEl.textContent = b.gain === 0 ? "0.0" : `${b.gain > 0 ? "+" : ""}${b.gain.toFixed(1)}`;
-  if (slEl) {
-    slEl.min = -faderRangeDb;
-    slEl.max = faderRangeDb;
-    slEl.value = Math.max(-faderRangeDb, Math.min(faderRangeDb, b.gain));
-  }
-}
-
-let qKnobCtrl = null;
-let fineKnobCtrl = null;
-let hpfKnobCtrl = null;
-let lpfKnobCtrl = null;
-
-function selectBand(idx) {
-  selectedBand = idx;
-  document.querySelectorAll(".fader-strip").forEach((s, i) => {
-    s.classList.toggle("selected", i === idx);
-  });
-  const b = bands[idx];
-  el("selBandIdx").textContent = idx + 1;
-  el("selBandInfo").textContent = `${Math.round(b.freq)} Hz`;
-  el("qVal").textContent = b.q.toFixed(2);
-  el("fineVal").textContent = `${b.finePct > 0 ? "+" : ""}${b.finePct.toFixed(1)}%`;
-  qKnobCtrl?.setValue(b.q);
-  fineKnobCtrl?.setValue(b.finePct);
-}
-
-// Scan perangkat audio HP
-async function refreshAudioDevices() {
-  try {
-    const tempStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    tempStream.getTracks().forEach((t) => t.stop());
-
-    const devices = await navigator.mediaDevices.enumerateDevices();
-    const inputSel = el("inputSelect");
-    const outputSel = el("outputSelect");
-
-    const prevIn = inputSel.value;
-    const prevOut = outputSel.value;
-
-    inputSel.innerHTML = "";
-    outputSel.innerHTML = "";
-
-    let inIdx = 1;
-    let outIdx = 1;
-
-    devices.forEach((dev) => {
-      const opt = document.createElement("option");
-      opt.value = dev.deviceId;
-      if (dev.kind === "audioinput") {
-        opt.textContent = dev.label || `Audio Input ${inIdx++}`;
-        inputSel.appendChild(opt);
-      } else if (dev.kind === "audiooutput") {
-        opt.textContent = dev.label || `Audio Output ${outIdx++}`;
-        outputSel.appendChild(opt);
-      }
-    });
-
-    if (outputSel.options.length === 0) {
-      const def = document.createElement("option");
-      def.value = "default";
-      def.textContent = "Default Android Output (Speaker / Jack / BT)";
-      outputSel.appendChild(def);
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BINTORO AUDIO — Analog 32-Band Rack EQ</title>
+  <style>
+    :root {
+      --chassis-bg: #181a1e;
+      --faceplate-top: #25282e;
+      --faceplate-bot: #16181c;
+      --metal-border: #3a3f47;
+      --bezel-dark: #0b0c0e;
+      --silkscreen: #d4d8df;
+      --silkscreen-dim: #8a919e;
+      --behringer-amber: #ff9d00;
+      --fbq-red: #ff2438;
+      --led-green: #18e65a;
+      --led-yellow: #ffd000;
+      --led-red: #ff2438;
+      --cyan-vfd: #1ce8ff;
     }
 
-    if (prevIn) inputSel.value = prevIn;
-    if (prevOut) outputSel.value = prevOut;
-
-    el("routingStatus").textContent = `ONLINE READY &mdash; ${inputSel.options.length} Input Hardware Terdeteksi`;
-  } catch (err) {
-    el("routingStatus").textContent = "PERINGATAN &mdash; Izinkan akses mikrofon untuk scan perangkat";
-  }
-}
-
-async function startAudioEngine() {
-  const deviceId = el("inputSelect").value;
-  const isStereo = el("channelMode").value === "stereo";
-
-  const constraints = {
-    audio: {
-      deviceId: deviceId ? { exact: deviceId } : undefined,
-      channelCount: isStereo ? 2 : 1,
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: false,
-      latency: 0.01
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
-  };
 
-  mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)({
-    latencyHint: "interactive"
-  });
-
-  el("srBadge").textContent = `${(audioCtx.sampleRate / 1000).toFixed(1)} kHz`;
-
-  sourceNode = audioCtx.createMediaStreamSource(mediaStream);
-
-  preGainNode = audioCtx.createGain();
-  preGainNode.gain.value = dbToGain(preGainDb);
-
-  phaseGainNode = audioCtx.createGain();
-  phaseGainNode.gain.value = phaseInverted ? -1 : 1;
-
-  inAnalyser = audioCtx.createAnalyser();
-  inAnalyser.fftSize = 4096;
-  inAnalyser.smoothingTimeConstant = 0.78;
-  peakBins = new Uint8Array(inAnalyser.frequencyBinCount);
-
-  hpfNode = audioCtx.createBiquadFilter();
-  hpfNode.type = "highpass";
-  hpfNode.frequency.value = hpfFreq;
-  hpfNode.Q.value = 0.71;
-
-  lpfNode = audioCtx.createBiquadFilter();
-  lpfNode.type = "lowpass";
-  lpfNode.frequency.value = lpfFreq;
-  lpfNode.Q.value = 0.71;
-
-  eqFilterNodes = bands.map(() => {
-    const fn = audioCtx.createBiquadFilter();
-    fn.type = "peaking";
-    return fn;
-  });
-
-  limiterNode = audioCtx.createDynamicsCompressor();
-  limiterNode.threshold.value = limiterEnabled ? -1.5 : 0;
-  limiterNode.knee.value = 0;
-  limiterNode.ratio.value = limiterEnabled ? 20 : 1;
-  limiterNode.attack.value = 0.002;
-  limiterNode.release.value = 0.08;
-
-  masterGainNode = audioCtx.createGain();
-  masterGainNode.gain.value = dbToGain(masterGainDb);
-
-  outAnalyser = audioCtx.createAnalyser();
-  outAnalyser.fftSize = 4096;
-  outAnalyser.smoothingTimeConstant = 0.8;
-
-  sourceNode.connect(preGainNode);
-  preGainNode.connect(phaseGainNode);
-  phaseGainNode.connect(inAnalyser);
-  inAnalyser.connect(hpfNode);
-  hpfNode.connect(lpfNode);
-
-  let current = lpfNode;
-  eqFilterNodes.forEach((fn) => {
-    current.connect(fn);
-    current = fn;
-  });
-
-  current.connect(limiterNode);
-  limiterNode.connect(masterGainNode);
-  masterGainNode.connect(outAnalyser);
-
-  const outputId = el("outputSelect").value;
-  if (typeof HTMLMediaElement.prototype.setSinkId === "function" && outputId && outputId !== "default") {
-    const streamDest = audioCtx.createMediaStreamDestination();
-    outAnalyser.connect(streamDest);
-    destAudioEl = new Audio();
-    destAudioEl.srcObject = streamDest.stream;
-    await destAudioEl.setSinkId(outputId);
-    await destAudioEl.play();
-  } else {
-    outAnalyser.connect(audioCtx.destination);
-  }
-
-  applyAllFiltersToDSP();
-  isRunning = true;
-  el("engineBtn").classList.add("on");
-  el("routingStatus").textContent = `ACTIVE SIGNAL &mdash; ${el("inputSelect").selectedOptions[0]?.text || "Mic"}`;
-  renderVisualLoop();
-}
-
-async function stopAudioEngine() {
-  isRunning = false;
-  if (destAudioEl) {
-    destAudioEl.pause();
-    destAudioEl.srcObject = null;
-    destAudioEl = null;
-  }
-  if (mediaStream) {
-    mediaStream.getTracks().forEach((t) => t.stop());
-    mediaStream = null;
-  }
-  if (audioCtx) {
-    await audioCtx.close();
-    audioCtx = null;
-  }
-  el("engineBtn").classList.remove("on");
-  updateLedMeterStrip("inLedSegments", -100);
-  updateLedMeterStrip("outLedSegments", -100);
-  el("dbReadout").textContent = "IN: -inf dB | OUT: -inf dB";
-  el("routingStatus").textContent = "STANDBY &mdash; Sirkuit audio dimatikan";
-  clearFbqLeds();
-  drawEqAndRta();
-}
-
-function applyAllFiltersToDSP() {
-  if (!audioCtx || eqFilterNodes.length === 0) return;
-  const now = audioCtx.currentTime;
-
-  hpfNode.frequency.setTargetAtTime(eqBypassed ? 10 : hpfFreq, now, 0.015);
-  lpfNode.frequency.setTargetAtTime(eqBypassed ? 22000 : lpfFreq, now, 0.015);
-
-  bands.forEach((b, i) => {
-    const node = eqFilterNodes[i];
-    node.frequency.setTargetAtTime(b.freq, now, 0.015);
-    node.Q.setTargetAtTime(b.q, now, 0.015);
-    node.gain.setTargetAtTime(eqBypassed ? 0 : b.gain, now, 0.015);
-  });
-}
-
-function clearFbqLeds() {
-  for (let i = 0; i < 32; i++) {
-    el(`fstrip-${i}`)?.classList.remove("fbq-hot");
-  }
-}
-
-function updateFbqDetection(freqData, sampleRate) {
-  if (!fbqEnabled) {
-    clearFbqLeds();
-    return;
-  }
-  const nyquist = sampleRate / 2;
-  const binCount = freqData.length;
-
-  let avgEnergy = 0;
-  for (let i = 0; i < binCount; i++) avgEnergy += freqData[i];
-  avgEnergy /= binCount;
-
-  bands.forEach((b, idx) => {
-    const bin = Math.min(binCount - 1, Math.max(0, Math.round((b.freq / nyquist) * binCount)));
-    const level = freqData[bin];
-    const isHot = level > 175 && level > avgEnergy + 58;
-    el(`fstrip-${idx}`)?.classList.toggle("fbq-hot", isHot);
-  });
-}
-
-function getRmsDb(analyser) {
-  const buf = new Float32Array(2048);
-  analyser.getFloatTimeDomainData(buf);
-  let sum = 0;
-  for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-  const rms = Math.sqrt(sum / buf.length);
-  return rms > 0.00001 ? 20 * Math.log10(rms) : -100;
-}
-
-function renderVisualLoop() {
-  if (!isRunning) return;
-
-  if (inAnalyser && outAnalyser) {
-    const inDb = getRmsDb(inAnalyser);
-    const outDb = getRmsDb(outAnalyser);
-
-    updateLedMeterStrip("inLedSegments", inDb);
-    updateLedMeterStrip("outLedSegments", outDb);
-
-    const inStr = inDb <= -90 ? "-inf" : inDb.toFixed(1);
-    const outStr = outDb <= -90 ? "-inf" : outDb.toFixed(1);
-    el("dbReadout").textContent = `IN: ${inStr} dB | OUT: ${outStr} dB`;
-  }
-
-  drawEqAndRta();
-  requestAnimationFrame(renderVisualLoop);
-}
-
-// VFD Glass Spectrum Analyzer & EQ Curve
-function drawEqAndRta() {
-  const canvas = el("eqCanvas");
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width;
-  const h = canvas.height;
-
-  ctx.clearRect(0, 0, w, h);
-
-  const minF = 16;
-  const maxF = 20000;
-  const logRange = Math.log10(maxF / minF);
-
-  const gridFreqs = [20, 31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
-  ctx.font = "bold 11px sans-serif";
-  ctx.textAlign = "center";
-
-  gridFreqs.forEach((f) => {
-    const x = (Math.log10(f / minF) / logRange) * w;
-    ctx.strokeStyle = "rgba(28, 232, 255, 0.1)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
-    ctx.stroke();
-
-    ctx.fillStyle = "rgba(28, 232, 255, 0.55)";
-    ctx.fillText(formatFreqLabel(f), x, h - 5);
-  });
-
-  [-12, -6, 0, 6, 12].forEach((db) => {
-    const y = h / 2 - (db / 16) * (h / 2);
-    ctx.strokeStyle = db === 0 ? "rgba(255, 157, 0, 0.35)" : "rgba(28, 232, 255, 0.08)";
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
-  });
-
-  if (isRunning && outAnalyser) {
-    const binCount = outAnalyser.frequencyBinCount;
-    const freqData = new Uint8Array(binCount);
-    outAnalyser.getByteFrequencyData(freqData);
-    updateFbqDetection(freqData, audioCtx.sampleRate);
-
-    if (rtaEnabled) {
-      const nyquist = audioCtx.sampleRate / 2;
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let i = 1; i < binCount; i++) {
-        const freq = (i / binCount) * nyquist;
-        if (freq < minF || freq > maxF) continue;
-        const x = (Math.log10(freq / minF) / logRange) * w;
-        const val = freqData[i];
-        peakBins[i] = peakHoldEnabled ? Math.max(val, (peakBins[i] || 0) - 0.6) : val;
-        const y = h - (val / 255) * (h * 0.88);
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, "rgba(28, 232, 255, 0.32)");
-      grad.addColorStop(1, "rgba(28, 232, 255, 0.02)");
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      if (peakHoldEnabled) {
-        ctx.beginPath();
-        ctx.strokeStyle = "#ff2438";
-        ctx.lineWidth = 1.5;
-        for (let i = 1; i < binCount; i++) {
-          const freq = (i / binCount) * nyquist;
-          if (freq < minF || freq > maxF) continue;
-          const x = (Math.log10(freq / minF) / logRange) * w;
-          const y = h - (peakBins[i] / 255) * (h * 0.88);
-          if (i === 1) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
+    body {
+      background: #090a0c;
+      background-image: radial-gradient(circle at 50% 0%, #1b1e24 0%, #07080a 80%);
+      color: var(--silkscreen);
+      padding: 10px;
+      padding-bottom: 40px;
+      max-width: 1260px;
+      margin: 0 auto;
     }
-  }
 
-  // Kurva EQ Utama
-  const offline = new OfflineAudioContext(1, 1, 48000);
-  const numPts = 320;
-  const freqs = new Float32Array(numPts);
-  for (let i = 0; i < numPts; i++) freqs[i] = minF * Math.pow(maxF / minF, i / (numPts - 1));
-
-  const totalMag = new Float32Array(numPts).fill(1);
-  const magResp = new Float32Array(numPts);
-  const phaseResp = new Float32Array(numPts);
-
-  if (!eqBypassed) {
-    if (hpfFreq > 20) {
-      const hp = offline.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.value = hpfFreq;
-      hp.Q.value = 0.71;
-      hp.getFrequencyResponse(freqs, magResp, phaseResp);
-      for (let i = 0; i < numPts; i++) totalMag[i] *= magResp[i];
+    /* 19-INCH RACKMOUNT CHASSIS */
+    .rack-unit {
+      position: relative;
+      background: linear-gradient(180deg, var(--faceplate-top) 0%, var(--faceplate-bot) 100%);
+      border-top: 2px solid #484e58;
+      border-bottom: 2px solid #0a0b0d;
+      border-left: 1px solid #32363e;
+      border-right: 1px solid #32363e;
+      border-radius: 6px;
+      padding: 14px 26px;
+      margin-bottom: 14px;
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
-    if (lpfFreq < 20000) {
-      const lp = offline.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = lpfFreq;
-      lp.Q.value = 0.71;
-      lp.getFrequencyResponse(freqs, magResp, phaseResp);
-      for (let i = 0; i < numPts; i++) totalMag[i] *= magResp[i];
+
+    /* RACK EARS & MOUNTING SCREWS */
+    .rack-unit::before,
+    .rack-unit::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 16px;
+      background: linear-gradient(90deg, #111316 0%, #23272e 50%, #111316 100%);
+      border-right: 1px solid #090a0c;
     }
-    bands.forEach((b) => {
-      if (Math.abs(b.gain) < 0.05) return;
-      const fn = offline.createBiquadFilter();
-      fn.type = "peaking";
-      fn.frequency.value = b.freq;
-      fn.gain.value = b.gain;
-      fn.Q.value = b.q;
-      fn.getFrequencyResponse(freqs, magResp, phaseResp);
-      for (let i = 0; i < numPts; i++) totalMag[i] *= magResp[i];
-    });
-  }
+    .rack-unit::before { left: 0; border-radius: 5px 0 0 5px; }
+    .rack-unit::after { right: 0; border-radius: 0 5px 5px 0; border-left: 1px solid #090a0c; border-right: none; }
 
-  ctx.beginPath();
-  ctx.strokeStyle = eqBypassed ? "#5a6372" : "#ff9d00";
-  ctx.lineWidth = 2.8;
-  ctx.shadowColor = eqBypassed ? "transparent" : "rgba(255, 157, 0, 0.65)";
-  ctx.shadowBlur = 8;
-
-  for (let i = 0; i < numPts; i++) {
-    const x = (i / (numPts - 1)) * w;
-    const db = 20 * Math.log10(Math.max(totalMag[i], 0.0001));
-    const y = h / 2 - (db / 16) * (h / 2);
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-}
-
-function loadCustomPresetsDropdown() {
-  const sel = el("presetSelect");
-  Array.from(sel.options).forEach((opt) => {
-    if (opt.value.startsWith("custom:")) opt.remove();
-  });
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-  Object.keys(saved).forEach((name) => {
-    const opt = document.createElement("option");
-    opt.value = `custom:${name}`;
-    opt.textContent = `User: ${name}`;
-    sel.appendChild(opt);
-  });
-}
-
-function syncAllUI() {
-  bands.forEach((_, idx) => updateSingleFaderDisplay(idx));
-  hpfKnobCtrl?.setValue(hpfFreq);
-  lpfKnobCtrl?.setValue(lpfFreq);
-  el("hpfVal").textContent = hpfFreq <= 20 ? "20 Hz (OFF)" : `${hpfFreq} Hz`;
-  el("lpfVal").textContent = lpfFreq >= 20000 ? "20.0 kHz (OFF)" : `${(lpfFreq / 1000).toFixed(1)} kHz`;
-  selectBand(selectedBand);
-  if (!isRunning) drawEqAndRta();
-}
-
-// Setup Rotary Knobs
-setupRotaryKnob({
-  dialId: "preGainKnob",
-  capId: "preGainCap",
-  min: -18,
-  max: 24,
-  initial: 0,
-  step: 0.5,
-  onChange: (val) => {
-    preGainDb = val;
-    el("preGainVal").textContent = `${val > 0 ? "+" : ""}${val.toFixed(1)} dB`;
-    if (preGainNode && audioCtx) preGainNode.gain.setTargetAtTime(dbToGain(val), audioCtx.currentTime, 0.015);
-  }
-});
-
-setupRotaryKnob({
-  dialId: "masterGainKnob",
-  capId: "masterGainCap",
-  min: -36,
-  max: 12,
-  initial: 0,
-  step: 0.5,
-  onChange: (val) => {
-    masterGainDb = val;
-    el("masterGainVal").textContent = `${val > 0 ? "+" : ""}${val.toFixed(1)} dB`;
-    if (masterGainNode && audioCtx) masterGainNode.gain.setTargetAtTime(dbToGain(val), audioCtx.currentTime, 0.015);
-  }
-});
-
-hpfKnobCtrl = setupRotaryKnob({
-  dialId: "hpfKnob",
-  capId: "hpfCap",
-  min: 20,
-  max: 400,
-  initial: 20,
-  step: 1,
-  onChange: (val) => {
-    hpfFreq = val;
-    el("hpfVal").textContent = val <= 20 ? "20 Hz (OFF)" : `${val} Hz`;
-    applyAllFiltersToDSP();
-    if (!isRunning) drawEqAndRta();
-  }
-});
-
-lpfKnobCtrl = setupRotaryKnob({
-  dialId: "lpfKnob",
-  capId: "lpfCap",
-  min: 2500,
-  max: 20000,
-  initial: 20000,
-  step: 100,
-  onChange: (val) => {
-    lpfFreq = val;
-    el("lpfVal").textContent = val >= 20000 ? "20.0 kHz (OFF)" : `${(val / 1000).toFixed(1)} kHz`;
-    applyAllFiltersToDSP();
-    if (!isRunning) drawEqAndRta();
-  }
-});
-
-qKnobCtrl = setupRotaryKnob({
-  dialId: "qKnob",
-  capId: "qCap",
-  min: 0.5,
-  max: 18,
-  initial: 4.32,
-  step: 0.1,
-  onChange: (val) => {
-    const b = bands[selectedBand];
-    b.q = val;
-    el("qVal").textContent = val.toFixed(2);
-    applyAllFiltersToDSP();
-    if (!isRunning) drawEqAndRta();
-  }
-});
-
-fineKnobCtrl = setupRotaryKnob({
-  dialId: "fineKnob",
-  capId: "fineCap",
-  min: -15,
-  max: 15,
-  initial: 0,
-  step: 0.5,
-  onChange: (val) => {
-    const b = bands[selectedBand];
-    b.finePct = val;
-    b.freq = b.baseFreq * (1 + val / 100);
-    el("fineVal").textContent = `${val > 0 ? "+" : ""}${val.toFixed(1)}%`;
-    el("selBandInfo").textContent = `${Math.round(b.freq)} Hz`;
-    applyAllFiltersToDSP();
-    if (!isRunning) drawEqAndRta();
-  }
-});
-
-// Hardware Switch Events
-el("engineBtn").onclick = async () => (isRunning ? stopAudioEngine() : startAudioEngine());
-el("refreshDevicesBtn").onclick = refreshAudioDevices;
-
-["inputSelect", "outputSelect", "channelMode"].forEach((id) => {
-  el(id).onchange = async () => {
-    if (isRunning) {
-      await stopAudioEngine();
-      await startAudioEngine();
+    .screw {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #6c7380 0%, #242830 75%, #0d0e11 100%);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.9), inset 0 1px 1px rgba(255,255,255,0.3);
+      z-index: 3;
     }
-  };
-});
-
-el("fbqBtn").onclick = (e) => {
-  fbqEnabled = !fbqEnabled;
-  e.currentTarget.classList.toggle("active-red", fbqEnabled);
-  if (!fbqEnabled) clearFbqLeds();
-};
-
-el("rangeBtn").onclick = (e) => {
-  faderRangeDb = faderRangeDb === 12 ? 6 : 12;
-  e.currentTarget.classList.toggle("active-amber", faderRangeDb === 6);
-  bands.forEach((b, idx) => {
-    b.gain = Math.max(-faderRangeDb, Math.min(faderRangeDb, b.gain));
-    updateSingleFaderDisplay(idx);
-  });
-  applyAllFiltersToDSP();
-  if (!isRunning) drawEqAndRta();
-};
-
-el("phaseBtn").onclick = (e) => {
-  phaseInverted = !phaseInverted;
-  e.currentTarget.classList.toggle("active-amber", phaseInverted);
-  if (phaseGainNode && audioCtx) phaseGainNode.gain.setTargetAtTime(phaseInverted ? -1 : 1, audioCtx.currentTime, 0.01);
-};
-
-el("limiterBtn").onclick = (e) => {
-  limiterEnabled = !limiterEnabled;
-  e.currentTarget.classList.toggle("active-amber", limiterEnabled);
-  if (limiterNode && audioCtx) {
-    limiterNode.threshold.setTargetAtTime(limiterEnabled ? -1.5 : 0, audioCtx.currentTime, 0.01);
-    limiterNode.ratio.setTargetAtTime(limiterEnabled ? 20 : 1, audioCtx.currentTime, 0.01);
-  }
-};
-
-el("rtaBtn").onclick = (e) => {
-  rtaEnabled = !rtaEnabled;
-  e.currentTarget.classList.toggle("active-green", rtaEnabled);
-  if (!isRunning) drawEqAndRta();
-};
-
-el("peakHoldBtn").onclick = (e) => {
-  peakHoldEnabled = !peakHoldEnabled;
-  e.currentTarget.classList.toggle("active-red", peakHoldEnabled);
-};
-
-el("abBtn").onclick = (e) => {
-  const currentSnapshot = {
-    bands: JSON.parse(JSON.stringify(bands)),
-    hpf: hpfFreq,
-    lpf: lpfFreq
-  };
-  bands = JSON.parse(JSON.stringify(slotBState.bands));
-  hpfFreq = slotBState.hpf;
-  lpfFreq = slotBState.lpf;
-  slotBState = currentSnapshot;
-
-  activeSlot = activeSlot === "A" ? "B" : "A";
-  e.currentTarget.classList.toggle("active-amber", activeSlot === "B");
-  syncAllUI();
-  applyAllFiltersToDSP();
-};
-
-el("globalBypassBtn").onclick = (e) => {
-  eqBypassed = !eqBypassed;
-  e.currentTarget.classList.toggle("active-amber", !eqBypassed);
-  applyAllFiltersToDSP();
-  if (!isRunning) drawEqAndRta();
-};
-
-el("resetEqBtn").onclick = () => {
-  bands = createFlat32Bands();
-  hpfFreq = 20;
-  lpfFreq = 20000;
-  el("presetSelect").value = "flat";
-  syncAllUI();
-  applyAllFiltersToDSP();
-};
-
-el("presetSelect").onchange = (e) => {
-  const val = e.target.value;
-  if (val.startsWith("custom:")) {
-    const name = val.replace("custom:", "");
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    if (saved[name]) {
-      bands = JSON.parse(JSON.stringify(saved[name].bands));
-      hpfFreq = saved[name].hpf || 20;
-      lpfFreq = saved[name].lpf || 20000;
+    .screw::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 2px;
+      right: 2px;
+      height: 1.5px;
+      background: #111317;
+      transform: rotate(35deg);
     }
-  } else if (factoryPresets[val]) {
-    bands = factoryPresets[val]();
-    hpfFreq = val === "vocal" || val === "feedback" ? 90 : 20;
-    lpfFreq = 20000;
-  }
-  syncAllUI();
-  applyAllFiltersToDSP();
-};
+    .screw.tl { top: 10px; left: 3px; }
+    .screw.bl { bottom: 10px; left: 3px; }
+    .screw.tr { top: 10px; right: 3px; }
+    .screw.br { bottom: 10px; right: 3px; }
 
-el("savePresetBtn").onclick = () => {
-  const name = el("customPresetName").value.trim();
-  if (!name) return;
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-  saved[name] = {
-    bands: JSON.parse(JSON.stringify(bands)),
-    hpf: hpfFreq,
-    lpf: lpfFreq
-  };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-  el("customPresetName").value = "";
-  loadCustomPresetsDropdown();
-  el("presetSelect").value = `custom:${name}`;
-};
+    /* SILKSCREEN HEADER & NAMEPLATE */
+    .rack-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #101215;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
 
-navigator.mediaDevices?.addEventListener("devicechange", refreshAudioDevices);
+    .brand-plate {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-// Inisialisasi
-buildLedMeters();
-build32FaderUI();
-loadCustomPresetsDropdown();
-selectBand(15);
-drawEqAndRta();
-refreshAudioDevices();
+    .logo-badge {
+      background: linear-gradient(180deg, #ffae00 0%, #d97706 100%);
+      color: #111;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      border: 1px solid #ffd166;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    .model-title h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #f3f4f6;
+      text-shadow: 0 -1px 0 #000;
+    }
+
+    .model-title span {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--behringer-amber);
+      text-transform: uppercase;
+    }
+
+    /* ANALOG HARDWARE PUSH BUTTONS */
+    .hw-btn {
+      position: relative;
+      background: linear-gradient(180deg, #323741 0%, #1e2128 100%);
+      border: 1px solid #0d0f12;
+      border-top-color: #505766;
+      color: #cfd5df;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 7px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hw-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
+    .hw-btn .btn-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #14161a;
+      border: 1px solid #000;
+    }
+    .hw-btn.active-amber {
+      background: linear-gradient(180deg, #272b33 0%, #17191f 100%);
+      color: #fff;
+      border-color: #090a0c;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.75);
+    }
+    .hw-btn.active-amber .btn-led {
+      background: var(--behringer-amber);
+      box-shadow: 0 0 8px var(--behringer-amber);
+    }
+    .hw-btn.active-red .btn-led {
+      background: var(--fbq-red);
+      box-shadow: 0 0 8px var(--fbq-red);
+    }
+    .hw-btn.active-green .btn-led {
+      background: var(--led-green);
+      box-shadow: 0 0 8px var(--led-green);
+    }
+
+    /* POWER SWITCH */
+    .power-switch {
+      background: linear-gradient(180deg, #2b1418 0%, #1a0c0e 100%);
+      border: 1px solid #000;
+      border-top-color: #5c2730;
+      color: #ff8a98;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 8px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.7);
+    }
+    .power-switch .jewel {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff6b7a 0%, #6b0f1a 80%);
+      border: 1px solid #000;
+    }
+    .power-switch.on {
+      background: linear-gradient(180deg, #163020 0%, #0d1f14 100%);
+      border-top-color: #2c6e46;
+      color: #a7f3d0;
+    }
+    .power-switch.on .jewel {
+      background: radial-gradient(circle at 35% 35%, #a7f3d0 0%, #00e676 55%, #047857 100%);
+      box-shadow: 0 0 12px var(--led-green);
+    }
+
+    /* RECESSED HARDWARE PANEL SECTIONS */
+    .panel-bay {
+      background: linear-gradient(180deg, #131519 0%, #1a1d23 100%);
+      border: 1px solid #0c0d10;
+      border-bottom-color: #353a44;
+      border-radius: 5px;
+      padding: 10px 12px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.65);
+    }
+
+    .bay-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--silkscreen-dim);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-io {
+      display: grid;
+      grid-template-columns: 1.3fr 1.3fr 1fr 1.2fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      .grid-io { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .grid-io { grid-template-columns: 1fr; }
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      background: #0a0b0e;
+      color: var(--cyan-vfd);
+      border: 1px solid #2c313b;
+      padding: 7px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    /* ANALOG ROTARY KNOB STYLING */
+    .knob-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0;
+    }
+    .knob-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .knob-dial {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: conic-gradient(from 220deg, #3b404a 0deg, #1b1e24 90deg, #3b404a 180deg, #16181d 270deg, #3b404a 360deg);
+      border: 2px solid #090a0c;
+      box-shadow:
+        0 5px 10px rgba(0,0,0,0.8),
+        inset 0 1px 2px rgba(255,255,255,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ns-resize;
+    }
+    .knob-cap {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #373c46 0%, #15171c 85%);
+      border: 1px solid #0b0c0e;
+      position: relative;
+      transform: rotate(0deg);
+    }
+    .knob-cap::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2.5px;
+      height: 10px;
+      background: var(--behringer-amber);
+      border-radius: 2px;
+      box-shadow: 0 0 4px var(--behringer-amber);
+    }
+    .knob-title {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--silkscreen);
+      margin-top: 5px;
+      letter-spacing: 0.4px;
+    }
+    .knob-val {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--cyan-vfd);
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    /* HARDWARE 24-SEGMENT LED METER BRIDGE */
+    .led-meter-bridge {
+      background: #08090b;
+      border: 1px solid #2b303a;
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin-top: 10px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
+    }
+    .led-strip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .led-strip-row:last-of-type { margin-bottom: 0; }
+    .meter-ch-lbl {
+      font-size: 9px;
+      font-weight: 900;
+      color: var(--silkscreen-dim);
+      width: 28px;
+    }
+    .led-segments {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      gap: 3px;
+    }
+    .led-seg {
+      height: 8px;
+      border-radius: 1.5px;
+      background: #181b20;
+      border: 1px solid #0c0d10;
+    }
+    .led-seg.on-green { background: var(--led-green); box-shadow: 0 0 6px var(--led-green); }
+    .led-seg.on-yellow { background: var(--led-yellow); box-shadow: 0 0 6px var(--led-yellow); }
+    .led-seg.on-red { background: var(--led-red); box-shadow: 0 0 8px var(--led-red); }
+
+    /* VFD GLASS DISPLAY FOR RTA & CURVE */
+    .vfd-bezel {
+      background: #050709;
+      border: 2px solid #2d323c;
+      border-top-color: #0b0c0f;
+      border-radius: 5px;
+      padding: 4px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 4px 14px rgba(0,0,0,0.95), 0 1px 0 rgba(255,255,255,0.08);
+      position: relative;
+    }
+    canvas#eqCanvas {
+      width: 100%;
+      height: 145px;
+      display: block;
+      border-radius: 3px;
+    }
+
+    /* 32-BAND PHYSICAL HARDWARE SLIDER BANK */
+    .fader-bank-outer {
+      overflow-x: auto;
+      background: linear-gradient(180deg, #14161b 0%, #1c1f26 50%, #14161b 100%);
+      border: 1px solid #0b0c0f;
+      border-bottom-color: #383e49;
+      border-radius: 5px;
+      padding: 10px 6px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 3px 10px rgba(0,0,0,0.8);
+    }
+
+    .eq-32-grid {
+      display: grid;
+      grid-template-columns: repeat(32, minmax(31px, 1fr));
+      gap: 2px;
+      min-width: 1020px;
+    }
+
+    .fader-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 5px 1px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      position: relative;
+      cursor: pointer;
+    }
+    .fader-strip.selected {
+      background: rgba(255, 157, 0, 0.08);
+      border-color: rgba(255, 157, 0, 0.45);
+    }
+
+    /* SILKSCREEN SCALE TICKS BESIDE EACH FADER */
+    .fader-track-box {
+      position: relative;
+      height: 158px;
+      width: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 11px,
+        rgba(255, 255, 255, 0.22) 12px
+      );
+      background-size: 18px 156px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* CENTER 0dB DETENT LINE */
+    .fader-track-box::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      top: 50%;
+      height: 1.5px;
+      background: var(--behringer-amber);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    /* RECESSED FADER SLOT */
+    .fader-track-box::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      width: 4px;
+      background: #060708;
+      border-radius: 2px;
+      box-shadow: inset 0 1px 3px #000, 0 0 0 1px #2e333d;
+      pointer-events: none;
+    }
+
+    input[type="range"].hw-fader {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 148px;
+      height: 24px;
+      background: transparent;
+      transform: rotate(-90deg);
+      cursor: pointer;
+      z-index: 2;
+      outline: none;
+    }
+
+    /* REALISTIC BEHRINGER FADER CAP WITH EMBEDDED FBQ LED */
+    input[type="range"].hw-fader::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 24px;
+      border-radius: 2px;
+      background:
+        radial-gradient(circle at 50% 50%, #3a0d12 0%, #1c0709 65%, transparent 70%),
+        linear-gradient(90deg, #1b1e24 0%, #3a404c 22%, #23272f 50%, #3a404c 78%, #15171c 100%);
+      border: 1px solid #090a0c;
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    /* WHEN FBQ DETECTS FEEDBACK: LED INSIDE FADER CAP GLOWS BRIGHT RED */
+    .fader-strip.fbq-hot input[type="range"].hw-fader::-webkit-slider-thumb {
+      background:
+        radial-gradient(circle at 50% 50%, #ff9aa4 0%, #ff1e32 45%, #8f000d 75%, transparent 80%),
+        linear-gradient(90deg, #2b1418 0%, #522229 50%, #2b1418 100%);
+      box-shadow: 0 0 12px var(--fbq-red), 0 2px 5px #000;
+    }
+
+    .fader-strip.selected input[type="range"].hw-fader::-webkit-slider-thumb {
+      border-color: var(--behringer-amber);
+    }
+
+    .freq-plate {
+      margin-top: 5px;
+      background: #0d0f12;
+      border: 1px solid #262b34;
+      border-radius: 2px;
+      padding: 1px 3px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--silkscreen);
+      letter-spacing: -0.2px;
+    }
+    .fader-strip.selected .freq-plate {
+      background: var(--behringer-amber);
+      color: #000;
+      border-color: var(--behringer-amber);
+    }
+
+    .gain-readout-mini {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--silkscreen-dim);
+      margin-bottom: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .fader-strip.selected .gain-readout-mini {
+      color: var(--behringer-amber);
+    }
+
+    .bottom-rack-controls {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 1.6fr;
+      gap: 10px;
+    }
+    @media (max-width: 820px) {
+      .bottom-rack-controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- UPPER 19-INCH RACK: I/O ROUTING, PREAMP, METER BRIDGE -->
+  <div class="rack-unit">
+    <div class="screw tl"></div><div class="screw tr"></div><div class="screw bl"></div><div class="screw br"></div>
+
+    <div class="rack-topbar">
+      <div class="brand-plate">
+        <div class="logo-badge">BINTORO AUDIO</div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span id="srBadge" style="background:#080a0c; border:1px solid #2e3440; color:var(--cyan-vfd); font-size:11px; font-weight:800; padding:6px 10px; border-radius:4px;">48.0 kHz</span>
+        <button id="engineBtn" class="power-switch"><span class="jewel"></span>POWER / DSP</button>
+      </div>
+    </div>
+
+    <div class="grid-io">
+      <!-- INPUT & OUTPUT ROUTING -->
+      <div class="panel-bay">
+        <div class="bay-label">
+          <span>Input Routing</span>
+          <button id="refreshDevicesBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Scan I/O</button>
+        </div>
+        <select id="inputSelect" style="margin-bottom: 6px;"><option value="">Klik Scan I/O...</option></select>
+        <select id="channelMode">
+          <option value="mono">CH Mode: Mono Sum (Mic / OTG)</option>
+          <option value="stereo">CH Mode: True Stereo (L+R)</option>
+        </select>
+      </div>
+
+      <div class="panel-bay">
+        <div class="bay-label"><span>Output Destination</span></div>
+        <select id="outputSelect" style="margin-bottom: 6px;"><option value="default">Default Android System Out</option></select>
+        <div style="display: flex; gap: 6px;">
+          <button id="phaseBtn" class="hw-btn" style="flex:1;"><span class="btn-led"></span>Ø Invert</button>
+          <button id="limiterBtn" class="hw-btn active-amber" style="flex:1;"><span class="btn-led"></span>Limiter</button>
+        </div>
+      </div>
+
+      <!-- ANALOG GAIN KNOBS -->
+      <div class="panel-bay">
+        <div class="bay-label"><span>Input / Output Trim</span></div>
+        <div class="knob-row">
+          <div class="knob-unit">
+            <div class="knob-dial" id="preGainKnob" data-min="-18" data-max="24" data-val="0">
+              <div class="knob-cap" id="preGainCap"></div>
+            </div>
+            <div class="knob-title">IN GAIN</div>
+            <div class="knob-val" id="preGainVal">0.0 dB</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="masterGainKnob" data-min="-36" data-max="12" data-val="0">
+              <div class="knob-cap" id="masterGainCap"></div>
+            </div>
+            <div class="knob-title">OUT LEVEL</div>
+            <div class="knob-val" id="masterGainVal">0.0 dB</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HARDWARE SWITCHES -->
+      <div class="panel-bay">
+        <div class="bay-label"><span>Processor Switches</span></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+          <button id="fbqBtn" class="hw-btn active-red"><span class="btn-led"></span>FBQ Detect</button>
+          <button id="rangeBtn" class="hw-btn"><span class="btn-led"></span>±6 / ±12dB</button>
+          <button id="rtaBtn" class="hw-btn active-green"><span class="btn-led"></span>RTA Display</button>
+          <button id="peakHoldBtn" class="hw-btn"><span class="btn-led"></span>Peak Hold</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 24-SEGMENT HARDWARE LED METER BRIDGE -->
+    <div class="led-meter-bridge">
+      <div class="led-strip-row">
+        <span class="meter-ch-lbl">IN</span>
+        <div class="led-segments" id="inLedSegments"></div>
+      </div>
+      <div class="led-strip-row">
+        <span class="meter-ch-lbl">OUT</span>
+        <div class="led-segments" id="outLedSegments"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--silkscreen-dim); margin-top:6px; font-variant-numeric:tabular-nums;">
+        <span id="routingStatus">STANDBY — Tekan POWER / DSP untuk mengaktifkan sirkuit audio</span>
+        <span id="dbReadout" style="color:var(--cyan-vfd);">IN: -inf dB | OUT: -inf dB</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOWER 19-INCH RACK: 32-BAND GRAPHIC/PARAMETRIC EQUALIZER -->
+  <div class="rack-unit">
+    <div class="screw tl"></div><div class="screw tr"></div><div class="screw bl"></div><div class="screw br"></div>
+
+    <div class="rack-topbar">
+      <div class="model-title">
+        <h1>32-BAND CONSTANT-Q &amp; PARAMETRIC EQUALIZER BANK</h1>
+        <span>ISO 1/3-Octave 16 Hz – 20 kHz &bull; Illuminated FBQ Fader Caps</span>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button id="abBtn" class="hw-btn"><span class="btn-led"></span>Compare A/B</button>
+        <button id="globalBypassBtn" class="hw-btn active-amber"><span class="btn-led"></span>EQ Active</button>
+        <button id="resetEqBtn" class="hw-btn">Zero Faders</button>
+      </div>
+    </div>
+
+    <!-- VFD GLASS RTA & RESPONSE CURVE -->
+    <div class="vfd-bezel">
+      <canvas id="eqCanvas" width="1080" height="175"></canvas>
+    </div>
+
+    <!-- 32-BAND PHYSICAL FADER RACK -->
+    <div class="fader-bank-outer">
+      <div class="eq-32-grid" id="eq32Grid"></div>
+    </div>
+
+    <!-- ANALOG CROSSOVER FILTERS, PARAMETRIC FINE-TUNE & PRESET MEMORY -->
+    <div class="bottom-rack-controls">
+      <!-- SWEEPABLE LOW & HIGH CUT KNOBS -->
+      <div class="panel-bay">
+        <div class="bay-label"><span>Sweepable Crossover Filters</span></div>
+        <div class="knob-row">
+          <div class="knob-unit">
+            <div class="knob-dial" id="hpfKnob" data-min="20" data-max="400" data-val="20">
+              <div class="knob-cap" id="hpfCap"></div>
+            </div>
+            <div class="knob-title">LOW CUT (HPF)</div>
+            <div class="knob-val" id="hpfVal">20 Hz</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="lpfKnob" data-min="2500" data-max="20000" data-val="20000">
+              <div class="knob-cap" id="lpfCap"></div>
+            </div>
+            <div class="knob-title">HIGH CUT (LPF)</div>
+            <div class="knob-val" id="lpfVal">20.0 kHz</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PARAMETRIC Q & FINE FREQ KNOBS FOR SELECTED FADER -->
+      <div class="panel-bay">
+        <div class="bay-label">
+          <span>Parametric Edit: Band <b id="selBandIdx" style="color:var(--behringer-amber);">16</b></span>
+          <span id="selBandInfo" style="color:var(--cyan-vfd);">500 Hz</span>
+        </div>
+        <div class="knob-row">
+          <div class="knob-unit">
+            <div class="knob-dial" id="qKnob" data-min="0.5" data-max="18" data-val="4.32">
+              <div class="knob-cap" id="qCap"></div>
+            </div>
+            <div class="knob-title">BANDWIDTH (Q)</div>
+            <div class="knob-val" id="qVal">4.32</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="fineKnob" data-min="-15" data-max="15" data-val="0">
+              <div class="knob-cap" id="fineCap"></div>
+            </div>
+            <div class="knob-title">FREQ SHIFT</div>
+            <div class="knob-val" id="fineVal">0.0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRESET MEMORY BANK -->
+      <div class="panel-bay">
+        <div class="bay-label"><span>Preset Memory Bank</span></div>
+        <select id="presetSelect" style="margin-bottom: 6px;">
+          <option value="flat">01: Flat Reference (0.0 dB)</option>
+          <option value="vocal">02: Live Vocal Clarity</option>
+          <option value="foh">03: FOH Main PA Contour</option>
+          <option value="bass">04: Sub &amp; Kick Reinforcement</option>
+          <option value="feedback">05: Stage Monitor Anti-Feedback</option>
+        </select>
+        <div style="display: flex; gap: 6px;">
+          <input type="text" id="customPresetName" placeholder="Simpan preset baru..." />
+          <button id="savePresetBtn" class="hw-btn active-amber" style="white-space: nowrap;">Store</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
