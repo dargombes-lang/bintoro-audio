@@ -89,6 +89,7 @@
     .hw-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       background: linear-gradient(180deg, #343841 0%, #202329 100%);
       color: var(--silkscreen);
@@ -109,8 +110,7 @@
       transform: translateY(1px);
     }
 
-    .hw-btn.on,
-    .hw-btn.active-green {
+    .hw-btn.on, .hw-btn.active-green {
       border-color: var(--led-green);
       color: #ffffff;
       box-shadow: 0 0 10px rgba(24, 230, 90, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -134,10 +134,10 @@
       border-radius: 50%;
       background: #444952;
       display: inline-block;
+      flex-shrink: 0;
     }
 
-    .hw-btn.on .btn-led,
-    .hw-btn.active-green .btn-led {
+    .hw-btn.on .btn-led, .hw-btn.active-green .btn-led {
       background: var(--led-green);
       box-shadow: 0 0 6px var(--led-green);
     }
@@ -152,10 +152,10 @@
       box-shadow: 0 0 6px var(--fbq-red);
     }
 
-    /* 5 Kotak Sejajar: [1: Routing] [2: Noise Gate] [3: LOGO CENTERPIECE] [4: Compressor] [5: Meters] */
+    /* 5 Kotak Sejajar: [1: Routing diperluas] [2: Noise Gate] [3: LOGO CENTERPIECE] [4: Compressor] [5: Meters] */
     .top-sections {
       display: grid;
-      grid-template-columns: 1.15fr 0.9fr 1.1fr 1.15fr 1fr;
+      grid-template-columns: 1.45fr 0.85fr 1.05fr 1.15fr 1fr;
       gap: 10px;
       padding: 12px;
       background: #14161a;
@@ -180,6 +180,46 @@
       gap: 8px;
     }
 
+    /* Styling Khusus Matrix Jalur Routing */
+    .routing-io-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .routing-io-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .io-tag {
+      width: 28px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--behringer-amber);
+      background: #0d0f12;
+      border: 1px solid #2e343e;
+      border-radius: 3px;
+      padding: 4px 0;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .channel-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .channel-matrix-grid .hw-btn {
+      padding: 4px 3px;
+      font-size: 10px;
+      gap: 4px;
+      letter-spacing: 0.2px;
+    }
+
     /* Kotak 3: Centerpiece Brand & Logo */
     .brand-center-box {
       background: radial-gradient(circle at center, #2b2316 0%, #14161b 85%);
@@ -192,9 +232,7 @@
       justify-content: center;
       text-align: center;
       gap: 8px;
-      box-shadow:
-        0 0 22px rgba(255, 157, 0, 0.28),
-        inset 0 0 18px rgba(255, 157, 0, 0.12);
+      box-shadow: 0 0 22px rgba(255, 157, 0, 0.28), inset 0 0 18px rgba(255, 157, 0, 0.12);
       position: relative;
       user-select: none;
     }
@@ -205,11 +243,7 @@
       border-radius: 6px;
       background: linear-gradient(180deg, #ffd147 0%, #ff9d00 52%, #c45e00 100%);
       border: 2px solid #fff0b3;
-      box-shadow:
-        0 0 0 2px #090b0e,
-        0 6px 16px rgba(0, 0, 0, 0.75),
-        inset 0 2px 1px rgba(255, 255, 255, 0.75),
-        inset 0 -3px 6px rgba(85, 30, 0, 0.6);
+      box-shadow: 0 0 0 2px #090b0e, 0 6px 16px rgba(0, 0, 0, 0.75), inset 0 2px 1px rgba(255, 255, 255, 0.75), inset 0 -3px 6px rgba(85, 30, 0, 0.6);
       color: #0d0f12;
       display: flex;
       flex-direction: column;
@@ -277,8 +311,7 @@
       flex-wrap: wrap;
     }
 
-    select.hw-select,
-    input.hw-input {
+    select.hw-select, input.hw-input {
       background: #0d0f12;
       color: var(--silkscreen);
       border: 1px solid #3a404b;
@@ -286,7 +319,7 @@
       padding: 5px 8px;
       font-size: 11px;
       flex: 1;
-      min-width: 110px;
+      min-width: 90px;
     }
 
     .status-bar {
@@ -615,7 +648,6 @@
   <div class="rack-unit">
     <div class="rack-header">
       <div class="model-title">32-Band Constant-Q Rack &amp; Multi-Channel Router</div>
-
       <div class="header-controls">
         <div class="sr-badge" id="srBadge">48.0 kHz</div>
         <button class="hw-btn" id="engineBtn"><span class="btn-led"></span>POWER / DSP</button>
@@ -627,28 +659,48 @@
 
     <!-- 5 Kotak Sejajar: Kotak 3 = Logo & Nama Centerpiece -->
     <div class="top-sections">
-      <!-- Kotak 1: Input & Output Routing -->
+      <!-- Kotak 1: Input & Output Routing (Tampilan Baru) -->
       <div class="panel-box">
-        <div class="panel-title">Input &amp; Output Routing</div>
-        <div class="routing-row">
-          <select class="hw-select" id="inputSelect">
-            <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
-          </select>
-          <select class="hw-select" id="channelMode">
-            <option value="stereo">Stereo (L + R)</option>
-            <option value="mono">Mono</option>
-          </select>
+        <div class="panel-title">
+          <span>Input &amp; Output Routing</span>
+          <span class="badge-pill comp-active" id="activeChBadge">CH 1/2</span>
         </div>
-        <div class="routing-row">
-          <select class="hw-select" id="outputSelect"></select>
-          <select class="hw-select" id="outChannelMode">
-            <option value="stereo">Stereo Out (L + R)</option>
-            <option value="mono">Mono Out</option>
-            <option value="left">Left Only</option>
-            <option value="right">Right Only</option>
-          </select>
+
+        <div class="routing-io-stack">
+          <div class="routing-io-line">
+            <span class="io-tag">IN</span>
+            <select class="hw-select" id="inputSelect">
+              <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
+            </select>
+            <select class="hw-select" id="channelMode" style="max-width: 112px;">
+              <option value="stereo">Stereo (L+R)</option>
+              <option value="mono">Mono</option>
+            </select>
+          </div>
+
+          <div class="routing-io-line">
+            <span class="io-tag">OUT</span>
+            <select class="hw-select" id="outputSelect"></select>
+            <select class="hw-select" id="outChannelMode" style="max-width: 112px;">
+              <option value="stereo">Stereo Out</option>
+              <option value="mono">Mono Out</option>
+              <option value="left">Left Only</option>
+              <option value="right">Right Only</option>
+            </select>
+          </div>
         </div>
-        <div class="status-bar" id="routingStatus">STANDBY — Jalur 1/2 – 11/12 Siap</div>
+
+        <!-- Pilihan Jalur Channel 1/2 s.d. 11/12 -->
+        <div class="channel-matrix-grid" id="channelPairGroup">
+          <button type="button" class="hw-btn active-amber" data-pair="1/2"><span class="btn-led"></span>1/2</button>
+          <button type="button" class="hw-btn" data-pair="3/4"><span class="btn-led"></span>3/4</button>
+          <button type="button" class="hw-btn" data-pair="5/6"><span class="btn-led"></span>5/6</button>
+          <button type="button" class="hw-btn" data-pair="7/8"><span class="btn-led"></span>7/8</button>
+          <button type="button" class="hw-btn" data-pair="9/10"><span class="btn-led"></span>9/10</button>
+          <button type="button" class="hw-btn" data-pair="11/12"><span class="btn-led"></span>11/12</button>
+        </div>
+
+        <div class="status-bar" id="routingStatus">STANDBY — Jalur 1/2 Siap</div>
       </div>
 
       <!-- Kotak 2: Noise Gate -->
@@ -795,9 +847,7 @@
           <input class="hw-input" id="customPresetName" type="text" placeholder="Nama preset..." />
           <button class="hw-btn" id="savePresetBtn">SAVE</button>
         </div>
-
         <div class="eq-sub-info">Selected Band: <strong id="selBandInfo">500 Hz</strong></div>
-
         <div class="routing-row">
           <button class="hw-btn active-red" id="fbqBtn"><span class="btn-led"></span>FBQ</button>
           <button class="hw-btn" id="rangeBtn"><span class="btn-led"></span>±6/±12</button>
@@ -818,5 +868,19 @@
   </div>
 
   <script src="app.js"></script>
+  <script>
+    // Sinkronisasi tampilan tombol jalur channel 1/2 - 11/12
+    document.querySelectorAll('#channelPairGroup .hw-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#channelPairGroup .hw-btn').forEach(b => b.classList.remove('active-amber'));
+        btn.classList.add('active-amber');
+        const pair = btn.dataset.pair;
+        const badge = document.getElementById('activeChBadge');
+        const status = document.getElementById('routingStatus');
+        if (badge) badge.textContent = `CH ${pair}`;
+        if (status) status.textContent = `ACTIVE — Jalur ${pair} Dipilih`;
+      });
+    });
+  </script>
 </body>
 </html>
