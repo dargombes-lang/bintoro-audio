@@ -1,9 +1,10 @@
 {
-  "name": "gombesmix-c16-android",
-  "version": "1.0.0",
-  "description": "GOMBESMix C16 Digital Mixer Android APK wrapper",
+  "name": "bintoro-audio",
+  "version": "2.0.0",
+  "description": "BINTORO AUDIO - Parametric Equalizer & Mobile Audio Device Routing",
+  "main": "app.js",
   "scripts": {
-    "cap:sync": "npx cap sync android"
+    "build": "echo 'Static web assets ready'"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",
