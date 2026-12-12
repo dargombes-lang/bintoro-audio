@@ -81,14 +81,13 @@
     .hw-btn {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
       background: linear-gradient(180deg, #343841 0%, #202329 100%);
       color: var(--silkscreen);
       border: 1px solid #49505c;
       border-radius: 4px;
-      padding: 5px 10px;
-      font-size: 10.5px;
+      padding: 6px 11px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.7px;
       text-transform: uppercase;
@@ -145,11 +144,10 @@
       box-shadow: 0 0 6px var(--led-red);
     }
 
-    /* 5 Kotak Simetris dengan Kotak Logo Tepat di Tengah:
-       [1: Gate Vertikal] [2: Comp 2-1-3] [3: LOGO TENGAH + SYNOWSKI] [4: Filter Vertikal] [5: Routing IN/OUT Sejajar] */
+    /* 4 Kotak Sejajar: Kotak 3 Logo Paling Besar (2.05fr), Kotak 4 Filter+Routing Diperkecil (0.88fr) */
     .top-sections {
       display: grid;
-      grid-template-columns: 0.62fr 1.15fr 1.85fr 0.62fr 1.15fr;
+      grid-template-columns: 0.75fr 1.02fr 2.05fr 0.88fr;
       gap: 10px;
       padding: 12px;
       background: #14161a;
@@ -157,9 +155,9 @@
       align-items: stretch;
     }
 
-    @media (max-width: 1320px) {
+    @media (max-width: 1280px) {
       .top-sections {
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       }
     }
 
@@ -167,175 +165,19 @@
       background: linear-gradient(180deg, #22252b 0%, #181a1f 100%);
       border: 1px solid #333842;
       border-radius: 6px;
-      padding: 9px 10px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 7px;
-      min-width: 0;
+      gap: 8px;
     }
 
-    .panel-title {
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 1.1px;
-      color: var(--behringer-amber);
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-    }
-
-    /* Kolom Kenop Vertikal (Atas ke Bawah) untuk Noise Gate & Filter */
-    .vertical-knobs-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-around;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .knob-row-horiz {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      padding: 2px 6px;
-      background: rgba(11, 13, 16, 0.45);
-      border: 1px solid #292e37;
-      border-radius: 4px;
-      gap: 6px;
-    }
-
-    .knob-meta-side {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1px;
-    }
-
-    /* Compressor Layout: 2 Atas, Master Besar Tengah, 3 Bawah */
-    .comp-stack-layout {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .comp-sub-row {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      width: 100%;
-      gap: 6px;
-    }
-
-    .comp-master-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 18px;
-      background: radial-gradient(circle, rgba(255, 157, 0, 0.12) 0%, rgba(11, 13, 16, 0.65) 80%);
-      border: 1px solid rgba(255, 157, 0, 0.35);
-      border-radius: 6px;
-      gap: 3px;
-    }
-
-    .knob-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .knob-dial {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #444954 0%, #1c1f24 75%);
-      border: 2px solid #0c0e11;
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-      position: relative;
-      cursor: ns-resize;
-      touch-action: none;
-      flex-shrink: 0;
-    }
-
-    /* Potensio Master Lebih Besar */
-    .knob-dial.knob-master-lg {
-      width: 52px;
-      height: 52px;
-      border: 2px solid #ff9d00;
-      box-shadow:
-        0 0 12px rgba(255, 157, 0, 0.28),
-        0 4px 8px rgba(0, 0, 0, 0.8),
-        inset 0 1px 2px rgba(255, 255, 255, 0.28);
-    }
-
-    .knob-cap {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      position: relative;
-    }
-
-    .knob-cap::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 2.5px;
-      height: 8px;
-      border-radius: 2px;
-      background: var(--behringer-amber);
-      box-shadow: 0 0 4px var(--behringer-amber);
-    }
-
-    .knob-dial.knob-master-lg .knob-cap::after {
-      top: 5px;
-      width: 3.5px;
-      height: 14px;
-    }
-
-    .knob-label {
-      font-size: 8px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: var(--silkscreen-dim);
-      text-transform: uppercase;
-    }
-
-    .knob-val {
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--silkscreen);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .knob-master-lg + .knob-label,
-    .comp-master-center .knob-label {
-      color: var(--behringer-amber);
-      font-weight: 800;
-      font-size: 9px;
-    }
-
-    .comp-master-center .knob-val {
-      font-size: 10.5px;
-      color: #ffffff;
-    }
-
-    /* Kotak 3 (Tepat di Tengah): Logo Besar + Teks Vertikal SYNOWSKI Kiri & Kanan + Meter IN/OUT */
+    /* Kotak 3: Logo Super Besar & Menonjol + Indikator IN/OUT di Paling Bawah */
     .brand-center-box {
       background: linear-gradient(180deg, #1e2229 0%, #101217 100%);
       border: 1.5px solid #4c5463;
       border-radius: 7px;
-      padding: 12px 14px;
+      padding: 12px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -349,86 +191,61 @@
     .brand-plate-inner {
       width: 100%;
       flex: 1;
-      padding: 12px 10px;
+      padding: 14px 18px;
       border-radius: 6px;
       background: linear-gradient(180deg, #14181e 0%, #080a0d 100%);
       border: 1px solid #2e3542;
       box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.92);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .synowski-side {
-      writing-mode: vertical-rl;
-      text-orientation: upright;
-      font-size: 9.5px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: var(--behringer-amber);
-      text-transform: uppercase;
-      padding: 6px 4px;
-      border: 1px solid rgba(255, 157, 0, 0.35);
-      border-radius: 4px;
-      background: rgba(255, 157, 0, 0.06);
-      text-shadow: 0 0 6px rgba(255, 157, 0, 0.35);
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .brand-core-center {
-      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      flex: 1;
-      min-width: 0;
     }
 
     .brand-emblem-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       stroke: var(--behringer-amber);
       flex-shrink: 0;
       filter: drop-shadow(0 0 8px rgba(255, 157, 0, 0.5));
     }
 
     .brand-main {
-      font-size: 32px;
+      font-size: 38px;
       font-weight: 900;
-      letter-spacing: 3px;
+      letter-spacing: 3.8px;
       text-transform: uppercase;
       color: #f6f8fc;
       line-height: 1.02;
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
     }
 
     .brand-sub {
-      width: 85%;
-      margin-top: 7px;
-      padding-top: 5px;
+      width: 80%;
+      margin-top: 8px;
+      padding-top: 6px;
       border-top: 1.5px solid rgba(255, 157, 0, 0.55);
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
-      letter-spacing: 5px;
+      letter-spacing: 5.5px;
       color: var(--behringer-amber);
       text-transform: uppercase;
     }
 
     .brand-rack-desc {
-      margin-top: 6px;
-      font-size: 9.5px;
+      margin-top: 7px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 1.3px;
+      letter-spacing: 1.6px;
       color: #939cad;
       text-transform: uppercase;
     }
@@ -454,42 +271,41 @@
       text-transform: uppercase;
     }
 
-    /* Kotak 5: Routing Atas ke Bawah Sejajar Kolom IN & Kolom OUT */
-    .routing-split-columns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      flex: 1;
-    }
-
-    .routing-col-stack {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    /* Kotak 4: Filter + Routing Dipendekkan & Lebih Kecil */
+    .filter-routing-box {
+      padding: 8px 9px;
       gap: 6px;
-      background: rgba(11, 13, 16, 0.55);
-      border: 1px solid #2b303a;
-      border-radius: 5px;
-      padding: 7px;
       min-width: 0;
     }
 
-    .routing-col-header {
-      font-size: 9.5px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      color: var(--behringer-amber);
-      text-transform: uppercase;
-      border-bottom: 1px solid #282d37;
-      padding-bottom: 3px;
-      text-align: center;
+    .mini-divider {
+      height: 1px;
+      background: #2c313b;
+      margin: 1px 0;
+    }
+
+    .compact-routing-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
     }
 
     .routing-row {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 4px;
+      flex-wrap: nowrap;
       align-items: center;
+      min-width: 0;
+    }
+
+    .io-tag {
+      width: 22px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--behringer-amber);
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
     }
 
     select.hw-select,
@@ -498,31 +314,108 @@
       color: var(--silkscreen);
       border: 1px solid #3a404b;
       border-radius: 4px;
-      padding: 4.5px 6px;
-      font-size: 10px;
-      width: 100%;
+      padding: 3.5px 5px;
+      font-size: 9.5px;
       min-width: 0;
     }
 
-    .eq-toolbar select.hw-select,
-    .eq-toolbar input.hw-input {
-      width: auto;
-      min-width: 135px;
+    .compact-routing-group .routing-row select.hw-select:nth-child(2) {
+      flex: 1;
+      max-width: 145px;
+      text-overflow: ellipsis;
+    }
+
+    .compact-routing-group .routing-row select.hw-select:last-child {
+      width: 58px;
+      flex: 0 0 58px;
     }
 
     .status-bar {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
       letter-spacing: 0.2px;
       color: var(--cyan-vfd);
       background: #0b0d10;
       border: 1px solid #262b34;
       border-radius: 4px;
-      padding: 4px 6px;
+      padding: 3px 5px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .panel-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--behringer-amber);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .knobs-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .knob-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .knob-dial {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #444954 0%, #1c1f24 75%);
+      border: 2px solid #0c0e11;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      position: relative;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .knob-cap {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .knob-cap::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 9px;
+      border-radius: 2px;
+      background: var(--behringer-amber);
+      box-shadow: 0 0 4px var(--behringer-amber);
+    }
+
+    .knob-label {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--silkscreen-dim);
+      text-transform: uppercase;
+    }
+
+    .knob-val {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--silkscreen);
+      font-variant-numeric: tabular-nums;
     }
 
     .led-meter-group {
@@ -562,14 +455,13 @@
     .led-seg.on-red { background: var(--led-red); box-shadow: 0 0 5px var(--led-red); }
 
     .badge-pill {
-      font-size: 8.5px;
+      font-size: 9px;
       font-weight: 800;
-      padding: 2px 5px;
+      padding: 2px 6px;
       border-radius: 3px;
       background: #121418;
       border: 1px solid #353b46;
       color: var(--silkscreen-dim);
-      white-space: nowrap;
     }
 
     .badge-pill.gate-open {
@@ -612,7 +504,7 @@
 
     canvas#eqCanvas {
       width: 100%;
-      height: 165px;
+      height: 170px;
       display: block;
     }
 
@@ -655,9 +547,8 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Fader Diperpanjang ke Bawah */
     .fader-track-box {
-      height: 192px;
+      height: 136px;
       width: 28px;
       position: relative;
       display: flex;
@@ -677,7 +568,7 @@
         rgba(212, 216, 223, 0.22) 0px,
         rgba(212, 216, 223, 0.22) 1px,
         transparent 1px,
-        transparent 14px
+        transparent 11px
       );
       pointer-events: none;
     }
@@ -710,7 +601,7 @@
     input.hw-fader {
       -webkit-appearance: none;
       appearance: none;
-      width: 174px;
+      width: 120px;
       height: 26px;
       background: transparent;
       transform: rotate(-90deg);
@@ -797,114 +688,95 @@
       </div>
     </div>
 
-    <!-- 5 Kotak Simetris: Kotak 3 (Logo + SYNOWSKI) Tepat di Tengah -->
+    <!-- 4 Kotak Sejajar -->
     <div class="top-sections">
-      <!-- Kotak 1: Noise Gate (Potensio Berbaris ke Atas / Vertikal) -->
+      <!-- Kotak 1: Noise Gate -->
       <div class="panel-box">
         <div class="panel-title">
           <span>Noise Gate</span>
-          <span class="badge-pill" id="gateStateBadge">OPEN</span>
+          <span class="badge-pill" id="gateStateBadge">GATE CLOSED</span>
         </div>
-        <div class="vertical-knobs-col">
-          <div class="knob-row-horiz">
+        <div class="knobs-row">
+          <div class="knob-item">
             <div class="knob-dial" id="gateThreshKnob"><div class="knob-cap" id="gateThreshCap"></div></div>
-            <div class="knob-meta-side">
-              <div class="knob-label">Thresh</div>
-              <div class="knob-val" id="gateThreshVal">-50 dB</div>
-            </div>
+            <div class="knob-label">Thresh</div>
+            <div class="knob-val" id="gateThreshVal">-50 dB</div>
           </div>
-          <div class="knob-row-horiz">
+          <div class="knob-item">
             <div class="knob-dial" id="gateAttackKnob"><div class="knob-cap" id="gateAttackCap"></div></div>
-            <div class="knob-meta-side">
-              <div class="knob-label">Attack</div>
-              <div class="knob-val" id="gateAttackVal">5 ms</div>
-            </div>
+            <div class="knob-label">Attack</div>
+            <div class="knob-val" id="gateAttackVal">5 ms</div>
           </div>
-          <div class="knob-row-horiz">
+          <div class="knob-item">
             <div class="knob-dial" id="gateReleaseKnob"><div class="knob-cap" id="gateReleaseCap"></div></div>
-            <div class="knob-meta-side">
-              <div class="knob-label">Release</div>
-              <div class="knob-val" id="gateReleaseVal">120 ms</div>
-            </div>
+            <div class="knob-label">Release</div>
+            <div class="knob-val" id="gateReleaseVal">120 ms</div>
           </div>
         </div>
-        <button class="hw-btn active-green" id="gateBypassBtn"><span class="btn-led"></span>Gate ON</button>
+        <div class="routing-row">
+          <button class="hw-btn active-green" id="gateBypassBtn"><span class="btn-led"></span>Gate ON</button>
+        </div>
       </div>
 
-      <!-- Kotak 2: Compressor (2 Baris Atas + Master Besar di Tengah + Baris Bawah) -->
+      <!-- Kotak 2: Compressor & Trim -->
       <div class="panel-box">
         <div class="panel-title">
-          <span>Compressor</span>
+          <span>Compressor &amp; Trim</span>
           <span class="badge-pill" id="compGrBadge">GR: 0.0 dB</span>
         </div>
-        <div class="comp-stack-layout">
-          <!-- Baris Atas (Kecil) -->
-          <div class="comp-sub-row">
-            <div class="knob-item">
-              <div class="knob-dial" id="preGainKnob"><div class="knob-cap" id="preGainCap"></div></div>
-              <div class="knob-label">Pre Gain</div>
-              <div class="knob-val" id="preGainVal">0.0 dB</div>
-            </div>
-            <div class="knob-item">
-              <div class="knob-dial" id="compThreshKnob"><div class="knob-cap" id="compThreshCap"></div></div>
-              <div class="knob-label">Thresh</div>
-              <div class="knob-val" id="compThreshVal">-18 dB</div>
-            </div>
+        <div class="knobs-row">
+          <div class="knob-item">
+            <div class="knob-dial" id="preGainKnob"><div class="knob-cap" id="preGainCap"></div></div>
+            <div class="knob-label">Pre Gain</div>
+            <div class="knob-val" id="preGainVal">0.0 dB</div>
           </div>
-
-          <!-- Tengah (Potensio Master Lebih Besar) -->
-          <div class="comp-master-center">
-            <div class="knob-dial knob-master-lg" id="masterGainKnob"><div class="knob-cap" id="masterGainCap"></div></div>
-            <div class="knob-label">MASTER</div>
+          <div class="knob-item">
+            <div class="knob-dial" id="compThreshKnob"><div class="knob-cap" id="compThreshCap"></div></div>
+            <div class="knob-label">Thresh</div>
+            <div class="knob-val" id="compThreshVal">-18 dB</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="compRatioKnob"><div class="knob-cap" id="compRatioCap"></div></div>
+            <div class="knob-label">Ratio</div>
+            <div class="knob-val" id="compRatioVal">4.0 : 1</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="compAttackKnob"><div class="knob-cap" id="compAttackCap"></div></div>
+            <div class="knob-label">Attack</div>
+            <div class="knob-val" id="compAttackVal">10 ms</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="compMakeupKnob"><div class="knob-cap" id="compMakeupCap"></div></div>
+            <div class="knob-label">Makeup</div>
+            <div class="knob-val" id="compMakeupVal">0.0 dB</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="masterGainKnob"><div class="knob-cap" id="masterGainCap"></div></div>
+            <div class="knob-label">Master</div>
             <div class="knob-val" id="masterGainVal">0.0 dB</div>
           </div>
-
-          <!-- Baris Bawah (Kecil) -->
-          <div class="comp-sub-row">
-            <div class="knob-item">
-              <div class="knob-dial" id="compRatioKnob"><div class="knob-cap" id="compRatioCap"></div></div>
-              <div class="knob-label">Ratio</div>
-              <div class="knob-val" id="compRatioVal">4.0 : 1</div>
-            </div>
-            <div class="knob-item">
-              <div class="knob-dial" id="compAttackKnob"><div class="knob-cap" id="compAttackCap"></div></div>
-              <div class="knob-label">Attack</div>
-              <div class="knob-val" id="compAttackVal">10 ms</div>
-            </div>
-            <div class="knob-item">
-              <div class="knob-dial" id="compMakeupKnob"><div class="knob-cap" id="compMakeupCap"></div></div>
-              <div class="knob-label">Makeup</div>
-              <div class="knob-val" id="compMakeupVal">0.0 dB</div>
-            </div>
-          </div>
         </div>
-        <div class="routing-row" style="justify-content: space-between;">
-          <button class="hw-btn active-amber" id="compBypassBtn"><span class="btn-led"></span>Comp</button>
-          <button class="hw-btn active-amber" id="limiterBtn"><span class="btn-led"></span>Lim</button>
-          <button class="hw-btn" id="phaseBtn"><span class="btn-led"></span>Ø</button>
+        <div class="routing-row">
+          <button class="hw-btn active-amber" id="compBypassBtn"><span class="btn-led"></span>Comp ON</button>
+          <button class="hw-btn active-amber" id="limiterBtn"><span class="btn-led"></span>Limiter</button>
+          <button class="hw-btn" id="phaseBtn"><span class="btn-led"></span>Phase Ø</button>
         </div>
       </div>
 
-      <!-- Kotak 3 (Tepat di Tengah): Logo + SYNOWSKI Vertikal Kiri Kanan + Meter IN/OUT -->
+      <!-- Kotak 3 (Paling Besar): Logo BINTORO AUDIO — Cawet Pro + Indikator IN/OUT di Paling Bawah -->
       <div class="brand-center-box">
         <div class="brand-plate-inner">
-          <div class="synowski-side">SYNOWSKI</div>
-
-          <div class="brand-core-center">
-            <div class="brand-emblem-row">
-              <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round">
-                <line x1="4" y1="18" x2="4" y2="10" />
-                <line x1="9" y1="20" x2="9" y2="5" />
-                <line x1="14" y1="17" x2="14" y2="8" />
-                <line x1="19" y1="20" x2="19" y2="4" />
-              </svg>
-              <div class="brand-main">BINTORO AUDIO</div>
-            </div>
-            <div class="brand-sub">Cawet Pro</div>
-            <div class="brand-rack-desc">32-Band Constant-Q Rack &amp; Multi-Channel Router</div>
+          <div class="brand-emblem-row">
+            <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round">
+              <line x1="4" y1="18" x2="4" y2="10" />
+              <line x1="9" y1="20" x2="9" y2="5" />
+              <line x1="14" y1="17" x2="14" y2="8" />
+              <line x1="19" y1="20" x2="19" y2="4" />
+            </svg>
+            <div class="brand-main">BINTORO AUDIO</div>
           </div>
-
-          <div class="synowski-side">SYNOWSKI</div>
+          <div class="brand-sub">Cawet Pro</div>
+          <div class="brand-rack-desc">32-Band Constant-Q Rack &amp; Multi-Channel Router</div>
         </div>
 
         <div class="center-meter-dock">
@@ -925,76 +797,60 @@
         </div>
       </div>
 
-      <!-- Kotak 4: Filter & Band (Atas ke Bawah / Vertikal) -->
-      <div class="panel-box">
+      <!-- Kotak 4 (Diperkecil): Filter & Routing Pendek -->
+      <div class="panel-box filter-routing-box">
         <div class="panel-title">
-          <span>Filter</span>
+          <span>Filter &amp; Band</span>
           <span>1/3 OCT</span>
         </div>
-        <div class="vertical-knobs-col">
-          <div class="knob-row-horiz">
+        <div class="knobs-row">
+          <div class="knob-item">
             <div class="knob-dial" id="hpfKnob"><div class="knob-cap" id="hpfCap"></div></div>
-            <div class="knob-meta-side">
-              <div class="knob-label">HPF</div>
-              <div class="knob-val" id="hpfVal">20 Hz</div>
-            </div>
+            <div class="knob-label">HPF</div>
+            <div class="knob-val" id="hpfVal">20 Hz</div>
           </div>
-          <div class="knob-row-horiz">
+          <div class="knob-item">
             <div class="knob-dial" id="lpfKnob"><div class="knob-cap" id="lpfCap"></div></div>
-            <div class="knob-meta-side">
-              <div class="knob-label">LPF</div>
-              <div class="knob-val" id="lpfVal">20.0 kHz</div>
-            </div>
+            <div class="knob-label">LPF</div>
+            <div class="knob-val" id="lpfVal">20.0 kHz</div>
           </div>
-          <div class="knob-row-horiz">
+          <div class="knob-item">
             <div class="knob-dial" id="qKnob"><div class="knob-cap" id="qCap"></div></div>
-            <div class="knob-meta-side">
-              <div class="knob-label">Q (#<span id="selBandIdx">16</span>)</div>
-              <div class="knob-val" id="qVal">4.32</div>
-            </div>
+            <div class="knob-label">Q (#<span id="selBandIdx">16</span>)</div>
+            <div class="knob-val" id="qVal">4.32</div>
           </div>
-          <div class="knob-row-horiz">
+          <div class="knob-item">
             <div class="knob-dial" id="fineKnob"><div class="knob-cap" id="fineCap"></div></div>
-            <div class="knob-meta-side">
-              <div class="knob-label">Fine</div>
-              <div class="knob-val" id="fineVal">0.0%</div>
-            </div>
+            <div class="knob-label">Fine</div>
+            <div class="knob-val" id="fineVal">0.0%</div>
           </div>
         </div>
-      </div>
 
-      <!-- Kotak 5: Routing Atas ke Bawah Sejajar Kolom IN & OUT -->
-      <div class="panel-box">
-        <div class="panel-title">
-          <span>I/O Routing</span>
-          <span>1/2 – 11/12</span>
-        </div>
-        <div class="routing-split-columns">
-          <!-- Kolom Kiri: IN (Atas ke Bawah) -->
-          <div class="routing-col-stack">
-            <div class="routing-col-header">IN</div>
+        <div class="mini-divider"></div>
+
+        <div class="compact-routing-group">
+          <div class="routing-row">
+            <span class="io-tag">IN</span>
             <select class="hw-select" id="inputSelect" title="Input Source">
-              <option value="browser-audio">Browser Tab / System Audio</option>
+              <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
             </select>
             <select class="hw-select" id="channelMode" title="Input Channel">
-              <option value="stereo">Stereo (L + R)</option>
+              <option value="stereo">Stereo</option>
               <option value="mono">Mono</option>
             </select>
           </div>
-
-          <!-- Kolom Kanan: OUT (Atas ke Bawah) -->
-          <div class="routing-col-stack">
-            <div class="routing-col-header">OUT</div>
+          <div class="routing-row">
+            <span class="io-tag">OUT</span>
             <select class="hw-select" id="outputSelect" title="Output Target"></select>
             <select class="hw-select" id="outChannelMode" title="Output Channel">
-              <option value="stereo">Stereo Out</option>
-              <option value="mono">Mono Out</option>
-              <option value="left">Left Only</option>
-              <option value="right">Right Only</option>
+              <option value="stereo">Stereo</option>
+              <option value="mono">Mono</option>
+              <option value="left">Left</option>
+              <option value="right">Right</option>
             </select>
           </div>
+          <div class="status-bar" id="routingStatus">STANDBY — Jalur 1/2 – 11/12 Siap</div>
         </div>
-        <div class="status-bar" id="routingStatus">STANDBY — Jalur 1/2 – 11/12 Siap</div>
       </div>
     </div>
 
@@ -1026,7 +882,7 @@
       </div>
 
       <div class="canvas-frame">
-        <canvas id="eqCanvas" width="1420" height="165"></canvas>
+        <canvas id="eqCanvas" width="1420" height="170"></canvas>
       </div>
 
       <div class="eq32-grid" id="eq32Grid"></div>
@@ -1035,4 +891,4 @@
 
   <script src="app.js"></script>
 </body>
-  </html>
+</html>
