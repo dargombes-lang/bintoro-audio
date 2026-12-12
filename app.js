@@ -1,7 +1,6 @@
 (() => {
   const el = (id) => document.getElementById(id);
 
-  // Frekuensi Standar ISO 1/3-Octave 32-Band (16 Hz – 20 kHz)
   const ISO_FREQS = [
     16, 20, 25, 31.5, 40, 50, 63, 80, 100, 125,
     160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250,
@@ -16,9 +15,16 @@
     "16k", "20k"
   ];
 
-  const STORAGE_KEY = "bintoro_cawet_pro_presets_v1";
+  // Kunci penyimpanan utama + daftar kunci lama agar preset simpanan (misal "DJ") otomatis kembali
+  const STORAGE_KEY = "bintoro_eq_presets_v1";
+  const LEGACY_KEYS = [
+    "bintoro_cawet_pro_presets_v1",
+    "bintoro_audio_presets_v1",
+    "bintoro_audio_presets",
+    "cawet_audio_presets",
+    "eq32_custom_presets"
+  ];
 
-  // State Audio Engine & DSP
   let audioCtx = null;
   let engineRunning = false;
   let currentStream = null;
@@ -38,8 +44,8 @@
   let limiterNode = null;
   let phaseNode = null;
   let masterGainNode = null;
-  let channelMerger = null;
   let channelSplitter = null;
+  let channelMerger = null;
   let inAnalyser = null;
   let outAnalyser = null;
   let rtaAnalyser = null;
@@ -48,7 +54,7 @@
 
   // Parameter State
   let selectedBand = 15; // 500 Hz
-  let eqRange = 12; // ±12 dB atau ±6 dB
+  let eqRange = 12;
   let fbqEnabled = true;
   let rtaEnabled = true;
   let peakHoldEnabled = false;
@@ -66,7 +72,6 @@
   let gateThreshDb = -50;
   let gateAttackMs = 5;
   let gateReleaseMs = 120;
-  let gateOpenState = false;
 
   let preGainDb = 0;
   let compThreshDb = -18;
@@ -86,10 +91,46 @@
   let slotABands = createDefaultBands();
   let slotBBands = createDefaultBands();
   let peakHoldBins = new Float32Array(32).fill(-100);
+  let smoothRtaBins = new Float32Array(32).fill(-95);
 
   const dbToLinear = (db) => Math.pow(10, db / 20);
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
   const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+
+  // Gabungkan dan pulihkan semua preset lama dari localStorage
+  function getAllSavedPresets() {
+    let merged = {};
+    try {
+      const currentRaw = localStorage.getItem(STORAGE_KEY);
+      if (currentRaw) {
+        const parsed = JSON.parse(currentRaw);
+        if (parsed && typeof parsed === "object") Object.assign(merged, parsed);
+      }
+
+      // Cari di semua kunci lama & kunci apa pun di localStorage yang berisi array "bands"
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === STORAGE_KEY) continue;
+        if (LEGACY_KEYS.includes(k) || k.toLowerCase().includes("bintoro") || k.toLowerCase().includes("preset") || k.toLowerCase().includes("cawet")) {
+          try {
+            const obj = JSON.parse(localStorage.getItem(k) || "{}");
+            if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+              Object.entries(obj).forEach(([pName, pVal]) => {
+                if (pVal && Array.isArray(pVal.bands) && !merged[pName]) {
+                  merged[pName] = pVal;
+                }
+              });
+            }
+          } catch (_) {}
+        }
+      }
+
+      if (Object.keys(merged).length > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      }
+    } catch (_) {}
+    return merged;
+  }
 
   // Build 24-Segment LED Meters
   function buildLedMeters() {
@@ -139,6 +180,10 @@
 
       const trackBox = document.createElement("div");
       trackBox.className = "fader-track-box";
+
+      const ticks = document.createElement("div");
+      ticks.className = "fader-ticks";
+      trackBox.appendChild(ticks);
 
       const slider = document.createElement("input");
       slider.type = "range";
@@ -250,7 +295,6 @@
   }
 
   function initAllKnobs() {
-    // Gate Knobs
     bindRotaryKnob("gateThreshKnob", () => gateThreshDb, (v) => {
       gateThreshDb = v;
       el("gateThreshVal").textContent = `${Math.round(v)} dB`;
@@ -269,7 +313,6 @@
       updateKnobAngle("gateReleaseCap", v, 20, 1000);
     }, 20, 1000, 5);
 
-    // Compressor & Trim Knobs
     bindRotaryKnob("preGainKnob", () => preGainDb, (v) => {
       preGainDb = v;
       el("preGainVal").textContent = `${v >= 0 ? "+" : ""}${v.toFixed(1)} dB`;
@@ -312,7 +355,6 @@
       applyAllFiltersToDSP();
     }, -24, 12, 0.5);
 
-    // Filter & Band Knobs
     bindRotaryKnob("hpfKnob", () => hpfFreq, (v) => {
       hpfFreq = v;
       el("hpfVal").textContent = `${Math.round(v)} Hz`;
@@ -344,7 +386,6 @@
       applyAllFiltersToDSP();
     }, -10, 10, 0.2);
 
-    // Initial Knob Angles
     updateKnobAngle("gateThreshCap", gateThreshDb, -80, 0);
     updateKnobAngle("gateAttackCap", gateAttackMs, 1, 100);
     updateKnobAngle("gateReleaseCap", gateReleaseMs, 20, 1000);
@@ -420,9 +461,12 @@
     inAnalyser.fftSize = 2048;
     outAnalyser = audioCtx.createAnalyser();
     outAnalyser.fftSize = 2048;
+
     rtaAnalyser = audioCtx.createAnalyser();
-    rtaAnalyser.fftSize = 4096;
-    rtaAnalyser.smoothingTimeConstant = 0.75;
+    rtaAnalyser.fftSize = 8192; // Resolusi tinggi untuk band rendah (16 Hz – 100 Hz)
+    rtaAnalyser.smoothingTimeConstant = 0.72;
+    rtaAnalyser.minDecibels = -95;
+    rtaAnalyser.maxDecibels = -5;
 
     // Connect Chain
     preGainNode.connect(inAnalyser);
@@ -442,12 +486,13 @@
     limiterNode.connect(phaseNode);
     phaseNode.connect(masterGainNode);
 
+    // Hubungkan RTA langsung dari output akhir DSP agar spektrum selalu tampil responsif
+    masterGainNode.connect(rtaAnalyser);
+    masterGainNode.connect(outAnalyser);
+
     masterGainNode.connect(channelSplitter);
     channelSplitter.connect(channelMerger, 0, 0);
     channelSplitter.connect(channelMerger, 1, 1);
-
-    channelMerger.connect(outAnalyser);
-    channelMerger.connect(rtaAnalyser);
 
     mediaStreamDest = audioCtx.createMediaStreamDestination();
     channelMerger.connect(mediaStreamDest);
@@ -558,7 +603,6 @@
           outSel.appendChild(opt);
         });
 
-        // Tambahkan jalur virtual eksplisit PLAYBACK 7/8, 9/10, 11/12 jika belum terdeteksi otomatis
         const virtualPairs = ["PLAYBACK 7/8", "PLAYBACK 9/10", "PLAYBACK 11/12"];
         virtualPairs.forEach((pair) => {
           const exists = detectedLabels.some((lbl) => lbl.includes(pair));
@@ -661,7 +705,7 @@
   // Real-Time Meter, Noise Gate & Spectrum Analyzer Loop
   const inTimeData = new Float32Array(2048);
   const outTimeData = new Float32Array(2048);
-  const rtaFreqData = new Float32Array(2048);
+  let rtaFreqData = null;
 
   function computeRmsDb(buf) {
     let sum = 0;
@@ -699,14 +743,12 @@
           badge.className = "badge-pill";
         }
       } else if (inDb >= gateThreshDb) {
-        gateOpenState = true;
         gateGainNode.gain.setTargetAtTime(1, now, Math.max(0.001, gateAttackMs / 1000));
         if (badge) {
           badge.textContent = "GATE OPEN";
           badge.className = "badge-pill gate-open";
         }
       } else {
-        gateOpenState = false;
         gateGainNode.gain.setTargetAtTime(0, now, Math.max(0.01, gateReleaseMs / 1000));
         if (badge) {
           badge.textContent = "GATE CLOSED";
@@ -726,7 +768,7 @@
     requestAnimationFrame(processMeterAndGate);
   }
 
-  // Draw EQ Response Curve + Live RTA + Green FBQ Feedback Detection
+  // Draw EQ Response Curve + Live RTA Spectrum + Green FBQ Detection
   function drawEqAndRta() {
     const canvas = el("eqCanvas");
     if (!canvas) return;
@@ -736,8 +778,8 @@
 
     ctx.clearRect(0, 0, w, h);
 
-    // Background Grid
-    ctx.strokeStyle = "#1b2028";
+    // Background Grid & Frequency Scale Markers
+    ctx.strokeStyle = "#1c222b";
     ctx.lineWidth = 1;
     for (let g = -12; g <= 12; g += 6) {
       const y = h / 2 - (g / eqRange) * (h * 0.4);
@@ -751,9 +793,13 @@
     const maxLog = Math.log10(22000);
     const freqToX = (f) => ((Math.log10(clamp(f, 16, 22000)) - minLog) / (maxLog - minLog)) * w;
 
-    // Live RTA Spectrum & FBQ Hot-Band Detection (Hijau)
+    // Live RTA Spectrum & Green FBQ Hot-Band Detection
     if (audioCtx && engineRunning && rtaAnalyser) {
+      if (!rtaFreqData || rtaFreqData.length !== rtaAnalyser.frequencyBinCount) {
+        rtaFreqData = new Float32Array(rtaAnalyser.frequencyBinCount);
+      }
       rtaAnalyser.getFloatFrequencyData(rtaFreqData);
+
       const nyquist = audioCtx.sampleRate / 2;
       const binSize = nyquist / rtaFreqData.length;
 
@@ -761,16 +807,25 @@
       const bandEnergies = new Float32Array(32);
 
       ISO_FREQS.forEach((freq, idx) => {
-        const bin = clamp(Math.round(freq / binSize), 1, rtaFreqData.length - 1);
-        const db = rtaFreqData[bin];
-        bandEnergies[idx] = db;
-        avgEnergy += db;
+        const lowF = freq / 1.122;
+        const highF = freq * 1.122;
+        const startBin = clamp(Math.floor(lowF / binSize), 1, rtaFreqData.length - 1);
+        const endBin = clamp(Math.ceil(highF / binSize), startBin, rtaFreqData.length - 1);
+
+        let maxDb = -100;
+        for (let b = startBin; b <= endBin; b++) {
+          if (rtaFreqData[b] > maxDb) maxDb = rtaFreqData[b];
+        }
+
+        smoothRtaBins[idx] = smoothRtaBins[idx] * 0.45 + maxDb * 0.55;
+        bandEnergies[idx] = smoothRtaBins[idx];
+        avgEnergy += bandEnergies[idx];
 
         if (peakHoldEnabled) {
-          if (db > peakHoldBins[idx]) peakHoldBins[idx] = db;
-          else peakHoldBins[idx] -= 0.15;
+          if (bandEnergies[idx] > peakHoldBins[idx]) peakHoldBins[idx] = bandEnergies[idx];
+          else peakHoldBins[idx] -= 0.18;
         } else {
-          peakHoldBins[idx] = db;
+          peakHoldBins[idx] = bandEnergies[idx];
         }
       });
 
@@ -780,33 +835,53 @@
       ISO_FREQS.forEach((_, idx) => {
         const strip = el(`faderStrip_${idx}`);
         if (!strip) return;
-        const isHot = fbqEnabled && bandEnergies[idx] > avgEnergy + 9.5 && bandEnergies[idx] > -48;
+        const isHot = fbqEnabled && bandEnergies[idx] > avgEnergy + 9.0 && bandEnergies[idx] > -56;
         strip.classList.toggle("fbq-hot", isHot);
       });
 
       if (rtaEnabled) {
-        ctx.beginPath();
-        ISO_FREQS.forEach((freq, idx) => {
+        const points = ISO_FREQS.map((freq, idx) => {
           const x = freqToX(freq);
-          const norm = clamp((bandEnergies[idx] + 90) / 85, 0, 1);
-          const y = h - norm * (h - 14);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          const norm = clamp((bandEnergies[idx] + 86) / 76, 0, 1);
+          const y = h - 10 - norm * (h - 22);
+          return { x, y };
         });
-        ctx.strokeStyle = "rgba(255, 157, 0, 0.85)";
-        ctx.lineWidth = 2;
+
+        // Fill Gradient RTA
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, "rgba(255, 166, 0, 0.36)");
+        grad.addColorStop(0.7, "rgba(255, 130, 0, 0.10)");
+        grad.addColorStop(1, "rgba(255, 130, 0, 0.0)");
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, h);
+        points.forEach((pt) => ctx.lineTo(pt.x, pt.y));
+        ctx.lineTo(points[points.length - 1].x, h);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Stroke RTA Curve
+        ctx.beginPath();
+        points.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.strokeStyle = "#ffa726";
+        ctx.lineWidth = 2.2;
         ctx.stroke();
 
+        // Peak Hold Trace
         if (peakHoldEnabled) {
           ctx.beginPath();
           ISO_FREQS.forEach((freq, idx) => {
             const x = freqToX(freq);
-            const norm = clamp((peakHoldBins[idx] + 90) / 85, 0, 1);
-            const y = h - norm * (h - 14);
+            const norm = clamp((peakHoldBins[idx] + 86) / 76, 0, 1);
+            const y = h - 10 - norm * (h - 22);
             if (idx === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           });
-          ctx.strokeStyle = "rgba(24, 230, 90, 0.75)";
+          ctx.strokeStyle = "rgba(24, 230, 90, 0.85)";
           ctx.lineWidth = 1.4;
           ctx.stroke();
         }
@@ -867,7 +942,7 @@
       if (opt.value.startsWith("custom:")) opt.remove();
     });
 
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    const saved = getAllSavedPresets();
     Object.keys(saved).forEach((name) => {
       const opt = document.createElement("option");
       opt.value = `custom:${name}`;
@@ -879,7 +954,7 @@
   function applyPreset(val) {
     if (val.startsWith("custom:")) {
       const name = val.replace("custom:", "");
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      const saved = getAllSavedPresets();
       if (saved[name]) {
         bands = JSON.parse(JSON.stringify(saved[name].bands));
         hpfFreq = saved[name].hpf ?? 20;
@@ -893,20 +968,20 @@
       bands = createDefaultBands();
       hpfFreq = 90;
       lpfFreq = 18000;
-      bands[10].gain = -2.5; // 160 Hz
-      bands[12].gain = -3.0; // 250 Hz
-      bands[22].gain = 2.5;  // 2.5 kHz
-      bands[25].gain = 3.5;  // 5 kHz
-      bands[28].gain = 2.0;  // 10 kHz
+      bands[10].gain = -2.5;
+      bands[12].gain = -3.0;
+      bands[22].gain = 2.5;
+      bands[25].gain = 3.5;
+      bands[28].gain = 2.0;
     } else if (val === "foh") {
       bands = createDefaultBands();
       hpfFreq = 35;
       lpfFreq = 19000;
-      bands[4].gain = 3.0;   // 40 Hz
-      bands[6].gain = 2.5;   // 63 Hz
-      bands[13].gain = -3.0; // 315 Hz
-      bands[24].gain = 2.0;  // 4 kHz
-      bands[29].gain = 3.0;  // 12.5 kHz
+      bands[4].gain = 3.0;
+      bands[6].gain = 2.5;
+      bands[13].gain = -3.0;
+      bands[24].gain = 2.0;
+      bands[29].gain = 3.0;
     } else if (val === "bass") {
       bands = createDefaultBands();
       hpfFreq = 25;
@@ -1001,7 +1076,6 @@
     applyAllFiltersToDSP();
   };
 
-  // FBQ Tombol & Indikator Warna Hijau
   el("fbqBtn").onclick = (e) => {
     fbqEnabled = !fbqEnabled;
     e.currentTarget.classList.toggle("active-green", fbqEnabled);
@@ -1067,7 +1141,7 @@
   el("savePresetBtn").onclick = () => {
     const name = el("customPresetName").value.trim();
     if (!name) return;
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    const saved = getAllSavedPresets();
     saved[name] = {
       bands: JSON.parse(JSON.stringify(bands)),
       hpf: hpfFreq,
