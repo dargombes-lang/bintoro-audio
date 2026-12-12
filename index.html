@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BINTORO AUDIO / CAWET AUDIO — Analog 32-Band Rack EQ</title>
+  <title>BINTORO / CAWET AUDIO — Analog 32-Band Rack EQ</title>
   <style>
     :root {
       --chassis-bg: #181a1e;
@@ -107,41 +107,34 @@
       margin-bottom: 12px;
     }
 
-    .brand-plate {
+    .brand-stack {
       display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .logo-badge {
+      flex-direction: column;
+      align-items: flex-start;
       background: linear-gradient(180deg, #ffae00 0%, #d97706 100%);
       color: #111;
-      font-weight: 900;
-      font-size: 13px;
-      letter-spacing: 1px;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 3px;
       border: 1px solid #ffd166;
       box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      line-height: 1.05;
     }
 
-    .variant-badge {
-      background: linear-gradient(180deg, #2b303a 0%, #171a20 100%);
-      color: var(--cyan-vfd);
+    .brand-main {
+      font-size: 18px;
       font-weight: 900;
-      font-size: 12px;
-      letter-spacing: 1.1px;
-      padding: 4px 10px;
-      border-radius: 3px;
-      border: 1px solid #3c4352;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      letter-spacing: 1.5px;
+      color: #111;
+      text-transform: uppercase;
     }
 
-    .brand-sep {
-      font-size: 11px;
+    .brand-sub {
+      font-size: 9.5px;
       font-weight: 800;
-      color: var(--silkscreen-dim);
+      letter-spacing: 1.4px;
+      color: #1c1917;
+      text-transform: uppercase;
+      margin-top: 2px;
     }
 
     .model-title h1 {
@@ -596,10 +589,9 @@
     <div class="screw tl"></div><div class="screw tr"></div><div class="screw bl"></div><div class="screw br"></div>
 
     <div class="rack-topbar">
-      <div class="brand-plate">
-        <div class="logo-badge">BINTORO AUDIO</div>
-        <span class="brand-sep">&bull;</span>
-        <div class="variant-badge">CAWET AUDIO</div>
+      <div class="brand-stack">
+        <div class="brand-main">BINTORO</div>
+        <div class="brand-sub">CAWET AUDIO</div>
       </div>
 
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
