@@ -61,25 +61,25 @@ const ISO_32_FREQS = [
 ];
 
 const VIRTUAL_INPUT_PRESETS = [
-  { id: "virtual-in-1-2", label: "VIRTUAL REC 1/2 (Studio 4 PRO OTG)", patterns: ["virtual rec 1/2", "virtual rec 1-2", "rec 1/2"] },
-  { id: "virtual-in-3-4", label: "VIRTUAL REC 3/4 (Studio 4 PRO OTG)", patterns: ["virtual rec 3/4", "virtual rec 3-4", "rec 3/4"] },
-  { id: "virtual-in-5-6", label: "VIRTUAL REC 5/6 (Studio 4 PRO OTG)", patterns: ["virtual rec 5/6", "virtual rec 5-6", "rec 5/6"] },
-  { id: "virtual-in-7-8", label: "VIRTUAL REC 7/8 (Studio 4 PRO OTG)", patterns: ["virtual rec 7/8", "virtual rec 7-8", "rec 7/8"] },
-  { id: "virtual-in-9-10", label: "VIRTUAL REC 9/10 (Studio 4 PRO OTG)", patterns: ["virtual rec 9/10", "virtual rec 9-10", "rec 9/10"] },
-  { id: "virtual-in-11-12", label: "VIRTUAL REC 11/12 (Studio 4 PRO OTG)", patterns: ["virtual rec 11/12", "virtual rec 11-12", "rec 11/12"] },
-  { id: "analog-in-1-2", label: "Analog In 1/2 (Studio 4 PRO OTG)", patterns: ["analog in 1/2", "analog in 1-2"] },
-  { id: "analog-in-3-4", label: "Analog In 3/4 (Studio 4 PRO OTG)", patterns: ["analog in 3/4", "analog in 3-4"] }
+  { id: "virtual-in-1-2", label: "VIRTUAL REC 1/2 (Studio 4 PRO OTG)", patterns: ["virtual rec 1/2", "virtual rec 1-2", "virtual recording 1/2", "rec 1/2"] },
+  { id: "virtual-in-3-4", label: "VIRTUAL REC 3/4 (Studio 4 PRO OTG)", patterns: ["virtual rec 3/4", "virtual rec 3-4", "virtual recording 3/4", "rec 3/4"] },
+  { id: "virtual-in-5-6", label: "VIRTUAL REC 5/6 (Studio 4 PRO OTG)", patterns: ["virtual rec 5/6", "virtual rec 5-6", "virtual recording 5/6", "rec 5/6"] },
+  { id: "virtual-in-7-8", label: "VIRTUAL REC 7/8 (Studio 4 PRO OTG)", patterns: ["virtual rec 7/8", "virtual rec 7-8", "virtual recording 7/8", "rec 7/8"] },
+  { id: "virtual-in-9-10", label: "VIRTUAL REC 9/10 (Studio 4 PRO OTG)", patterns: ["virtual rec 9/10", "virtual rec 9-10", "virtual recording 9/10", "rec 9/10"] },
+  { id: "virtual-in-11-12", label: "VIRTUAL REC 11/12 (Studio 4 PRO OTG)", patterns: ["virtual rec 11/12", "virtual rec 11-12", "virtual recording 11/12", "rec 11/12"] },
+  { id: "analog-in-1-2", label: "Analog In 1/2 (Studio 4 PRO OTG)", patterns: ["analog in 1/2", "analog in 1-2", "device input 1/2"] },
+  { id: "analog-in-3-4", label: "Analog In 3/4 (Studio 4 PRO OTG)", patterns: ["analog in 3/4", "analog in 3-4", "device input 3/4"] }
 ];
 
 const VIRTUAL_OUTPUT_PRESETS = [
-  { id: "playback-1-2", label: "PLAYBACK 1/2 (Studio 4 PRO OTG)", patterns: ["playback 1/2", "playback 1-2"], pairStart: 0 },
-  { id: "playback-3-4", label: "PLAYBACK 3/4 (Studio 4 PRO OTG)", patterns: ["playback 3/4", "playback 3-4"], pairStart: 2 },
-  { id: "playback-5-6", label: "PLAYBACK 5/6 (Studio 4 PRO OTG)", patterns: ["playback 5/6", "playback 5-6"], pairStart: 4 },
-  { id: "playback-7-8", label: "PLAYBACK 7/8 (Studio 4 PRO OTG)", patterns: ["playback 7/8", "playback 7-8"], pairStart: 6 },
-  { id: "playback-9-10", label: "PLAYBACK 9/10 (Studio 4 PRO OTG)", patterns: ["playback 9/10", "playback 9-10"], pairStart: 8 },
-  { id: "playback-11-12", label: "PLAYBACK 11/12 (Studio 4 PRO OTG)", patterns: ["playback 11/12", "playback 11-12"], pairStart: 10 },
-  { id: "analog-out-1-2", label: "Analog Out 1/2 (Studio 4 PRO OTG)", patterns: ["analog out 1/2", "analog out 1-2"], pairStart: 0 },
-  { id: "analog-out-3-4", label: "Analog Out 3/4 (Studio 4 PRO OTG)", patterns: ["analog out 3/4", "analog out 3-4"], pairStart: 2 }
+  { id: "playback-1-2", label: "PLAYBACK 1/2 (Studio 4 PRO OTG)", patterns: ["playback 1/2", "playback 1-2", "virtual playback 1/2"], pairStart: 0 },
+  { id: "playback-3-4", label: "PLAYBACK 3/4 (Studio 4 PRO OTG)", patterns: ["playback 3/4", "playback 3-4", "virtual playback 3/4"], pairStart: 2 },
+  { id: "playback-5-6", label: "PLAYBACK 5/6 (Studio 4 PRO OTG)", patterns: ["playback 5/6", "playback 5-6", "virtual playback 5/6"], pairStart: 4 },
+  { id: "playback-7-8", label: "PLAYBACK 7/8 (Studio 4 PRO OTG)", patterns: ["playback 7/8", "playback 7-8", "virtual playback 7/8"], pairStart: 6 },
+  { id: "playback-9-10", label: "PLAYBACK 9/10 (Studio 4 PRO OTG)", patterns: ["playback 9/10", "playback 9-10", "virtual playback 9/10"], pairStart: 8 },
+  { id: "playback-11-12", label: "PLAYBACK 11/12 (Studio 4 PRO OTG)", patterns: ["playback 11/12", "playback 11-12", "virtual playback 11/12"], pairStart: 10 },
+  { id: "analog-out-1-2", label: "Analog Out 1/2 (Studio 4 PRO OTG)", patterns: ["analog out 1/2", "analog out 1-2", "device output 1/2"], pairStart: 0 },
+  { id: "analog-out-3-4", label: "Analog Out 3/4 (Studio 4 PRO OTG)", patterns: ["analog out 3/4", "analog out 3-4", "device output 3/4"], pairStart: 2 }
 ];
 
 let detectedAudioInputs = [];
@@ -326,7 +326,6 @@ function matchPresetDevice(deviceList, patterns) {
   });
 }
 
-// Scan perangkat input & output fisik/virtual (jalur 1/2 s/d 11/12)
 async function refreshAudioDevices() {
   const inputSel = el("inputSelect");
   const outputSel = el("outputSelect");
@@ -341,7 +340,6 @@ async function refreshAudioDevices() {
     detectedAudioInputs = devices.filter((d) => d.kind === "audioinput");
     detectedAudioOutputs = devices.filter((d) => d.kind === "audiooutput");
 
-    // Input Routing: Browser Tab + perangkat terdeteksi + jalur 1/2 s/d 11/12
     inputSel.innerHTML = `<option value="browser-audio">Browser Tab / System Audio (Loopback)</option>`;
     detectedAudioInputs.forEach((dev, idx) => {
       const opt = document.createElement("option");
@@ -358,7 +356,6 @@ async function refreshAudioDevices() {
       }
     });
 
-    // Output Routing: perangkat terdeteksi + PLAYBACK 1/2 s/d 11/12
     outputSel.innerHTML = "";
     detectedAudioOutputs.forEach((dev, idx) => {
       const opt = document.createElement("option");
@@ -394,40 +391,39 @@ function resolveRealDeviceId(selectedVal, deviceList, presetList) {
   return selectedVal;
 }
 
-// Resolusi target output routing (1/2 s/d 11/12) ke external device
 function resolveOutputRoutingTarget(selectedVal) {
   if (!selectedVal || selectedVal === "default") {
-    return { sinkId: "", pairStart: 0, isExplicitExternal: false };
+    return { sinkId: "", pairStart: 0, isDedicatedEndpoint: true };
   }
 
   const preset = VIRTUAL_OUTPUT_PRESETS.find((p) => p.id === selectedVal);
   if (preset) {
     const exactEndpoint = matchPresetDevice(detectedAudioOutputs, preset.patterns);
     if (exactEndpoint) {
-      return { sinkId: exactEndpoint.deviceId, pairStart: 0, isExplicitExternal: true };
+      return { sinkId: exactEndpoint.deviceId, pairStart: 0, isDedicatedEndpoint: true };
     }
 
-    const externalParent = detectedAudioOutputs.find((d) => {
+    const multiChDevice = detectedAudioOutputs.find((d) => {
       const lbl = d.label.toLowerCase();
-      return !lbl.startsWith("default") && (
+      const isPairSubDevice = /playback\s*[1-6]\s*[\/-]\s*[2-6]/.test(lbl);
+      return !lbl.startsWith("default") && !isPairSubDevice && (
         lbl.includes("studio 4 pro") ||
+        lbl.includes("tusbaudio") ||
         lbl.includes("midiplus") ||
-        lbl.includes("otg") ||
-        lbl.includes("usb audio")
+        lbl.includes("otg")
       );
     });
 
     return {
-      sinkId: externalParent ? externalParent.deviceId : "",
+      sinkId: multiChDevice ? multiChDevice.deviceId : "",
       pairStart: preset.pairStart,
-      isExplicitExternal: Boolean(externalParent)
+      isDedicatedEndpoint: false
     };
   }
 
-  return { sinkId: selectedVal, pairStart: 0, isExplicitExternal: true };
+  return { sinkId: selectedVal, pairStart: 0, isDedicatedEndpoint: true };
 }
 
-// Ambil aliran audio dari Browser Tab atau perangkat Input (jalur 1/2 s/d 11/12)
 async function getSelectedInputStream() {
   const rawDeviceId = el("inputSelect").value;
   const isStereo = el("channelMode").value === "stereo";
@@ -475,7 +471,6 @@ async function getSelectedInputStream() {
   });
 }
 
-// Mapping Stereo L/R ke kanal fisik 1-2 sampai 11-12 pada external device
 function applyOutputChannelRouting() {
   if (!outLeftGain || !outRightGain || !outSplitterNode || !outMergerNode || !audioCtx) return;
   const mode = el("outChannelMode")?.value || "stereo";
@@ -518,7 +513,6 @@ function applyOutputChannelRouting() {
   }
 }
 
-// Kunci output keluar ke external device (PLAYBACK 1/2 s/d PLAYBACK 11/12)
 async function applyOutputDevice() {
   if (!audioCtx || !outAnalyser) return;
   const outputId = el("outputSelect").value;
@@ -532,7 +526,12 @@ async function applyOutputDevice() {
 
     const maxCh = Math.max(2, audioCtx.destination.maxChannelCount || 2);
     activeOutChannelCount = maxCh;
-    activeOutPairStart = target.pairStart;
+    activeOutPairStart = target.isDedicatedEndpoint ? 0 : target.pairStart;
+
+    if (!target.isDedicatedEndpoint && target.pairStart >= 6 && maxCh <= target.pairStart) {
+      el("routingStatus").textContent = `AKTIFKAN ${label} DI WINDOWS SOUND (mmsys.cpl) AGAR MANDIRI`;
+      return;
+    }
 
     if (maxCh > 2) {
       audioCtx.destination.channelCount = maxCh;
@@ -556,8 +555,7 @@ async function applyOutputDevice() {
 
     if (typeof audioCtx.setSinkId === "function") {
       outMergerNode.connect(audioCtx.destination);
-      const chInfo = target.pairStart >= 6 ? ` [HW Ch ${target.pairStart + 1}/${target.pairStart + 2}]` : "";
-      el("routingStatus").textContent = `EXT OUT LOCKED — ${label}${chInfo}`;
+      el("routingStatus").textContent = `INDEPENDENT OUT — ${label}`;
       return;
     }
 
@@ -572,16 +570,16 @@ async function applyOutputDevice() {
       destAudioEl.srcObject = streamDest.stream;
       await destAudioEl.setSinkId(target.sinkId);
       await destAudioEl.play();
-      el("routingStatus").textContent = `EXT OUT LOCKED — ${label}`;
+      el("routingStatus").textContent = `INDEPENDENT OUT — ${label}`;
       return;
     }
 
     outMergerNode.connect(audioCtx.destination);
-    el("routingStatus").textContent = `EXT OUT ACTIVE — ${label}`;
+    el("routingStatus").textContent = `INDEPENDENT OUT — ${label}`;
   } catch (err) {
     try { outMergerNode?.disconnect(); } catch (e) {}
     outMergerNode?.connect(audioCtx.destination);
-    el("routingStatus").textContent = `EXT OUT FALLBACK (${err.name}) — ${label}`;
+    el("routingStatus").textContent = `OUT ERROR (${err.name}) — ${label}`;
   }
 }
 
@@ -655,7 +653,6 @@ async function startAudioEngine() {
   outAnalyser.fftSize = 4096;
   outAnalyser.smoothingTimeConstant = 0.8;
 
-  // Rantai DSP: Input -> PreGain -> Phase -> InAnalyser -> Gate -> Compressor -> Makeup -> HPF -> LPF -> 32-EQ -> Limiter -> Master -> OutAnalyser
   sourceNode.connect(preGainNode);
   preGainNode.connect(phaseGainNode);
   phaseGainNode.connect(inAnalyser);
@@ -1135,14 +1132,12 @@ if (el("captureTabBtn")) {
   };
 }
 
-// Pindah output device secara langsung tanpa memutus input
 el("outputSelect").onchange = async () => {
   if (isRunning) {
     await applyOutputDevice();
   }
 };
 
-// Test Out mengirim nada 1 kHz langsung ke external device yang dipilih (1/2 s/d 11/12)
 if (el("testToneBtn")) {
   el("testToneBtn").onclick = async () => {
     const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
