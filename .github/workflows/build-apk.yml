@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build BINTORO AUDIO APK
 
 on:
   push:
@@ -35,12 +35,6 @@ jobs:
         run: |
           mkdir -p www
           cp index.html app.js www/
-          node -e '
-            const fs = require("fs");
-            const cfg = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
-            cfg.webDir = "www";
-            fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
-          '
 
       - name: Add Android platform
         run: npx cap add android
@@ -54,7 +48,8 @@ jobs:
             const perms = [
               "<uses-permission android:name=\"android.permission.INTERNET\" />",
               "<uses-permission android:name=\"android.permission.RECORD_AUDIO\" />",
-              "<uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />"
+              "<uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />",
+              "<uses-permission android:name=\"android.permission.BLUETOOTH_CONNECT\" />"
             ].join("\n    ");
             if (!xml.includes("android.permission.RECORD_AUDIO")) {
               xml = xml.replace("<application", perms + "\n\n    <application");
@@ -71,8 +66,11 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Rename and Upload APK Artifact
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/BINTORO-AUDIO.apk
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GOMBESMix-C16-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: BINTORO-AUDIO-apk
+          path: android/app/build/outputs/apk/debug/BINTORO-AUDIO.apk
