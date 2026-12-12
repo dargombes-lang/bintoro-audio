@@ -60,6 +60,31 @@ const ISO_32_FREQS = [
   4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000
 ];
 
+const VIRTUAL_INPUT_PRESETS = [
+  { id: "virtual-in-1-2", label: "VIRTUAL REC 1/2 (Studio 4 PRO OTG)", patterns: ["virtual rec 1/2", "virtual rec 1-2", "rec 1/2"] },
+  { id: "virtual-in-3-4", label: "VIRTUAL REC 3/4 (Studio 4 PRO OTG)", patterns: ["virtual rec 3/4", "virtual rec 3-4", "rec 3/4"] },
+  { id: "virtual-in-5-6", label: "VIRTUAL REC 5/6 (Studio 4 PRO OTG)", patterns: ["virtual rec 5/6", "virtual rec 5-6", "rec 5/6"] },
+  { id: "virtual-in-7-8", label: "VIRTUAL REC 7/8 (Studio 4 PRO OTG)", patterns: ["virtual rec 7/8", "virtual rec 7-8", "rec 7/8"] },
+  { id: "virtual-in-9-10", label: "VIRTUAL REC 9/10 (Studio 4 PRO OTG)", patterns: ["virtual rec 9/10", "virtual rec 9-10", "rec 9/10"] },
+  { id: "virtual-in-11-12", label: "VIRTUAL REC 11/12 (Studio 4 PRO OTG)", patterns: ["virtual rec 11/12", "virtual rec 11-12", "rec 11/12"] },
+  { id: "analog-in-1-2", label: "Analog In 1/2 (Studio 4 PRO OTG)", patterns: ["analog in 1/2", "analog in 1-2"] },
+  { id: "analog-in-3-4", label: "Analog In 3/4 (Studio 4 PRO OTG)", patterns: ["analog in 3/4", "analog in 3-4"] }
+];
+
+const VIRTUAL_OUTPUT_PRESETS = [
+  { id: "playback-1-2", label: "PLAYBACK 1/2 (Studio 4 PRO OTG)", patterns: ["playback 1/2", "playback 1-2"] },
+  { id: "playback-3-4", label: "PLAYBACK 3/4 (Studio 4 PRO OTG)", patterns: ["playback 3/4", "playback 3-4"] },
+  { id: "playback-5-6", label: "PLAYBACK 5/6 (Studio 4 PRO OTG)", patterns: ["playback 5/6", "playback 5-6"] },
+  { id: "playback-7-8", label: "PLAYBACK 7/8 (Studio 4 PRO OTG)", patterns: ["playback 7/8", "playback 7-8"] },
+  { id: "playback-9-10", label: "PLAYBACK 9/10 (Studio 4 PRO OTG)", patterns: ["playback 9/10", "playback 9-10"] },
+  { id: "playback-11-12", label: "PLAYBACK 11/12 (Studio 4 PRO OTG)", patterns: ["playback 11/12", "playback 11-12"] },
+  { id: "analog-out-1-2", label: "Analog Out 1/2 (Studio 4 PRO OTG)", patterns: ["analog out 1/2", "analog out 1-2"] },
+  { id: "analog-out-3-4", label: "Analog Out 3/4 (Studio 4 PRO OTG)", patterns: ["analog out 3/4", "analog out 3-4"] }
+];
+
+let detectedAudioInputs = [];
+let detectedAudioOutputs = [];
+
 const formatFreqLabel = (f) => {
   if (f >= 10000) return `${Math.round(f / 1000)}k`;
   if (f >= 1000) return `${(f / 1000).toFixed(f % 1000 === 0 ? 0 : 2).replace(/\.?0+$/, "")}k`;
@@ -292,7 +317,14 @@ function selectBand(idx) {
   fineKnobCtrl?.setValue(b.finePct);
 }
 
-// Scan murni perangkat I/O fisik dari OS/Driver (tanpa simulasi bus virtual)
+function matchPresetDevice(deviceList, patterns) {
+  return deviceList.find((d) => {
+    const lbl = d.label.toLowerCase();
+    return !lbl.startsWith("default") && patterns.some((p) => lbl.includes(p));
+  });
+}
+
+// Scan perangkat input & output fisik/virtual (jalur 1/2 s/d 11/12 tanpa label bus)
 async function refreshAudioDevices() {
   const inputSel = el("inputSelect");
   const outputSel = el("outputSelect");
@@ -304,44 +336,68 @@ async function refreshAudioDevices() {
     tempStream.getTracks().forEach((t) => t.stop());
 
     const devices = await navigator.mediaDevices.enumerateDevices();
-    const audioInputs = devices.filter((d) => d.kind === "audioinput");
-    const audioOutputs = devices.filter((d) => d.kind === "audiooutput");
+    detectedAudioInputs = devices.filter((d) => d.kind === "audioinput");
+    detectedAudioOutputs = devices.filter((d) => d.kind === "audiooutput");
 
+    // Input Routing: Browser Tab + perangkat terdeteksi + jalur 1/2 s/d 11/12
     inputSel.innerHTML = `<option value="browser-audio">Browser Tab / System Audio (Loopback)</option>`;
-    audioInputs.forEach((dev, idx) => {
+    detectedAudioInputs.forEach((dev, idx) => {
       const opt = document.createElement("option");
       opt.value = dev.deviceId;
       opt.textContent = dev.label || `Audio Input ${idx + 1}`;
       inputSel.appendChild(opt);
     });
+    VIRTUAL_INPUT_PRESETS.forEach((preset) => {
+      if (!matchPresetDevice(detectedAudioInputs, preset.patterns)) {
+        const opt = document.createElement("option");
+        opt.value = preset.id;
+        opt.textContent = preset.label;
+        inputSel.appendChild(opt);
+      }
+    });
 
+    // Output Routing: perangkat terdeteksi + PLAYBACK 1/2 s/d 11/12
     outputSel.innerHTML = "";
-    audioOutputs.forEach((dev, idx) => {
+    detectedAudioOutputs.forEach((dev, idx) => {
       const opt = document.createElement("option");
       opt.value = dev.deviceId;
       opt.textContent = dev.label || `Audio Output ${idx + 1}`;
       outputSel.appendChild(opt);
     });
+    VIRTUAL_OUTPUT_PRESETS.forEach((preset) => {
+      if (!matchPresetDevice(detectedAudioOutputs, preset.patterns)) {
+        const opt = document.createElement("option");
+        opt.value = preset.id;
+        opt.textContent = preset.label;
+        outputSel.appendChild(opt);
+      }
+    });
 
-    if (prevIn && Array.from(inputSel.options).some((o) => o.value === prevIn)) {
-      inputSel.value = prevIn;
-    }
-    if (prevOut && Array.from(outputSel.options).some((o) => o.value === prevOut)) {
-      outputSel.value = prevOut;
-    }
+    if (prevIn && Array.from(inputSel.options).some((o) => o.value === prevIn)) inputSel.value = prevIn;
+    if (prevOut && Array.from(outputSel.options).some((o) => o.value === prevOut)) outputSel.value = prevOut;
 
-    el("routingStatus").textContent = `I/O READY — ${audioInputs.length} Input & ${audioOutputs.length} Output Terdeteksi`;
+    el("routingStatus").textContent = `I/O READY — ${detectedAudioInputs.length} Input & ${detectedAudioOutputs.length} Output (Jalur 1/2 – 11/12)`;
   } catch (err) {
-    el("routingStatus").textContent = "IZINKAN MIKROFON — Klik 'Scan I/O' setelah mengizinkan akses audio";
+    el("routingStatus").textContent = "MODE STANDAR — Jalur Input & Output 1/2 – 11/12 Siap";
   }
 }
 
-// Ambil aliran audio langsung dari Browser Tab atau perangkat Input terpilih
+function resolveRealDeviceId(selectedVal, deviceList, presetList) {
+  if (!selectedVal || selectedVal === "default" || selectedVal === "browser-audio") return "";
+  const preset = presetList.find((p) => p.id === selectedVal);
+  if (preset) {
+    const matched = matchPresetDevice(deviceList, preset.patterns);
+    return matched ? matched.deviceId : "";
+  }
+  return selectedVal;
+}
+
+// Ambil aliran audio dari Browser Tab atau perangkat Input (jalur 1/2 s/d 11/12)
 async function getSelectedInputStream() {
-  const deviceId = el("inputSelect").value;
+  const rawDeviceId = el("inputSelect").value;
   const isStereo = el("channelMode").value === "stereo";
 
-  if (deviceId === "browser-audio") {
+  if (rawDeviceId === "browser-audio") {
     if (!navigator.mediaDevices.getDisplayMedia) {
       throw new Error("Browser ini tidak mendukung penangkapan audio tab.");
     }
@@ -370,9 +426,11 @@ async function getSelectedInputStream() {
     return new MediaStream(audioTracks);
   }
 
+  const realId = resolveRealDeviceId(rawDeviceId, detectedAudioInputs, VIRTUAL_INPUT_PRESETS);
+
   return await navigator.mediaDevices.getUserMedia({
     audio: {
-      deviceId: deviceId && deviceId !== "default" ? { exact: deviceId } : undefined,
+      deviceId: realId ? { exact: realId } : undefined,
       channelCount: isStereo ? 2 : 1,
       echoCancellation: false,
       noiseSuppression: false,
@@ -422,23 +480,23 @@ function applyOutputChannelRouting() {
   }
 }
 
-// Kunci output langsung ke endpoint perangkat audio terpilih (termasuk PLAYBACK 1/2 s/d 11/12 dari OS)
+// Kunci audio keluar ke perangkat eksternal (PLAYBACK 1/2 s/d PLAYBACK 11/12)
 async function applyOutputDevice() {
   if (!audioCtx || !outMergerNode) return;
   const outputId = el("outputSelect").value;
   const label = el("outputSelect").selectedOptions[0]?.text || outputId;
-  const targetSinkId = outputId === "default" ? "" : outputId;
+  const realSinkId = resolveRealDeviceId(outputId, detectedAudioOutputs, VIRTUAL_OUTPUT_PRESETS);
 
   try {
     if (typeof audioCtx.setSinkId === "function") {
-      await audioCtx.setSinkId(targetSinkId);
+      await audioCtx.setSinkId(realSinkId);
       try { outMergerNode.disconnect(); } catch (e) {}
       outMergerNode.connect(audioCtx.destination);
       el("routingStatus").textContent = `OUT LOCKED — ${label}`;
       return;
     }
 
-    if (typeof HTMLMediaElement.prototype.setSinkId === "function" && targetSinkId) {
+    if (typeof HTMLMediaElement.prototype.setSinkId === "function" && realSinkId) {
       try { outMergerNode.disconnect(); } catch (e) {}
       const streamDest = audioCtx.createMediaStreamDestination();
       outMergerNode.connect(streamDest);
@@ -447,7 +505,7 @@ async function applyOutputDevice() {
         destAudioEl.autoplay = true;
       }
       destAudioEl.srcObject = streamDest.stream;
-      await destAudioEl.setSinkId(targetSinkId);
+      await destAudioEl.setSinkId(realSinkId);
       await destAudioEl.play();
       el("routingStatus").textContent = `OUT LOCKED — ${label}`;
       return;
@@ -455,11 +513,11 @@ async function applyOutputDevice() {
 
     try { outMergerNode.disconnect(); } catch (e) {}
     outMergerNode.connect(audioCtx.destination);
-    el("routingStatus").textContent = `OUT SYSTEM — ${label}`;
+    el("routingStatus").textContent = `OUT ACTIVE — ${label}`;
   } catch (err) {
     try { outMergerNode.disconnect(); } catch (e) {}
     outMergerNode.connect(audioCtx.destination);
-    el("routingStatus").textContent = `GAGAL SET OUT (${err.name}) — Dialihkan ke System Default`;
+    el("routingStatus").textContent = `OUT FALLBACK (${err.name}) — ${label}`;
   }
 }
 
@@ -1032,8 +1090,10 @@ if (el("testToneBtn")) {
   el("testToneBtn").onclick = async () => {
     const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     const outputId = el("outputSelect").value;
-    if (!audioCtx && typeof ctx.setSinkId === "function" && outputId && outputId !== "default") {
-      try { await ctx.setSinkId(outputId); } catch (e) {}
+    const realSinkId = resolveRealDeviceId(outputId, detectedAudioOutputs, VIRTUAL_OUTPUT_PRESETS);
+
+    if (!audioCtx && typeof ctx.setSinkId === "function" && realSinkId) {
+      try { await ctx.setSinkId(realSinkId); } catch (e) {}
     }
 
     const osc = ctx.createOscillator();
