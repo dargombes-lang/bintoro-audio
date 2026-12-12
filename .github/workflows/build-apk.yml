@@ -31,6 +31,17 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Prepare webDir (www) for Capacitor
+        run: |
+          mkdir -p www
+          cp index.html app.js www/
+          node -e '
+            const fs = require("fs");
+            const cfg = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
+            cfg.webDir = "www";
+            fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
+          '
+
       - name: Add Android platform
         run: npx cap add android
 
