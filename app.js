@@ -72,18 +72,20 @@ const VIRTUAL_INPUT_PRESETS = [
 ];
 
 const VIRTUAL_OUTPUT_PRESETS = [
-  { id: "playback-1-2", label: "PLAYBACK 1/2 (Studio 4 PRO OTG)", patterns: ["playback 1/2", "playback 1-2"] },
-  { id: "playback-3-4", label: "PLAYBACK 3/4 (Studio 4 PRO OTG)", patterns: ["playback 3/4", "playback 3-4"] },
-  { id: "playback-5-6", label: "PLAYBACK 5/6 (Studio 4 PRO OTG)", patterns: ["playback 5/6", "playback 5-6"] },
-  { id: "playback-7-8", label: "PLAYBACK 7/8 (Studio 4 PRO OTG)", patterns: ["playback 7/8", "playback 7-8"] },
-  { id: "playback-9-10", label: "PLAYBACK 9/10 (Studio 4 PRO OTG)", patterns: ["playback 9/10", "playback 9-10"] },
-  { id: "playback-11-12", label: "PLAYBACK 11/12 (Studio 4 PRO OTG)", patterns: ["playback 11/12", "playback 11-12"] },
-  { id: "analog-out-1-2", label: "Analog Out 1/2 (Studio 4 PRO OTG)", patterns: ["analog out 1/2", "analog out 1-2"] },
-  { id: "analog-out-3-4", label: "Analog Out 3/4 (Studio 4 PRO OTG)", patterns: ["analog out 3/4", "analog out 3-4"] }
+  { id: "playback-1-2", label: "PLAYBACK 1/2 (Studio 4 PRO OTG)", patterns: ["playback 1/2", "playback 1-2"], pairStart: 0 },
+  { id: "playback-3-4", label: "PLAYBACK 3/4 (Studio 4 PRO OTG)", patterns: ["playback 3/4", "playback 3-4"], pairStart: 2 },
+  { id: "playback-5-6", label: "PLAYBACK 5/6 (Studio 4 PRO OTG)", patterns: ["playback 5/6", "playback 5-6"], pairStart: 4 },
+  { id: "playback-7-8", label: "PLAYBACK 7/8 (Studio 4 PRO OTG)", patterns: ["playback 7/8", "playback 7-8"], pairStart: 6 },
+  { id: "playback-9-10", label: "PLAYBACK 9/10 (Studio 4 PRO OTG)", patterns: ["playback 9/10", "playback 9-10"], pairStart: 8 },
+  { id: "playback-11-12", label: "PLAYBACK 11/12 (Studio 4 PRO OTG)", patterns: ["playback 11/12", "playback 11-12"], pairStart: 10 },
+  { id: "analog-out-1-2", label: "Analog Out 1/2 (Studio 4 PRO OTG)", patterns: ["analog out 1/2", "analog out 1-2"], pairStart: 0 },
+  { id: "analog-out-3-4", label: "Analog Out 3/4 (Studio 4 PRO OTG)", patterns: ["analog out 3/4", "analog out 3-4"], pairStart: 2 }
 ];
 
 let detectedAudioInputs = [];
 let detectedAudioOutputs = [];
+let activeOutChannelCount = 2;
+let activeOutPairStart = 0;
 
 const formatFreqLabel = (f) => {
   if (f >= 10000) return `${Math.round(f / 1000)}k`;
@@ -324,7 +326,7 @@ function matchPresetDevice(deviceList, patterns) {
   });
 }
 
-// Scan perangkat input & output fisik/virtual (jalur 1/2 s/d 11/12 tanpa label bus)
+// Scan perangkat input & output fisik/virtual (jalur 1/2 s/d 11/12)
 async function refreshAudioDevices() {
   const inputSel = el("inputSelect");
   const outputSel = el("outputSelect");
@@ -392,6 +394,39 @@ function resolveRealDeviceId(selectedVal, deviceList, presetList) {
   return selectedVal;
 }
 
+// Resolusi target output routing (1/2 s/d 11/12) ke external device
+function resolveOutputRoutingTarget(selectedVal) {
+  if (!selectedVal || selectedVal === "default") {
+    return { sinkId: "", pairStart: 0, isExplicitExternal: false };
+  }
+
+  const preset = VIRTUAL_OUTPUT_PRESETS.find((p) => p.id === selectedVal);
+  if (preset) {
+    const exactEndpoint = matchPresetDevice(detectedAudioOutputs, preset.patterns);
+    if (exactEndpoint) {
+      return { sinkId: exactEndpoint.deviceId, pairStart: 0, isExplicitExternal: true };
+    }
+
+    const externalParent = detectedAudioOutputs.find((d) => {
+      const lbl = d.label.toLowerCase();
+      return !lbl.startsWith("default") && (
+        lbl.includes("studio 4 pro") ||
+        lbl.includes("midiplus") ||
+        lbl.includes("otg") ||
+        lbl.includes("usb audio")
+      );
+    });
+
+    return {
+      sinkId: externalParent ? externalParent.deviceId : "",
+      pairStart: preset.pairStart,
+      isExplicitExternal: Boolean(externalParent)
+    };
+  }
+
+  return { sinkId: selectedVal, pairStart: 0, isExplicitExternal: true };
+}
+
 // Ambil aliran audio dari Browser Tab atau perangkat Input (jalur 1/2 s/d 11/12)
 async function getSelectedInputStream() {
   const rawDeviceId = el("inputSelect").value;
@@ -440,11 +475,14 @@ async function getSelectedInputStream() {
   });
 }
 
-// Routing kanal keluaran stereo (L+R, Mono Sum, Left Only, Right Only)
+// Mapping Stereo L/R ke kanal fisik 1-2 sampai 11-12 pada external device
 function applyOutputChannelRouting() {
   if (!outLeftGain || !outRightGain || !outSplitterNode || !outMergerNode || !audioCtx) return;
   const mode = el("outChannelMode")?.value || "stereo";
   const now = audioCtx.currentTime;
+
+  const chL = activeOutPairStart < activeOutChannelCount ? activeOutPairStart : 0;
+  const chR = activeOutPairStart + 1 < activeOutChannelCount ? activeOutPairStart + 1 : Math.min(1, activeOutChannelCount - 1);
 
   try {
     outSplitterNode.disconnect();
@@ -458,66 +496,92 @@ function applyOutputChannelRouting() {
     outLeftGain.gain.setTargetAtTime(0.5, now, 0.01);
     outRightGain.gain.setTargetAtTime(0.5, now, 0.01);
 
-    outLeftGain.connect(outMergerNode, 0, 0);
-    outLeftGain.connect(outMergerNode, 0, 1);
-    outRightGain.connect(outMergerNode, 0, 0);
-    outRightGain.connect(outMergerNode, 0, 1);
+    outLeftGain.connect(outMergerNode, 0, chL);
+    outLeftGain.connect(outMergerNode, 0, chR);
+    outRightGain.connect(outMergerNode, 0, chL);
+    outRightGain.connect(outMergerNode, 0, chR);
   } else if (mode === "left") {
     outSplitterNode.connect(outLeftGain, 0);
     outLeftGain.gain.setTargetAtTime(1, now, 0.01);
-    outLeftGain.connect(outMergerNode, 0, 0);
+    outLeftGain.connect(outMergerNode, 0, chL);
   } else if (mode === "right") {
     outSplitterNode.connect(outRightGain, 1);
     outRightGain.gain.setTargetAtTime(1, now, 0.01);
-    outRightGain.connect(outMergerNode, 0, 1);
+    outRightGain.connect(outMergerNode, 0, chR);
   } else {
     outSplitterNode.connect(outLeftGain, 0);
     outSplitterNode.connect(outRightGain, 1);
     outLeftGain.gain.setTargetAtTime(1, now, 0.01);
     outRightGain.gain.setTargetAtTime(1, now, 0.01);
-    outLeftGain.connect(outMergerNode, 0, 0);
-    outRightGain.connect(outMergerNode, 0, 1);
+    outLeftGain.connect(outMergerNode, 0, chL);
+    outRightGain.connect(outMergerNode, 0, chR);
   }
 }
 
-// Kunci audio keluar ke perangkat eksternal (PLAYBACK 1/2 s/d PLAYBACK 11/12)
+// Kunci output keluar ke external device (PLAYBACK 1/2 s/d PLAYBACK 11/12)
 async function applyOutputDevice() {
-  if (!audioCtx || !outMergerNode) return;
+  if (!audioCtx || !outAnalyser) return;
   const outputId = el("outputSelect").value;
   const label = el("outputSelect").selectedOptions[0]?.text || outputId;
-  const realSinkId = resolveRealDeviceId(outputId, detectedAudioOutputs, VIRTUAL_OUTPUT_PRESETS);
+  const target = resolveOutputRoutingTarget(outputId);
 
   try {
     if (typeof audioCtx.setSinkId === "function") {
-      await audioCtx.setSinkId(realSinkId);
-      try { outMergerNode.disconnect(); } catch (e) {}
+      await audioCtx.setSinkId(target.sinkId);
+    }
+
+    const maxCh = Math.max(2, audioCtx.destination.maxChannelCount || 2);
+    activeOutChannelCount = maxCh;
+    activeOutPairStart = target.pairStart;
+
+    if (maxCh > 2) {
+      audioCtx.destination.channelCount = maxCh;
+      audioCtx.destination.channelCountMode = "explicit";
+      audioCtx.destination.channelInterpretation = "discrete";
+    }
+
+    try {
+      outAnalyser.disconnect();
+      outSplitterNode?.disconnect();
+      outMergerNode?.disconnect();
+    } catch (e) {}
+
+    outSplitterNode = audioCtx.createChannelSplitter(2);
+    outMergerNode = audioCtx.createChannelMerger(maxCh);
+    outLeftGain = audioCtx.createGain();
+    outRightGain = audioCtx.createGain();
+
+    outAnalyser.connect(outSplitterNode);
+    applyOutputChannelRouting();
+
+    if (typeof audioCtx.setSinkId === "function") {
       outMergerNode.connect(audioCtx.destination);
-      el("routingStatus").textContent = `OUT LOCKED — ${label}`;
+      const chInfo = target.pairStart >= 6 ? ` [HW Ch ${target.pairStart + 1}/${target.pairStart + 2}]` : "";
+      el("routingStatus").textContent = `EXT OUT LOCKED — ${label}${chInfo}`;
       return;
     }
 
-    if (typeof HTMLMediaElement.prototype.setSinkId === "function" && realSinkId) {
-      try { outMergerNode.disconnect(); } catch (e) {}
+    if (typeof HTMLMediaElement.prototype.setSinkId === "function" && target.sinkId) {
       const streamDest = audioCtx.createMediaStreamDestination();
+      streamDest.channelCount = maxCh;
       outMergerNode.connect(streamDest);
       if (!destAudioEl) {
         destAudioEl = new Audio();
         destAudioEl.autoplay = true;
       }
       destAudioEl.srcObject = streamDest.stream;
-      await destAudioEl.setSinkId(realSinkId);
+      await destAudioEl.setSinkId(target.sinkId);
       await destAudioEl.play();
-      el("routingStatus").textContent = `OUT LOCKED — ${label}`;
+      el("routingStatus").textContent = `EXT OUT LOCKED — ${label}`;
       return;
     }
 
-    try { outMergerNode.disconnect(); } catch (e) {}
     outMergerNode.connect(audioCtx.destination);
-    el("routingStatus").textContent = `OUT ACTIVE — ${label}`;
+    el("routingStatus").textContent = `EXT OUT ACTIVE — ${label}`;
   } catch (err) {
-    try { outMergerNode.disconnect(); } catch (e) {}
-    outMergerNode.connect(audioCtx.destination);
-    el("routingStatus").textContent = `OUT FALLBACK (${err.name}) — ${label}`;
+    try { outMergerNode?.disconnect(); } catch (e) {}
+    outMergerNode?.connect(audioCtx.destination);
+    el("routingStatus").textContent = `EXT OUT FALLBACK (${err.name}) — ${label}`;
   }
 }
 
@@ -611,13 +675,6 @@ async function startAudioEngine() {
   limiterNode.connect(masterGainNode);
   masterGainNode.connect(outAnalyser);
 
-  outSplitterNode = audioCtx.createChannelSplitter(2);
-  outMergerNode = audioCtx.createChannelMerger(2);
-  outLeftGain = audioCtx.createGain();
-  outRightGain = audioCtx.createGain();
-
-  outAnalyser.connect(outSplitterNode);
-  applyOutputChannelRouting();
   await applyOutputDevice();
 
   applyAllFiltersToDSP();
@@ -1085,15 +1142,15 @@ el("outputSelect").onchange = async () => {
   }
 };
 
-// Test Out mengirim nada 1 kHz langsung ke perangkat Output Routing yang dipilih
+// Test Out mengirim nada 1 kHz langsung ke external device yang dipilih (1/2 s/d 11/12)
 if (el("testToneBtn")) {
   el("testToneBtn").onclick = async () => {
     const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     const outputId = el("outputSelect").value;
-    const realSinkId = resolveRealDeviceId(outputId, detectedAudioOutputs, VIRTUAL_OUTPUT_PRESETS);
+    const target = resolveOutputRoutingTarget(outputId);
 
-    if (!audioCtx && typeof ctx.setSinkId === "function" && realSinkId) {
-      try { await ctx.setSinkId(realSinkId); } catch (e) {}
+    if (!audioCtx && typeof ctx.setSinkId === "function" && target.sinkId) {
+      try { await ctx.setSinkId(target.sinkId); } catch (e) {}
     }
 
     const osc = ctx.createOscillator();
