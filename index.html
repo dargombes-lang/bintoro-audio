@@ -144,10 +144,10 @@
       box-shadow: 0 0 6px var(--fbq-red);
     }
 
-    /* 5 Kotak Sejajar: [1: Gate] [2: Comp] [3: LOGO PALING BESAR + IN/OUT] [4: Filter/Q] [5: Routing] */
+    /* 5 Kotak Sejajar: Kotak 3 (Logo) Paling Besar, Kotak 5 (Routing) Ringkas */
     .top-sections {
       display: grid;
-      grid-template-columns: 0.85fr 1.1fr 1.45fr 0.9fr 1.15fr;
+      grid-template-columns: 0.85fr 1.1fr 1.55fr 0.9fr 0.92fr;
       gap: 10px;
       padding: 12px;
       background: #14161a;
@@ -157,7 +157,7 @@
 
     @media (max-width: 1320px) {
       .top-sections {
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       }
     }
 
@@ -279,10 +279,17 @@
       justify-content: space-between;
     }
 
+    /* Kotak 5 Routing Ringkas */
+    .routing-panel {
+      gap: 6px;
+      padding: 9px 10px;
+    }
+
     .routing-row {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 4px;
+      flex-wrap: nowrap;
+      align-items: center;
     }
 
     select.hw-select,
@@ -291,21 +298,29 @@
       color: var(--silkscreen);
       border: 1px solid #3a404b;
       border-radius: 4px;
-      padding: 5px 8px;
-      font-size: 11px;
+      padding: 4px 6px;
+      font-size: 10.5px;
+      min-width: 0;
+    }
+
+    .routing-panel .routing-row select.hw-select:first-child {
+      flex: 1.65;
+    }
+
+    .routing-panel .routing-row select.hw-select:last-child {
       flex: 1;
-      min-width: 110px;
+      max-width: 92px;
     }
 
     .status-bar {
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
       color: var(--cyan-vfd);
       background: #0b0d10;
       border: 1px solid #262b34;
       border-radius: 4px;
-      padding: 5px 8px;
+      padding: 4px 6px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
@@ -770,25 +785,25 @@
         </div>
       </div>
 
-      <!-- Kotak 5: Input & Output Routing -->
-      <div class="panel-box">
-        <div class="panel-title">Input &amp; Output Routing</div>
+      <!-- Kotak 5: Input & Output Routing (Ringkas) -->
+      <div class="panel-box routing-panel">
+        <div class="panel-title">I/O Routing</div>
         <div class="routing-row">
-          <select class="hw-select" id="inputSelect">
+          <select class="hw-select" id="inputSelect" title="Input Source">
             <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
           </select>
-          <select class="hw-select" id="channelMode">
-            <option value="stereo">Stereo (L + R)</option>
+          <select class="hw-select" id="channelMode" title="Input Channel">
+            <option value="stereo">Stereo</option>
             <option value="mono">Mono</option>
           </select>
         </div>
         <div class="routing-row">
-          <select class="hw-select" id="outputSelect"></select>
-          <select class="hw-select" id="outChannelMode">
-            <option value="stereo">Stereo Out (L + R)</option>
-            <option value="mono">Mono Out</option>
-            <option value="left">Left Only</option>
-            <option value="right">Right Only</option>
+          <select class="hw-select" id="outputSelect" title="Output Target"></select>
+          <select class="hw-select" id="outChannelMode" title="Output Channel">
+            <option value="stereo">Stereo</option>
+            <option value="mono">Mono</option>
+            <option value="left">Left</option>
+            <option value="right">Right</option>
           </select>
         </div>
         <div class="status-bar" id="routingStatus">STANDBY — Jalur 1/2 – 11/12 Siap</div>
