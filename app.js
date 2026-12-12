@@ -19,9 +19,11 @@ let phaseInverted = false;
 let limiterEnabled = true;
 let rtaEnabled = true;
 let peakHoldEnabled = false;
-let faderRangeDb = 12; // ±12 dB atau ±6 dB (ala Behringer FBQ3102HD)
-let selectedBand = 15; // Default band 500 Hz
+let faderRangeDb = 12;
+let selectedBand = 15;
 
+let preGainDb = 0;
+let masterGainDb = 0;
 let hpfFreq = 20;
 let lpfFreq = 20000;
 
@@ -29,9 +31,8 @@ let activeSlot = "A";
 let slotBState = null;
 let peakBins = null;
 
-const STORAGE_KEY = "bintoro_audio_32band_presets_v1";
+const STORAGE_KEY = "bintoro_audio_analog_32_presets_v1";
 
-// Standar ISO 32-Band 1/3 Octave Center Frequencies (16 Hz - 20 kHz)
 const ISO_32_FREQS = [
   16, 20, 25, 31.5, 40, 50, 63, 80,
   100, 125, 160, 200, 250, 315, 400, 500,
@@ -50,11 +51,12 @@ const createFlat32Bands = () =>
     baseFreq,
     freq: baseFreq,
     gain: 0,
-    q: 4.32, // Standar Q 1/3 octave
+    q: 4.32,
     finePct: 0
   }));
 
 let bands = createFlat32Bands();
+slotBState = { bands: createFlat32Bands(), hpf: 20, lpf: 20000 };
 
 const factoryPresets = {
   flat: () => createFlat32Bands(),
@@ -104,70 +106,139 @@ const factoryPresets = {
   }
 };
 
-slotBState = { bands: createFlat32Bands(), hpf: 20, lpf: 20000 };
-
 const dbToGain = (db) => Math.pow(10, db / 20);
 const el = (id) => document.getElementById(id);
 
-// Bangun UI 32 Fader Vertikal ala Behringer
+// Bangun 24 Segmen LED Fisik untuk IN & OUT Meter
+function buildLedMeters() {
+  ["inLedSegments", "outLedSegments"].forEach((containerId) => {
+    const box = el(containerId);
+    box.innerHTML = "";
+    for (let i = 0; i < 24; i++) {
+      const seg = document.createElement("div");
+      seg.className = "led-seg";
+      seg.id = `${containerId}-${i}`;
+      box.appendChild(seg);
+    }
+  });
+}
+
+function updateLedMeterStrip(containerId, dbValue) {
+  const activeCount = Math.max(0, Math.min(24, Math.round(((dbValue + 54) / 54) * 24)));
+  for (let i = 0; i < 24; i++) {
+    const seg = el(`${containerId}-${i}`);
+    if (!seg) continue;
+    seg.className = "led-seg";
+    if (i < activeCount) {
+      if (i >= 21) seg.classList.add("on-red");
+      else if (i >= 16) seg.classList.add("on-yellow");
+      else seg.classList.add("on-green");
+    }
+  }
+}
+
+// Helper Rotary Knob Interaktif (Sentuh/Geser Vertikal atau Klik Ganda Reset)
+function setupRotaryKnob({ dialId, capId, min, max, initial, step, onChange }) {
+  const dial = el(dialId);
+  const cap = el(capId);
+  let value = initial;
+  let startY = 0;
+  let startVal = initial;
+  let dragging = false;
+
+  const updateRotation = (v) => {
+    value = Math.max(min, Math.min(max, v));
+    const ratio = (value - min) / (max - min);
+    const angle = -135 + ratio * 270;
+    cap.style.transform = `rotate(${angle}deg)`;
+  };
+
+  updateRotation(initial);
+
+  const onStart = (clientY) => {
+    dragging = true;
+    startY = clientY;
+    startVal = value;
+  };
+
+  const onMove = (clientY) => {
+    if (!dragging) return;
+    const delta = startY - clientY;
+    const range = max - min;
+    const raw = startVal + (delta / 130) * range;
+    const snapped = Math.round(raw / step) * step;
+    updateRotation(snapped);
+    onChange(value);
+  };
+
+  const onEnd = () => { dragging = false; };
+
+  dial.addEventListener("mousedown", (e) => { e.preventDefault(); onStart(e.clientY); });
+  window.addEventListener("mousemove", (e) => onMove(e.clientY));
+  window.addEventListener("mouseup", onEnd);
+
+  dial.addEventListener("touchstart", (e) => { e.preventDefault(); onStart(e.touches[0].clientY); }, { passive: false });
+  dial.addEventListener("touchmove", (e) => { e.preventDefault(); onMove(e.touches[0].clientY); }, { passive: false });
+  window.addEventListener("touchend", onEnd);
+
+  dial.addEventListener("dblclick", () => {
+    updateRotation(initial);
+    onChange(value);
+  });
+
+  return {
+    setValue: (v) => updateRotation(v)
+  };
+}
+
+// Bangun 32-Band Physical Fader UI
 function build32FaderUI() {
   const grid = el("eq32Grid");
   grid.innerHTML = "";
 
   bands.forEach((b, idx) => {
-    const col = document.createElement("div");
-    col.className = `fader-col ${idx === selectedBand ? "selected" : ""}`;
-    col.id = `fcol-${idx}`;
+    const strip = document.createElement("div");
+    strip.className = `fader-strip ${idx === selectedBand ? "selected" : ""}`;
+    strip.id = `fstrip-${idx}`;
 
-    const led = document.createElement("div");
-    led.className = "fbq-led";
-    led.id = `fbq-led-${idx}`;
+    const gainLbl = document.createElement("div");
+    gainLbl.className = "gain-readout-mini";
+    gainLbl.id = `fdb-${idx}`;
+    gainLbl.textContent = "0.0";
 
-    const dbLabel = document.createElement("div");
-    dbLabel.className = "fader-db";
-    dbLabel.id = `fdb-${idx}`;
-    dbLabel.textContent = b.gain === 0 ? "0.0" : `${b.gain > 0 ? "+" : ""}${b.gain.toFixed(1)}`;
-
-    const wrap = document.createElement("div");
-    wrap.className = "v-slider-wrap";
+    const trackBox = document.createElement("div");
+    trackBox.className = "fader-track-box";
 
     const slider = document.createElement("input");
     slider.type = "range";
-    slider.className = "v-fader";
+    slider.className = "hw-fader";
     slider.id = `fslider-${idx}`;
     slider.min = -faderRangeDb;
     slider.max = faderRangeDb;
     slider.step = 0.1;
-    slider.value = Math.max(-faderRangeDb, Math.min(faderRangeDb, b.gain));
+    slider.value = b.gain;
 
     slider.oninput = (e) => {
       e.stopPropagation();
       selectBand(idx);
-      const val = parseFloat(e.target.value);
-      bands[idx].gain = val;
+      bands[idx].gain = parseFloat(e.target.value);
       updateSingleFaderDisplay(idx);
       applyAllFiltersToDSP();
       if (!isRunning) drawEqAndRta();
     };
 
-    wrap.appendChild(slider);
+    trackBox.appendChild(slider);
 
-    const freqLbl = document.createElement("div");
-    freqLbl.className = "fader-freq";
-    freqLbl.textContent = formatFreqLabel(b.baseFreq);
+    const freqPlate = document.createElement("div");
+    freqPlate.className = "freq-plate";
+    freqPlate.textContent = formatFreqLabel(b.baseFreq);
 
-    const idxLbl = document.createElement("div");
-    idxLbl.className = "fader-band-idx";
-    idxLbl.textContent = `${idx + 1}`;
+    strip.appendChild(gainLbl);
+    strip.appendChild(trackBox);
+    strip.appendChild(freqPlate);
 
-    col.appendChild(led);
-    col.appendChild(dbLabel);
-    col.appendChild(wrap);
-    col.appendChild(freqLbl);
-    col.appendChild(idxLbl);
-
-    col.onclick = () => selectBand(idx);
-    grid.appendChild(col);
+    strip.onclick = () => selectBand(idx);
+    grid.appendChild(strip);
   });
 }
 
@@ -183,16 +254,23 @@ function updateSingleFaderDisplay(idx) {
   }
 }
 
+let qKnobCtrl = null;
+let fineKnobCtrl = null;
+let hpfKnobCtrl = null;
+let lpfKnobCtrl = null;
+
 function selectBand(idx) {
   selectedBand = idx;
-  document.querySelectorAll(".fader-col").forEach((c, i) => {
-    c.classList.toggle("selected", i === idx);
+  document.querySelectorAll(".fader-strip").forEach((s, i) => {
+    s.classList.toggle("selected", i === idx);
   });
   const b = bands[idx];
   el("selBandIdx").textContent = idx + 1;
-  el("bandQSlider").value = b.q;
-  el("bandFineFreqSlider").value = b.finePct;
-  el("selBandInfo").textContent = `${Math.round(b.freq)} Hz | Q: ${b.q.toFixed(2)}`;
+  el("selBandInfo").textContent = `${Math.round(b.freq)} Hz`;
+  el("qVal").textContent = b.q.toFixed(2);
+  el("fineVal").textContent = `${b.finePct > 0 ? "+" : ""}${b.finePct.toFixed(1)}%`;
+  qKnobCtrl?.setValue(b.q);
+  fineKnobCtrl?.setValue(b.finePct);
 }
 
 // Scan perangkat audio HP
@@ -236,9 +314,9 @@ async function refreshAudioDevices() {
     if (prevIn) inputSel.value = prevIn;
     if (prevOut) outputSel.value = prevOut;
 
-    el("routingStatus").textContent = `Terdeteksi ${inputSel.options.length} perangkat input`;
+    el("routingStatus").textContent = `ONLINE READY &mdash; ${inputSel.options.length} Input Hardware Terdeteksi`;
   } catch (err) {
-    el("routingStatus").textContent = "Izin mikrofon diperlukan untuk scan perangkat";
+    el("routingStatus").textContent = "PERINGATAN &mdash; Izinkan akses mikrofon untuk scan perangkat";
   }
 }
 
@@ -267,7 +345,7 @@ async function startAudioEngine() {
   sourceNode = audioCtx.createMediaStreamSource(mediaStream);
 
   preGainNode = audioCtx.createGain();
-  preGainNode.gain.value = dbToGain(parseFloat(el("preGain").value));
+  preGainNode.gain.value = dbToGain(preGainDb);
 
   phaseGainNode = audioCtx.createGain();
   phaseGainNode.gain.value = phaseInverted ? -1 : 1;
@@ -277,7 +355,6 @@ async function startAudioEngine() {
   inAnalyser.smoothingTimeConstant = 0.78;
   peakBins = new Uint8Array(inAnalyser.frequencyBinCount);
 
-  // Sweepable HPF & LPF
   hpfNode = audioCtx.createBiquadFilter();
   hpfNode.type = "highpass";
   hpfNode.frequency.value = hpfFreq;
@@ -288,7 +365,6 @@ async function startAudioEngine() {
   lpfNode.frequency.value = lpfFreq;
   lpfNode.Q.value = 0.71;
 
-  // 32 Peaking Filters
   eqFilterNodes = bands.map(() => {
     const fn = audioCtx.createBiquadFilter();
     fn.type = "peaking";
@@ -303,13 +379,12 @@ async function startAudioEngine() {
   limiterNode.release.value = 0.08;
 
   masterGainNode = audioCtx.createGain();
-  masterGainNode.gain.value = dbToGain(parseFloat(el("masterGain").value));
+  masterGainNode.gain.value = dbToGain(masterGainDb);
 
   outAnalyser = audioCtx.createAnalyser();
   outAnalyser.fftSize = 4096;
   outAnalyser.smoothingTimeConstant = 0.8;
 
-  // Rantai DSP: Input -> PreGain -> Phase -> InAnalyser -> HPF -> LPF -> 32-Band EQ -> Limiter -> Master -> OutAnalyser
   sourceNode.connect(preGainNode);
   preGainNode.connect(phaseGainNode);
   phaseGainNode.connect(inAnalyser);
@@ -340,10 +415,8 @@ async function startAudioEngine() {
 
   applyAllFiltersToDSP();
   isRunning = true;
-  el("engineBtn").textContent = "ENGINE ON";
-  el("engineBtn").classList.add("active");
-  el("statusLed").classList.add("on");
-  el("routingStatus").textContent = `Live: ${el("inputSelect").selectedOptions[0]?.text || "Mic"}`;
+  el("engineBtn").classList.add("on");
+  el("routingStatus").textContent = `ACTIVE SIGNAL &mdash; ${el("inputSelect").selectedOptions[0]?.text || "Mic"}`;
   renderVisualLoop();
 }
 
@@ -362,13 +435,11 @@ async function stopAudioEngine() {
     await audioCtx.close();
     audioCtx = null;
   }
-  el("engineBtn").textContent = "ENGINE OFF";
-  el("engineBtn").classList.remove("active");
-  el("statusLed").classList.remove("on");
-  el("inMeterFill").style.width = "0%";
-  el("outMeterFill").style.width = "0%";
+  el("engineBtn").classList.remove("on");
+  updateLedMeterStrip("inLedSegments", -100);
+  updateLedMeterStrip("outLedSegments", -100);
   el("dbReadout").textContent = "IN: -inf dB | OUT: -inf dB";
-  el("routingStatus").textContent = "Engine dimatikan";
+  el("routingStatus").textContent = "STANDBY &mdash; Sirkuit audio dimatikan";
   clearFbqLeds();
   drawEqAndRta();
 }
@@ -390,12 +461,10 @@ function applyAllFiltersToDSP() {
 
 function clearFbqLeds() {
   for (let i = 0; i < 32; i++) {
-    el(`fbq-led-${i}`)?.classList.remove("lit");
-    el(`fcol-${i}`)?.classList.remove("fbq-hot");
+    el(`fstrip-${i}`)?.classList.remove("fbq-hot");
   }
 }
 
-// Behringer FBQ Feedback Detection System: menyalakan LED merah pada pita frekuensi dengan energi puncak berlebih
 function updateFbqDetection(freqData, sampleRate) {
   if (!fbqEnabled) {
     clearFbqLeds();
@@ -412,8 +481,7 @@ function updateFbqDetection(freqData, sampleRate) {
     const bin = Math.min(binCount - 1, Math.max(0, Math.round((b.freq / nyquist) * binCount)));
     const level = freqData[bin];
     const isHot = level > 175 && level > avgEnergy + 58;
-    el(`fbq-led-${idx}`)?.classList.toggle("lit", isHot);
-    el(`fcol-${idx}`)?.classList.toggle("fbq-hot", isHot);
+    el(`fstrip-${idx}`)?.classList.toggle("fbq-hot", isHot);
   });
 }
 
@@ -433,8 +501,8 @@ function renderVisualLoop() {
     const inDb = getRmsDb(inAnalyser);
     const outDb = getRmsDb(outAnalyser);
 
-    el("inMeterFill").style.width = `${Math.max(0, Math.min(100, ((inDb + 60) / 60) * 100))}%`;
-    el("outMeterFill").style.width = `${Math.max(0, Math.min(100, ((outDb + 60) / 60) * 100))}%`;
+    updateLedMeterStrip("inLedSegments", inDb);
+    updateLedMeterStrip("outLedSegments", outDb);
 
     const inStr = inDb <= -90 ? "-inf" : inDb.toFixed(1);
     const outStr = outDb <= -90 ? "-inf" : outDb.toFixed(1);
@@ -445,6 +513,7 @@ function renderVisualLoop() {
   requestAnimationFrame(renderVisualLoop);
 }
 
+// VFD Glass Spectrum Analyzer & EQ Curve
 function drawEqAndRta() {
   const canvas = el("eqCanvas");
   const ctx = canvas.getContext("2d");
@@ -453,38 +522,36 @@ function drawEqAndRta() {
 
   ctx.clearRect(0, 0, w, h);
 
-  // Grid Logaritmik 16 Hz - 20 kHz
   const minF = 16;
   const maxF = 20000;
   const logRange = Math.log10(maxF / minF);
 
   const gridFreqs = [20, 31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
-  ctx.font = "11px sans-serif";
+  ctx.font = "bold 11px sans-serif";
   ctx.textAlign = "center";
 
   gridFreqs.forEach((f) => {
     const x = (Math.log10(f / minF) / logRange) * w;
-    ctx.strokeStyle = "#1a202c";
+    ctx.strokeStyle = "rgba(28, 232, 255, 0.1)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, h);
     ctx.stroke();
 
-    ctx.fillStyle = "#525e75";
+    ctx.fillStyle = "rgba(28, 232, 255, 0.55)";
     ctx.fillText(formatFreqLabel(f), x, h - 5);
   });
 
   [-12, -6, 0, 6, 12].forEach((db) => {
     const y = h / 2 - (db / 16) * (h / 2);
-    ctx.strokeStyle = db === 0 ? "#2e384d" : "#1a202c";
+    ctx.strokeStyle = db === 0 ? "rgba(255, 157, 0, 0.35)" : "rgba(28, 232, 255, 0.08)";
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(w, y);
     ctx.stroke();
   });
 
-  // RTA Spectrum + FBQ Feed
   if (isRunning && outAnalyser) {
     const binCount = outAnalyser.frequencyBinCount;
     const freqData = new Uint8Array(binCount);
@@ -508,14 +575,14 @@ function drawEqAndRta() {
       ctx.closePath();
 
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, "rgba(0, 229, 255, 0.30)");
-      grad.addColorStop(1, "rgba(0, 229, 255, 0.02)");
+      grad.addColorStop(0, "rgba(28, 232, 255, 0.32)");
+      grad.addColorStop(1, "rgba(28, 232, 255, 0.02)");
       ctx.fillStyle = grad;
       ctx.fill();
 
       if (peakHoldEnabled) {
         ctx.beginPath();
-        ctx.strokeStyle = "rgba(255, 171, 0, 0.7)";
+        ctx.strokeStyle = "#ff2438";
         ctx.lineWidth = 1.5;
         for (let i = 1; i < binCount; i++) {
           const freq = (i / binCount) * nyquist;
@@ -530,7 +597,7 @@ function drawEqAndRta() {
     }
   }
 
-  // Kurva Respons Gabungan HPF + LPF + 32-Band EQ
+  // Kurva EQ Utama
   const offline = new OfflineAudioContext(1, 1, 48000);
   const numPts = 320;
   const freqs = new Float32Array(numPts);
@@ -570,10 +637,10 @@ function drawEqAndRta() {
   }
 
   ctx.beginPath();
-  ctx.strokeStyle = eqBypassed ? "#64748b" : "#00e5ff";
+  ctx.strokeStyle = eqBypassed ? "#5a6372" : "#ff9d00";
   ctx.lineWidth = 2.8;
-  ctx.shadowColor = eqBypassed ? "transparent" : "rgba(0, 229, 255, 0.5)";
-  ctx.shadowBlur = 7;
+  ctx.shadowColor = eqBypassed ? "transparent" : "rgba(255, 157, 0, 0.65)";
+  ctx.shadowBlur = 8;
 
   for (let i = 0; i < numPts; i++) {
     const x = (i / (numPts - 1)) * w;
@@ -586,7 +653,6 @@ function drawEqAndRta() {
   ctx.shadowBlur = 0;
 }
 
-// Custom Preset Storage
 function loadCustomPresetsDropdown() {
   const sel = el("presetSelect");
   Array.from(sel.options).forEach((opt) => {
@@ -603,15 +669,108 @@ function loadCustomPresetsDropdown() {
 
 function syncAllUI() {
   bands.forEach((_, idx) => updateSingleFaderDisplay(idx));
-  el("hpfSlider").value = hpfFreq;
+  hpfKnobCtrl?.setValue(hpfFreq);
+  lpfKnobCtrl?.setValue(lpfFreq);
   el("hpfVal").textContent = hpfFreq <= 20 ? "20 Hz (OFF)" : `${hpfFreq} Hz`;
-  el("lpfSlider").value = lpfFreq;
   el("lpfVal").textContent = lpfFreq >= 20000 ? "20.0 kHz (OFF)" : `${(lpfFreq / 1000).toFixed(1)} kHz`;
   selectBand(selectedBand);
   if (!isRunning) drawEqAndRta();
 }
 
-// Event Listeners
+// Setup Rotary Knobs
+setupRotaryKnob({
+  dialId: "preGainKnob",
+  capId: "preGainCap",
+  min: -18,
+  max: 24,
+  initial: 0,
+  step: 0.5,
+  onChange: (val) => {
+    preGainDb = val;
+    el("preGainVal").textContent = `${val > 0 ? "+" : ""}${val.toFixed(1)} dB`;
+    if (preGainNode && audioCtx) preGainNode.gain.setTargetAtTime(dbToGain(val), audioCtx.currentTime, 0.015);
+  }
+});
+
+setupRotaryKnob({
+  dialId: "masterGainKnob",
+  capId: "masterGainCap",
+  min: -36,
+  max: 12,
+  initial: 0,
+  step: 0.5,
+  onChange: (val) => {
+    masterGainDb = val;
+    el("masterGainVal").textContent = `${val > 0 ? "+" : ""}${val.toFixed(1)} dB`;
+    if (masterGainNode && audioCtx) masterGainNode.gain.setTargetAtTime(dbToGain(val), audioCtx.currentTime, 0.015);
+  }
+});
+
+hpfKnobCtrl = setupRotaryKnob({
+  dialId: "hpfKnob",
+  capId: "hpfCap",
+  min: 20,
+  max: 400,
+  initial: 20,
+  step: 1,
+  onChange: (val) => {
+    hpfFreq = val;
+    el("hpfVal").textContent = val <= 20 ? "20 Hz (OFF)" : `${val} Hz`;
+    applyAllFiltersToDSP();
+    if (!isRunning) drawEqAndRta();
+  }
+});
+
+lpfKnobCtrl = setupRotaryKnob({
+  dialId: "lpfKnob",
+  capId: "lpfCap",
+  min: 2500,
+  max: 20000,
+  initial: 20000,
+  step: 100,
+  onChange: (val) => {
+    lpfFreq = val;
+    el("lpfVal").textContent = val >= 20000 ? "20.0 kHz (OFF)" : `${(val / 1000).toFixed(1)} kHz`;
+    applyAllFiltersToDSP();
+    if (!isRunning) drawEqAndRta();
+  }
+});
+
+qKnobCtrl = setupRotaryKnob({
+  dialId: "qKnob",
+  capId: "qCap",
+  min: 0.5,
+  max: 18,
+  initial: 4.32,
+  step: 0.1,
+  onChange: (val) => {
+    const b = bands[selectedBand];
+    b.q = val;
+    el("qVal").textContent = val.toFixed(2);
+    applyAllFiltersToDSP();
+    if (!isRunning) drawEqAndRta();
+  }
+});
+
+fineKnobCtrl = setupRotaryKnob({
+  dialId: "fineKnob",
+  capId: "fineCap",
+  min: -15,
+  max: 15,
+  initial: 0,
+  step: 0.5,
+  onChange: (val) => {
+    const b = bands[selectedBand];
+    b.finePct = val;
+    b.freq = b.baseFreq * (1 + val / 100);
+    el("fineVal").textContent = `${val > 0 ? "+" : ""}${val.toFixed(1)}%`;
+    el("selBandInfo").textContent = `${Math.round(b.freq)} Hz`;
+    applyAllFiltersToDSP();
+    if (!isRunning) drawEqAndRta();
+  }
+});
+
+// Hardware Switch Events
 el("engineBtn").onclick = async () => (isRunning ? stopAudioEngine() : startAudioEngine());
 el("refreshDevicesBtn").onclick = refreshAudioDevices;
 
@@ -626,15 +785,13 @@ el("refreshDevicesBtn").onclick = refreshAudioDevices;
 
 el("fbqBtn").onclick = (e) => {
   fbqEnabled = !fbqEnabled;
-  e.target.textContent = fbqEnabled ? "FBQ: ON" : "FBQ: OFF";
-  e.target.className = fbqEnabled ? "btn btn-fbq" : "btn";
+  e.currentTarget.classList.toggle("active-red", fbqEnabled);
   if (!fbqEnabled) clearFbqLeds();
 };
 
 el("rangeBtn").onclick = (e) => {
   faderRangeDb = faderRangeDb === 12 ? 6 : 12;
-  e.target.textContent = `Range: ±${faderRangeDb}dB`;
-  e.target.className = faderRangeDb === 6 ? "btn btn-warn" : "btn";
+  e.currentTarget.classList.toggle("active-amber", faderRangeDb === 6);
   bands.forEach((b, idx) => {
     b.gain = Math.max(-faderRangeDb, Math.min(faderRangeDb, b.gain));
     updateSingleFaderDisplay(idx);
@@ -645,15 +802,13 @@ el("rangeBtn").onclick = (e) => {
 
 el("phaseBtn").onclick = (e) => {
   phaseInverted = !phaseInverted;
-  e.target.textContent = phaseInverted ? "Ø 180°" : "Ø 0°";
-  e.target.className = phaseInverted ? "btn btn-warn" : "btn";
+  e.currentTarget.classList.toggle("active-amber", phaseInverted);
   if (phaseGainNode && audioCtx) phaseGainNode.gain.setTargetAtTime(phaseInverted ? -1 : 1, audioCtx.currentTime, 0.01);
 };
 
 el("limiterBtn").onclick = (e) => {
   limiterEnabled = !limiterEnabled;
-  e.target.textContent = limiterEnabled ? "Limiter: ON" : "Limiter: OFF";
-  e.target.className = limiterEnabled ? "btn btn-active" : "btn";
+  e.currentTarget.classList.toggle("active-amber", limiterEnabled);
   if (limiterNode && audioCtx) {
     limiterNode.threshold.setTargetAtTime(limiterEnabled ? -1.5 : 0, audioCtx.currentTime, 0.01);
     limiterNode.ratio.setTargetAtTime(limiterEnabled ? 20 : 1, audioCtx.currentTime, 0.01);
@@ -662,57 +817,13 @@ el("limiterBtn").onclick = (e) => {
 
 el("rtaBtn").onclick = (e) => {
   rtaEnabled = !rtaEnabled;
-  e.target.textContent = rtaEnabled ? "RTA: ON" : "RTA: OFF";
-  e.target.className = rtaEnabled ? "btn btn-active" : "btn";
+  e.currentTarget.classList.toggle("active-green", rtaEnabled);
   if (!isRunning) drawEqAndRta();
 };
 
 el("peakHoldBtn").onclick = (e) => {
   peakHoldEnabled = !peakHoldEnabled;
-  e.target.className = peakHoldEnabled ? "btn btn-warn" : "btn";
-};
-
-el("preGain").oninput = (e) => {
-  const db = parseFloat(e.target.value);
-  el("preGainVal").textContent = `${db > 0 ? "+" : ""}${db.toFixed(1)} dB`;
-  if (preGainNode && audioCtx) preGainNode.gain.setTargetAtTime(dbToGain(db), audioCtx.currentTime, 0.015);
-};
-
-el("masterGain").oninput = (e) => {
-  const db = parseFloat(e.target.value);
-  el("masterGainVal").textContent = `${db > 0 ? "+" : ""}${db.toFixed(1)} dB`;
-  if (masterGainNode && audioCtx) masterGainNode.gain.setTargetAtTime(dbToGain(db), audioCtx.currentTime, 0.015);
-};
-
-el("hpfSlider").oninput = (e) => {
-  hpfFreq = parseInt(e.target.value, 10);
-  el("hpfVal").textContent = hpfFreq <= 20 ? "20 Hz (OFF)" : `${hpfFreq} Hz`;
-  applyAllFiltersToDSP();
-  if (!isRunning) drawEqAndRta();
-};
-
-el("lpfSlider").oninput = (e) => {
-  lpfFreq = parseInt(e.target.value, 10);
-  el("lpfVal").textContent = lpfFreq >= 20000 ? "20.0 kHz (OFF)" : `${(lpfFreq / 1000).toFixed(1)} kHz`;
-  applyAllFiltersToDSP();
-  if (!isRunning) drawEqAndRta();
-};
-
-el("bandQSlider").oninput = (e) => {
-  const b = bands[selectedBand];
-  b.q = parseFloat(e.target.value);
-  el("selBandInfo").textContent = `${Math.round(b.freq)} Hz | Q: ${b.q.toFixed(2)}`;
-  applyAllFiltersToDSP();
-  if (!isRunning) drawEqAndRta();
-};
-
-el("bandFineFreqSlider").oninput = (e) => {
-  const b = bands[selectedBand];
-  b.finePct = parseFloat(e.target.value);
-  b.freq = b.baseFreq * (1 + b.finePct / 100);
-  el("selBandInfo").textContent = `${Math.round(b.freq)} Hz | Q: ${b.q.toFixed(2)}`;
-  applyAllFiltersToDSP();
-  if (!isRunning) drawEqAndRta();
+  e.currentTarget.classList.toggle("active-red", peakHoldEnabled);
 };
 
 el("abBtn").onclick = (e) => {
@@ -727,16 +838,14 @@ el("abBtn").onclick = (e) => {
   slotBState = currentSnapshot;
 
   activeSlot = activeSlot === "A" ? "B" : "A";
-  e.target.textContent = `A / B: ${activeSlot}`;
-  e.target.className = activeSlot === "B" ? "btn btn-warn" : "btn";
+  e.currentTarget.classList.toggle("active-amber", activeSlot === "B");
   syncAllUI();
   applyAllFiltersToDSP();
 };
 
 el("globalBypassBtn").onclick = (e) => {
   eqBypassed = !eqBypassed;
-  e.target.textContent = eqBypassed ? "EQ In/Out: BYPASS" : "EQ In/Out: ON";
-  e.target.className = eqBypassed ? "btn btn-warn" : "btn";
+  e.currentTarget.classList.toggle("active-amber", !eqBypassed);
   applyAllFiltersToDSP();
   if (!isRunning) drawEqAndRta();
 };
@@ -787,6 +896,7 @@ el("savePresetBtn").onclick = () => {
 navigator.mediaDevices?.addEventListener("devicechange", refreshAudioDevices);
 
 // Inisialisasi
+buildLedMeters();
 build32FaderUI();
 loadCustomPresetsDropdown();
 selectBand(15);
