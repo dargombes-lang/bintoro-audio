@@ -41,7 +41,7 @@
 
     .rack-unit {
       width: 100%;
-      max-width: 1560px;
+      max-width: 1580px;
       background: linear-gradient(180deg, var(--faceplate-top) 0%, var(--faceplate-bot) 100%);
       border: 2px solid var(--metal-border);
       border-radius: 8px;
@@ -53,19 +53,11 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      justify-content: flex-end;
+      gap: 10px;
       padding: 8px 16px;
       background: linear-gradient(180deg, #2d3138 0%, #191c20 100%);
       border-bottom: 2px solid #0b0c0e;
-    }
-
-    .model-title {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      color: var(--silkscreen-dim);
-      text-transform: uppercase;
     }
 
     .header-controls {
@@ -152,10 +144,10 @@
       box-shadow: 0 0 6px var(--fbq-red);
     }
 
-    /* 5 Kotak Sejajar: [1: Routing] [2: Noise Gate] [3: LOGO CENTERPIECE] [4: Compressor] [5: Meters] */
+    /* 5 Kotak Sejajar: [1: Gate] [2: Comp] [3: LOGO PALING BESAR + IN/OUT] [4: Filter/Q] [5: Routing] */
     .top-sections {
       display: grid;
-      grid-template-columns: 1.15fr 0.9fr 1.1fr 1.15fr 1fr;
+      grid-template-columns: 0.85fr 1.1fr 1.45fr 0.9fr 1.15fr;
       gap: 10px;
       padding: 12px;
       background: #14161a;
@@ -163,7 +155,7 @@
       align-items: stretch;
     }
 
-    @media (max-width: 1280px) {
+    @media (max-width: 1320px) {
       .top-sections {
         grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       }
@@ -180,83 +172,99 @@
       gap: 8px;
     }
 
-    /* Kotak 3: Centerpiece Brand & Logo */
+    /* Kotak 3: Centerpiece Paling Besar, Dark Studio Metal + IN/OUT Meter di Paling Bawah */
     .brand-center-box {
-      background: radial-gradient(circle at center, #2b2316 0%, #14161b 85%);
-      border: 2px solid #ff9d00;
-      border-radius: 8px;
+      background: linear-gradient(180deg, #1e2229 0%, #111318 100%);
+      border: 1px solid #454c59;
+      border-radius: 7px;
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
       box-shadow:
-        0 0 22px rgba(255, 157, 0, 0.28),
-        inset 0 0 18px rgba(255, 157, 0, 0.12);
-      position: relative;
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 6px 18px rgba(0, 0, 0, 0.65);
       user-select: none;
     }
 
     .brand-plate-inner {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 6px;
-      background: linear-gradient(180deg, #ffd147 0%, #ff9d00 52%, #c45e00 100%);
-      border: 2px solid #fff0b3;
-      box-shadow:
-        0 0 0 2px #090b0e,
-        0 6px 16px rgba(0, 0, 0, 0.75),
-        inset 0 2px 1px rgba(255, 255, 255, 0.75),
-        inset 0 -3px 6px rgba(85, 30, 0, 0.6);
-      color: #0d0f12;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #13161b 0%, #090b0e 100%);
+      border: 1px solid #2c323d;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.9);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
     }
 
     .brand-emblem-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      margin-bottom: 3px;
+      gap: 10px;
     }
 
     .brand-icon {
       width: 24px;
       height: 24px;
+      stroke: var(--behringer-amber);
       flex-shrink: 0;
     }
 
     .brand-main {
-      font-size: 22px;
+      font-size: 25px;
       font-weight: 900;
-      letter-spacing: 2px;
+      letter-spacing: 3px;
       text-transform: uppercase;
+      color: #f4f7fc;
       line-height: 1.05;
-      text-shadow: 0 1px 0 rgba(255, 244, 200, 0.8);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
     }
 
     .brand-sub {
-      width: 88%;
-      margin-top: 5px;
-      padding-top: 4px;
-      border-top: 1.5px solid rgba(13, 15, 18, 0.35);
-      font-size: 13.5px;
+      width: 85%;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 157, 0, 0.5);
+      font-size: 13px;
       font-weight: 800;
-      letter-spacing: 3.4px;
-      color: #111317;
-      text-shadow: 0 1px 0 rgba(255, 240, 185, 0.6);
+      letter-spacing: 4px;
+      color: var(--behringer-amber);
+      text-transform: uppercase;
     }
 
-    .brand-tagline {
+    .brand-rack-desc {
+      margin-top: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      color: #8f98a8;
+      text-transform: uppercase;
+    }
+
+    .center-meter-dock {
+      background: #0b0d10;
+      border: 1px solid #282d37;
+      border-radius: 5px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .center-meter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 1.8px;
-      color: #ffcf70;
+      letter-spacing: 1px;
+      color: var(--silkscreen-dim);
       text-transform: uppercase;
     }
 
@@ -369,7 +377,7 @@
     .led-meter-group {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .led-line {
@@ -380,7 +388,7 @@
 
     .led-tag {
       width: 24px;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 800;
       color: var(--silkscreen-dim);
     }
@@ -392,7 +400,7 @@
     }
 
     .led-seg {
-      height: 9px;
+      height: 8px;
       flex: 1;
       background: #252930;
       border-radius: 1.5px;
@@ -438,7 +446,7 @@
     }
 
     .eq-sub-info {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--silkscreen-dim);
       font-variant-numeric: tabular-nums;
     }
@@ -614,8 +622,6 @@
 <body>
   <div class="rack-unit">
     <div class="rack-header">
-      <div class="model-title">32-Band Constant-Q Rack &amp; Multi-Channel Router</div>
-
       <div class="header-controls">
         <div class="sr-badge" id="srBadge">48.0 kHz</div>
         <button class="hw-btn" id="engineBtn"><span class="btn-led"></span>POWER / DSP</button>
@@ -625,33 +631,9 @@
       </div>
     </div>
 
-    <!-- 5 Kotak Sejajar: Kotak 3 = Logo & Nama Centerpiece -->
+    <!-- 5 Kotak Sejajar -->
     <div class="top-sections">
-      <!-- Kotak 1: Input & Output Routing -->
-      <div class="panel-box">
-        <div class="panel-title">Input &amp; Output Routing</div>
-        <div class="routing-row">
-          <select class="hw-select" id="inputSelect">
-            <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
-          </select>
-          <select class="hw-select" id="channelMode">
-            <option value="stereo">Stereo (L + R)</option>
-            <option value="mono">Mono</option>
-          </select>
-        </div>
-        <div class="routing-row">
-          <select class="hw-select" id="outputSelect"></select>
-          <select class="hw-select" id="outChannelMode">
-            <option value="stereo">Stereo Out (L + R)</option>
-            <option value="mono">Mono Out</option>
-            <option value="left">Left Only</option>
-            <option value="right">Right Only</option>
-          </select>
-        </div>
-        <div class="status-bar" id="routingStatus">STANDBY — Jalur 1/2 – 11/12 Siap</div>
-      </div>
-
-      <!-- Kotak 2: Noise Gate -->
+      <!-- Kotak 1: Noise Gate -->
       <div class="panel-box">
         <div class="panel-title">
           <span>Noise Gate</span>
@@ -679,24 +661,7 @@
         </div>
       </div>
 
-      <!-- Kotak 3 (Tengah): Logo & Nama Menonjol -->
-      <div class="brand-center-box">
-        <div class="brand-plate-inner">
-          <div class="brand-emblem-row">
-            <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2.6" stroke-linecap="round">
-              <line x1="4" y1="18" x2="4" y2="10" />
-              <line x1="9" y1="20" x2="9" y2="5" />
-              <line x1="14" y1="17" x2="14" y2="8" />
-              <line x1="19" y1="20" x2="19" y2="4" />
-            </svg>
-            <div class="brand-main">BINTORO AUDIO</div>
-          </div>
-          <div class="brand-sub">Cawet Pro</div>
-        </div>
-        <div class="brand-tagline">Master DSP &amp; Routing Console</div>
-      </div>
-
-      <!-- Kotak 4: Compressor & Trim -->
+      <!-- Kotak 2: Compressor & Trim -->
       <div class="panel-box">
         <div class="panel-title">
           <span>Compressor &amp; Trim</span>
@@ -741,21 +706,45 @@
         </div>
       </div>
 
-      <!-- Kotak 5: Level Meters & Filter -->
+      <!-- Kotak 3 (Tengah — Paling Besar): Logo + 32-Band Title + Indikator IN/OUT di Paling Bawah -->
+      <div class="brand-center-box">
+        <div class="brand-plate-inner">
+          <div class="brand-emblem-row">
+            <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round">
+              <line x1="4" y1="18" x2="4" y2="10" />
+              <line x1="9" y1="20" x2="9" y2="5" />
+              <line x1="14" y1="17" x2="14" y2="8" />
+              <line x1="19" y1="20" x2="19" y2="4" />
+            </svg>
+            <div class="brand-main">BINTORO AUDIO</div>
+          </div>
+          <div class="brand-sub">Cawet Pro</div>
+          <div class="brand-rack-desc">32-Band Constant-Q Rack &amp; Multi-Channel Router</div>
+        </div>
+
+        <div class="center-meter-dock">
+          <div class="center-meter-header">
+            <span>Signal Level</span>
+            <span class="eq-sub-info" id="dbReadout">IN: -inf dB | OUT: -inf dB</span>
+          </div>
+          <div class="led-meter-group">
+            <div class="led-line">
+              <span class="led-tag">IN</span>
+              <div class="led-segments" id="inLedSegments"></div>
+            </div>
+            <div class="led-line">
+              <span class="led-tag">OUT</span>
+              <div class="led-segments" id="outLedSegments"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kotak 4: Filter & Band Tuning -->
       <div class="panel-box">
         <div class="panel-title">
-          <span>Level Meters</span>
-          <span class="eq-sub-info" id="dbReadout">IN: -inf dB | OUT: -inf dB</span>
-        </div>
-        <div class="led-meter-group">
-          <div class="led-line">
-            <span class="led-tag">IN</span>
-            <div class="led-segments" id="inLedSegments"></div>
-          </div>
-          <div class="led-line">
-            <span class="led-tag">OUT</span>
-            <div class="led-segments" id="outLedSegments"></div>
-          </div>
+          <span>Filter &amp; Band Tuning</span>
+          <span>ISO 1/3 OCT</span>
         </div>
         <div class="knobs-row">
           <div class="knob-item">
@@ -779,6 +768,30 @@
             <div class="knob-val" id="fineVal">0.0%</div>
           </div>
         </div>
+      </div>
+
+      <!-- Kotak 5: Input & Output Routing -->
+      <div class="panel-box">
+        <div class="panel-title">Input &amp; Output Routing</div>
+        <div class="routing-row">
+          <select class="hw-select" id="inputSelect">
+            <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
+          </select>
+          <select class="hw-select" id="channelMode">
+            <option value="stereo">Stereo (L + R)</option>
+            <option value="mono">Mono</option>
+          </select>
+        </div>
+        <div class="routing-row">
+          <select class="hw-select" id="outputSelect"></select>
+          <select class="hw-select" id="outChannelMode">
+            <option value="stereo">Stereo Out (L + R)</option>
+            <option value="mono">Mono Out</option>
+            <option value="left">Left Only</option>
+            <option value="right">Right Only</option>
+          </select>
+        </div>
+        <div class="status-bar" id="routingStatus">STANDBY — Jalur 1/2 – 11/12 Siap</div>
       </div>
     </div>
 
