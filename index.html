@@ -54,7 +54,6 @@
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
-    /* RACK EARS & MOUNTING SCREWS */
     .rack-unit::before,
     .rack-unit::after {
       content: "";
@@ -321,7 +320,7 @@
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
     }
 
-    /* DUAL MONO MIC PREAMP + PARAMETRIC EQ STRIPS */
+    /* DUAL MONO MIC PREAMP + ROTARY POTENTIOMETER EQ */
     .mic-row-top {
       display: flex;
       gap: 6px;
@@ -381,7 +380,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       font-size: 8.5px;
       font-weight: 800;
       color: #38bdf8;
@@ -398,7 +397,7 @@
       background: #14171e;
       border: 1px solid #232833;
       border-radius: 4px;
-      padding: 5px 4px;
+      padding: 6px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -406,49 +405,123 @@
     }
 
     .mic-peq-band-lbl {
-      font-size: 8px;
-      font-weight: 800;
-      color: var(--behringer-amber);
-      letter-spacing: 0.4px;
-    }
-
-    .mic-peq-band input[type="range"] {
-      width: 100%;
-      accent-color: #38bdf8;
-      cursor: pointer;
-    }
-
-    .mic-peq-band .peq-readout {
       font-size: 8.5px;
+      font-weight: 900;
+      color: var(--behringer-amber);
+      letter-spacing: 0.5px;
+    }
+
+    /* POTENSIO PUTAR KHUSUS PREAMP MIC */
+    .pot-dial {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: conic-gradient(from 220deg, #3b404a 0deg, #1b1e24 90deg, #3b404a 180deg, #16181d 270deg, #3b404a 360deg);
+      border: 2px solid #090a0c;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ns-resize;
+    }
+
+    .pot-cap {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #3d434f 0%, #15171c 85%);
+      border: 1px solid #0b0c0e;
+      position: relative;
+      transform: rotate(0deg);
+    }
+
+    .pot-cap::after {
+      content: "";
+      position: absolute;
+      top: 2.5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2.5px;
+      height: 8px;
+      background: #38bdf8;
+      border-radius: 2px;
+      box-shadow: 0 0 4px #38bdf8;
+    }
+
+    .pot-mini-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 2px;
+      margin-top: 4px;
+      padding-top: 5px;
+      border-top: 1px dashed #252a34;
+    }
+
+    .pot-mini-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .pot-dial-sm {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: conic-gradient(from 220deg, #353a44 0deg, #17191f 120deg, #353a44 240deg, #17191f 360deg);
+      border: 1.5px solid #090a0c;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ns-resize;
+    }
+
+    .pot-cap-sm {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #373c46 0%, #14161b 85%);
+      border: 1px solid #0b0c0e;
+      position: relative;
+      transform: rotate(0deg);
+    }
+
+    .pot-cap-sm::after {
+      content: "";
+      position: absolute;
+      top: 1.5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 5.5px;
+      background: var(--behringer-amber);
+      border-radius: 1px;
+    }
+
+    .pot-sub-lbl {
+      font-size: 7px;
+      font-weight: 800;
+      color: var(--silkscreen-dim);
+      margin-top: 2px;
+    }
+
+    .pot-sub-val {
+      font-size: 7.5px;
       font-weight: 800;
       color: var(--cyan-vfd);
       font-variant-numeric: tabular-nums;
     }
 
-    .mic-peq-band .peq-sub {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      margin-top: 2px;
-      border-top: 1px dashed #252a34;
-      padding-top: 3px;
-    }
-
-    .mic-peq-sub-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 3px;
-      font-size: 7.5px;
-      color: var(--silkscreen-dim);
-      font-weight: 700;
-    }
-
-    .mic-peq-sub-row input[type="range"] {
-      width: 62%;
-      height: 10px;
-      accent-color: var(--silkscreen-dim);
+    .peq-readout {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--cyan-vfd);
+      font-variant-numeric: tabular-nums;
     }
 
     /* ANALOG ROTARY KNOB STYLING */
@@ -774,7 +847,7 @@
   </style>
 </head>
 <body>
-  <!-- UPPER 19-INCH RACK: I/O ROUTING, DUAL MIC PREAMP + PARAMETRIC EQ, GATE/COMPRESSOR, METER BRIDGE -->
+  <!-- UPPER 19-INCH RACK: I/O ROUTING, DUAL MIC PREAMP + ROTARY POTENTIO EQ, GATE/COMPRESSOR, METER BRIDGE -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
@@ -883,12 +956,12 @@
       </div>
     </div>
 
-    <!-- DUAL MONO MIC PREAMP + 4-BAND PARAMETRIC EQ (DIRECT TO OUT LEVEL) -->
+    <!-- DUAL MONO MIC PREAMP + ROTARY POTENTIO PARAMETRIC EQ (DIRECT TO OUT LEVEL) -->
     <div class="grid-mic-preamp">
       <!-- MIC PREAMP 1 -->
       <div class="panel-bay">
         <div class="bay-label">
-          <span>Mic Preamp 1 (Mono → Parametric → Out Level)</span>
+          <span>Mic Preamp 1 (Mono → Parametric Potensio → Out Level)</span>
           <button id="mic1ActiveBtn" class="hw-btn" style="padding: 2px 8px; font-size: 8.5px;"><span class="btn-led"></span>Mic 1 OFF</button>
         </div>
         <div class="mic-row-top">
@@ -911,12 +984,12 @@
           <button id="mic1PhantomBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>+48V</button>
         </div>
 
-        <!-- MIC 1 4-BAND PARAMETRIC EQ -->
+        <!-- MIC 1 PARAMETRIC EQ (POTENSIO PUTAR) -->
         <div class="mic-peq-box">
           <div class="mic-peq-header">
-            <span>MIC 1 PARAMETRIC EQ (4-BAND)</span>
+            <span>MIC 1 PARAMETRIC EQUALIZER (POTENSIO)</span>
             <div style="display:flex; gap:4px;">
-              <button id="mic1PeqOnBtn" class="hw-btn active-amber" style="padding: 2px 6px; font-size: 8px;"><span class="btn-led"></span>PEQ ON</button>
+              <button id="mic1PeqOnBtn" class="hw-btn active-amber" style="padding: 2px 6px; font-size: 8px;"><span class="btn-led"></span>EQ ON</button>
               <button id="mic1PeqFlatBtn" class="hw-btn" style="padding: 2px 6px; font-size: 8px;">FLAT</button>
             </div>
           </div>
@@ -924,57 +997,74 @@
             <!-- HPF -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HPF CUT</span>
-              <input type="range" id="mic1HpfFreq" min="20" max="300" step="1" value="80" />
+              <div class="pot-dial" id="mic1HpfKnob" title="Geser atas/bawah untuk memutar HPF">
+                <div class="pot-cap" id="mic1HpfCap"></div>
+              </div>
               <span class="peq-readout" id="mic1HpfVal">80 Hz</span>
-              <div class="peq-sub">
-                <div class="mic-peq-sub-row"><span>SLOPE</span><span>12 dB</span></div>
+              <div class="pot-mini-row">
+                <div class="pot-mini-unit">
+                  <span class="pot-sub-lbl">FILTER</span>
+                  <span class="pot-sub-val">12dB/oct</span>
+                </div>
               </div>
             </div>
             <!-- LOW -->
             <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">LOW GAIN</span>
-              <input type="range" id="mic1LowGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="mic-peq-band-lbl">LOW</span>
+              <div class="pot-dial" id="mic1LowGainKnob" title="Gain Low (Klik ganda untuk 0 dB)">
+                <div class="pot-cap" id="mic1LowGainCap"></div>
+              </div>
               <span class="peq-readout" id="mic1LowGainVal">0.0 dB</span>
-              <div class="peq-sub">
-                <div class="mic-peq-sub-row">
-                  <span id="mic1LowFreqVal">120Hz</span>
-                  <input type="range" id="mic1LowFreq" min="60" max="400" step="5" value="120" />
+              <div class="pot-mini-row">
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic1LowFreqKnob"><div class="pot-cap-sm" id="mic1LowFreqCap"></div></div>
+                  <span class="pot-sub-lbl">FREQ</span>
+                  <span class="pot-sub-val" id="mic1LowFreqVal">120Hz</span>
                 </div>
-                <div class="mic-peq-sub-row">
-                  <span id="mic1LowQVal">Q 1.2</span>
-                  <input type="range" id="mic1LowQ" min="0.5" max="6.0" step="0.1" value="1.2" />
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic1LowQKnob"><div class="pot-cap-sm" id="mic1LowQCap"></div></div>
+                  <span class="pot-sub-lbl">Q</span>
+                  <span class="pot-sub-val" id="mic1LowQVal">1.2</span>
                 </div>
               </div>
             </div>
             <!-- MID -->
             <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">MID GAIN</span>
-              <input type="range" id="mic1MidGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="mic-peq-band-lbl">MID</span>
+              <div class="pot-dial" id="mic1MidGainKnob" title="Gain Mid (Klik ganda untuk 0 dB)">
+                <div class="pot-cap" id="mic1MidGainCap"></div>
+              </div>
               <span class="peq-readout" id="mic1MidGainVal">0.0 dB</span>
-              <div class="peq-sub">
-                <div class="mic-peq-sub-row">
-                  <span id="mic1MidFreqVal">1.2kHz</span>
-                  <input type="range" id="mic1MidFreq" min="300" max="5000" step="20" value="1200" />
+              <div class="pot-mini-row">
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic1MidFreqKnob"><div class="pot-cap-sm" id="mic1MidFreqCap"></div></div>
+                  <span class="pot-sub-lbl">FREQ</span>
+                  <span class="pot-sub-val" id="mic1MidFreqVal">1.2k</span>
                 </div>
-                <div class="mic-peq-sub-row">
-                  <span id="mic1MidQVal">Q 1.8</span>
-                  <input type="range" id="mic1MidQ" min="0.5" max="8.0" step="0.1" value="1.8" />
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic1MidQKnob"><div class="pot-cap-sm" id="mic1MidQCap"></div></div>
+                  <span class="pot-sub-lbl">Q</span>
+                  <span class="pot-sub-val" id="mic1MidQVal">1.8</span>
                 </div>
               </div>
             </div>
             <!-- HIGH -->
             <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">HIGH GAIN</span>
-              <input type="range" id="mic1HighGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="mic-peq-band-lbl">HIGH</span>
+              <div class="pot-dial" id="mic1HighGainKnob" title="Gain High (Klik ganda untuk 0 dB)">
+                <div class="pot-cap" id="mic1HighGainCap"></div>
+              </div>
               <span class="peq-readout" id="mic1HighGainVal">0.0 dB</span>
-              <div class="peq-sub">
-                <div class="mic-peq-sub-row">
-                  <span id="mic1HighFreqVal">6.5kHz</span>
-                  <input type="range" id="mic1HighFreq" min="2500" max="16000" step="100" value="6500" />
+              <div class="pot-mini-row">
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic1HighFreqKnob"><div class="pot-cap-sm" id="mic1HighFreqCap"></div></div>
+                  <span class="pot-sub-lbl">FREQ</span>
+                  <span class="pot-sub-val" id="mic1HighFreqVal">6.5k</span>
                 </div>
-                <div class="mic-peq-sub-row">
-                  <span id="mic1HighQVal">Q 1.0</span>
-                  <input type="range" id="mic1HighQ" min="0.5" max="6.0" step="0.1" value="1.0" />
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic1HighQKnob"><div class="pot-cap-sm" id="mic1HighQCap"></div></div>
+                  <span class="pot-sub-lbl">Q</span>
+                  <span class="pot-sub-val" id="mic1HighQVal">1.0</span>
                 </div>
               </div>
             </div>
@@ -985,7 +1075,7 @@
       <!-- MIC PREAMP 2 -->
       <div class="panel-bay">
         <div class="bay-label">
-          <span>Mic Preamp 2 (Mono → Parametric → Out Level)</span>
+          <span>Mic Preamp 2 (Mono → Parametric Potensio → Out Level)</span>
           <button id="mic2ActiveBtn" class="hw-btn" style="padding: 2px 8px; font-size: 8.5px;"><span class="btn-led"></span>Mic 2 OFF</button>
         </div>
         <div class="mic-row-top">
@@ -1008,12 +1098,12 @@
           <button id="mic2PhantomBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>+48V</button>
         </div>
 
-        <!-- MIC 2 4-BAND PARAMETRIC EQ -->
+        <!-- MIC 2 PARAMETRIC EQ (POTENSIO PUTAR) -->
         <div class="mic-peq-box">
           <div class="mic-peq-header">
-            <span>MIC 2 PARAMETRIC EQ (4-BAND)</span>
+            <span>MIC 2 PARAMETRIC EQUALIZER (POTENSIO)</span>
             <div style="display:flex; gap:4px;">
-              <button id="mic2PeqOnBtn" class="hw-btn active-amber" style="padding: 2px 6px; font-size: 8px;"><span class="btn-led"></span>PEQ ON</button>
+              <button id="mic2PeqOnBtn" class="hw-btn active-amber" style="padding: 2px 6px; font-size: 8px;"><span class="btn-led"></span>EQ ON</button>
               <button id="mic2PeqFlatBtn" class="hw-btn" style="padding: 2px 6px; font-size: 8px;">FLAT</button>
             </div>
           </div>
@@ -1021,57 +1111,74 @@
             <!-- HPF -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HPF CUT</span>
-              <input type="range" id="mic2HpfFreq" min="20" max="300" step="1" value="80" />
+              <div class="pot-dial" id="mic2HpfKnob" title="Geser atas/bawah untuk memutar HPF">
+                <div class="pot-cap" id="mic2HpfCap"></div>
+              </div>
               <span class="peq-readout" id="mic2HpfVal">80 Hz</span>
-              <div class="peq-sub">
-                <div class="mic-peq-sub-row"><span>SLOPE</span><span>12 dB</span></div>
+              <div class="pot-mini-row">
+                <div class="pot-mini-unit">
+                  <span class="pot-sub-lbl">FILTER</span>
+                  <span class="pot-sub-val">12dB/oct</span>
+                </div>
               </div>
             </div>
             <!-- LOW -->
             <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">LOW GAIN</span>
-              <input type="range" id="mic2LowGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="mic-peq-band-lbl">LOW</span>
+              <div class="pot-dial" id="mic2LowGainKnob" title="Gain Low (Klik ganda untuk 0 dB)">
+                <div class="pot-cap" id="mic2LowGainCap"></div>
+              </div>
               <span class="peq-readout" id="mic2LowGainVal">0.0 dB</span>
-              <div class="peq-sub">
-                <div class="mic-peq-sub-row">
-                  <span id="mic2LowFreqVal">120Hz</span>
-                  <input type="range" id="mic2LowFreq" min="60" max="400" step="5" value="120" />
+              <div class="pot-mini-row">
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic2LowFreqKnob"><div class="pot-cap-sm" id="mic2LowFreqCap"></div></div>
+                  <span class="pot-sub-lbl">FREQ</span>
+                  <span class="pot-sub-val" id="mic2LowFreqVal">120Hz</span>
                 </div>
-                <div class="mic-peq-sub-row">
-                  <span id="mic2LowQVal">Q 1.2</span>
-                  <input type="range" id="mic2LowQ" min="0.5" max="6.0" step="0.1" value="1.2" />
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic2LowQKnob"><div class="pot-cap-sm" id="mic2LowQCap"></div></div>
+                  <span class="pot-sub-lbl">Q</span>
+                  <span class="pot-sub-val" id="mic2LowQVal">1.2</span>
                 </div>
               </div>
             </div>
             <!-- MID -->
             <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">MID GAIN</span>
-              <input type="range" id="mic2MidGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="mic-peq-band-lbl">MID</span>
+              <div class="pot-dial" id="mic2MidGainKnob" title="Gain Mid (Klik ganda untuk 0 dB)">
+                <div class="pot-cap" id="mic2MidGainCap"></div>
+              </div>
               <span class="peq-readout" id="mic2MidGainVal">0.0 dB</span>
-              <div class="peq-sub">
-                <div class="mic-peq-sub-row">
-                  <span id="mic2MidFreqVal">1.2kHz</span>
-                  <input type="range" id="mic2MidFreq" min="300" max="5000" step="20" value="1200" />
+              <div class="pot-mini-row">
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic2MidFreqKnob"><div class="pot-cap-sm" id="mic2MidFreqCap"></div></div>
+                  <span class="pot-sub-lbl">FREQ</span>
+                  <span class="pot-sub-val" id="mic2MidFreqVal">1.2k</span>
                 </div>
-                <div class="mic-peq-sub-row">
-                  <span id="mic2MidQVal">Q 1.8</span>
-                  <input type="range" id="mic2MidQ" min="0.5" max="8.0" step="0.1" value="1.8" />
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic2MidQKnob"><div class="pot-cap-sm" id="mic2MidQCap"></div></div>
+                  <span class="pot-sub-lbl">Q</span>
+                  <span class="pot-sub-val" id="mic2MidQVal">1.8</span>
                 </div>
               </div>
             </div>
             <!-- HIGH -->
             <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">HIGH GAIN</span>
-              <input type="range" id="mic2HighGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="mic-peq-band-lbl">HIGH</span>
+              <div class="pot-dial" id="mic2HighGainKnob" title="Gain High (Klik ganda untuk 0 dB)">
+                <div class="pot-cap" id="mic2HighGainCap"></div>
+              </div>
               <span class="peq-readout" id="mic2HighGainVal">0.0 dB</span>
-              <div class="peq-sub">
-                <div class="mic-peq-sub-row">
-                  <span id="mic2HighFreqVal">6.5kHz</span>
-                  <input type="range" id="mic2HighFreq" min="2500" max="16000" step="100" value="6500" />
+              <div class="pot-mini-row">
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic2HighFreqKnob"><div class="pot-cap-sm" id="mic2HighFreqCap"></div></div>
+                  <span class="pot-sub-lbl">FREQ</span>
+                  <span class="pot-sub-val" id="mic2HighFreqVal">6.5k</span>
                 </div>
-                <div class="mic-peq-sub-row">
-                  <span id="mic2HighQVal">Q 1.0</span>
-                  <input type="range" id="mic2HighQ" min="0.5" max="6.0" step="0.1" value="1.0" />
+                <div class="pot-mini-unit">
+                  <div class="pot-dial-sm" id="mic2HighQKnob"><div class="pot-cap-sm" id="mic2HighQCap"></div></div>
+                  <span class="pot-sub-lbl">Q</span>
+                  <span class="pot-sub-val" id="mic2HighQVal">1.0</span>
                 </div>
               </div>
             </div>
