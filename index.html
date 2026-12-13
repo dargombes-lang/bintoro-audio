@@ -2,1497 +2,604 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BINTORO / CAWET AUDIO — Analog 32-Band Rack EQ</title>
   <style>
     :root {
-      --chassis-bg: #181a1e;
-      --faceplate-top: #25282e;
-      --faceplate-bot: #16181c;
-      --metal-border: #3a3f47;
-      --bezel-dark: #0b0c0e;
-      --silkscreen: #d4d8df;
-      --silkscreen-dim: #8a919e;
-      --behringer-amber: #ff9d00;
-      --fbq-red: #ff2438;
-      --led-green: #18e65a;
-      --led-yellow: #ffd000;
-      --led-red: #ff2438;
-      --cyan-vfd: #1ce8ff;
+      --bg-chassis: #181a1d;
+      --bg-panel: #22252a;
+      --bg-control: #121417;
+      --border-metal: #343942;
+      --text-main: #e2e8f0;
+      --text-muted: #8b949e;
+      --accent-gold: #e59a24;
+      --accent-cyan: #22d3ee;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      background: #090a0c;
-      background-image: radial-gradient(circle at 50% 0%, #1b1e24 0%, #07080a 80%);
-      color: var(--silkscreen);
-      padding: 10px;
-      padding-bottom: 40px;
-      max-width: 1260px;
-      margin: 0 auto;
+      background-color: #0d0f12;
+      color: var(--text-main);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
     }
 
-    /* 19-INCH RACKMOUNT CHASSIS */
-    .rack-unit {
-      position: relative;
-      background: linear-gradient(180deg, var(--faceplate-top) 0%, var(--faceplate-bot) 100%);
-      border-top: 2px solid #484e58;
-      border-bottom: 2px solid #0a0b0d;
-      border-left: 1px solid #32363e;
-      border-right: 1px solid #32363e;
+    .rack-chassis {
+      width: 100%;
+      max-width: 1360px;
+      background: var(--bg-chassis);
+      border: 2px solid var(--border-metal);
       border-radius: 6px;
-      padding: 14px 26px;
-      margin-bottom: 14px;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
     }
 
-    .rack-unit::before,
-    .rack-unit::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 16px;
-      background: linear-gradient(90deg, #111316 0%, #23272e 50%, #111316 100%);
-      border-right: 1px solid #090a0c;
-    }
-
-    .rack-unit::before {
-      left: 0;
-      border-radius: 5px 0 0 5px;
-    }
-
-    .rack-unit::after {
-      right: 0;
-      border-radius: 0 5px 5px 0;
-      border-left: 1px solid #090a0c;
-      border-right: none;
-    }
-
-    .screw {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #6c7380 0%, #242830 75%, #0d0e11 100%);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.3);
-      z-index: 3;
-    }
-
-    .screw::after {
-      content: "";
-      position: absolute;
-      top: 4px;
-      left: 2px;
-      right: 2px;
-      height: 1.5px;
-      background: #111317;
-      transform: rotate(35deg);
-    }
-
-    .screw.tl { top: 10px; left: 3px; }
-    .screw.bl { bottom: 10px; left: 3px; }
-    .screw.tr { top: 10px; right: 3px; }
-    .screw.br { bottom: 10px; right: 3px; }
-
-    /* SILKSCREEN HEADER & NAMEPLATE */
-    .rack-topbar {
+    /* HEADER & LOGO BAR */
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 1px solid #101215;
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-
-    .brand-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      background: linear-gradient(180deg, #ffae00 0%, #d97706 100%);
-      color: #111;
-      padding: 5px 12px;
-      border-radius: 3px;
-      border: 1px solid #ffd166;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-      line-height: 1.05;
-    }
-
-    .brand-main {
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      color: #111;
-      text-transform: uppercase;
-    }
-
-    .brand-sub {
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      color: #1c1917;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    .model-title h1 {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      color: #f3f4f6;
-      text-shadow: 0 -1px 0 #000;
-    }
-
-    .model-title span {
-      display: block;
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      color: var(--behringer-amber);
-      text-transform: uppercase;
-    }
-
-    /* ANALOG HARDWARE PUSH BUTTONS */
-    .hw-btn {
-      position: relative;
-      background: linear-gradient(180deg, #323741 0%, #1e2128 100%);
-      border: 1px solid #0d0f12;
-      border-top-color: #505766;
-      color: #cfd5df;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      padding: 7px 11px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-metal);
       border-radius: 4px;
-      cursor: pointer;
-      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      display: inline-flex;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand-logo-container {
+      display: flex;
       align-items: center;
-      gap: 6px;
     }
 
-    .hw-btn:active {
-      transform: translateY(1px);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    .brand-logo-img {
+      height: 50px;
+      width: auto;
+      border-radius: 4px;
+      object-fit: contain;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
     }
 
-    .hw-btn .btn-led {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #14161a;
-      border: 1px solid #000;
+    .status-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    .hw-btn.active-amber {
-      background: linear-gradient(180deg, #272b33 0%, #17191f 100%);
-      color: #fff;
-      border-color: #090a0c;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
-    }
-
-    .hw-btn.active-amber .btn-led {
-      background: var(--behringer-amber);
-      box-shadow: 0 0 8px var(--behringer-amber);
-    }
-
-    .hw-btn.active-red .btn-led {
-      background: var(--fbq-red);
-      box-shadow: 0 0 8px var(--fbq-red);
-    }
-
-    .hw-btn.active-green .btn-led {
-      background: var(--led-green);
-      box-shadow: 0 0 8px var(--led-green);
-    }
-
-    /* POWER SWITCH */
-    .power-switch {
-      background: linear-gradient(180deg, #2b1418 0%, #1a0c0e 100%);
-      border: 1px solid #000;
-      border-top-color: #5c2730;
-      color: #ff8a98;
-      font-size: 11px;
-      font-weight: 900;
+    .sample-rate-badge {
+      background: var(--bg-control);
+      border: 1px solid var(--border-metal);
+      color: var(--accent-cyan);
       padding: 8px 14px;
       border-radius: 4px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
+      font-weight: 700;
+      font-size: 13px;
     }
 
-    .power-switch .jewel {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ff6b7a 0%, #6b0f1a 80%);
-      border: 1px solid #000;
-    }
-
-    .power-switch.on {
-      background: linear-gradient(180deg, #163020 0%, #0d1f14 100%);
-      border-top-color: #2c6e46;
-      color: #a7f3d0;
-    }
-
-    .power-switch.on .jewel {
-      background: radial-gradient(circle at 35% 35%, #a7f3d0 0%, #00e676 55%, #047857 100%);
-      box-shadow: 0 0 12px var(--led-green);
-    }
-
-    /* RECESSED HARDWARE PANEL SECTIONS */
-    .panel-bay {
-      background: linear-gradient(180deg, #131519 0%, #1a1d23 100%);
-      border: 1px solid #0c0d10;
-      border-bottom-color: #353a44;
-      border-radius: 5px;
-      padding: 10px 12px;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
-    }
-
-    .bay-label {
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--silkscreen-dim);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .grid-io {
-      display: grid;
-      grid-template-columns: 1.4fr 1.4fr 0.9fr 1.1fr;
-      gap: 10px;
-      align-items: stretch;
-    }
-
-    .grid-mic-preamp {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .grid-dyn {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 960px) {
-      .grid-io,
-      .grid-mic-preamp,
-      .grid-dyn {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    select,
-    input[type="text"] {
-      width: 100%;
-      background: #0a0b0e;
-      color: var(--cyan-vfd);
-      border: 1px solid #2c313b;
-      padding: 7px 9px;
+    .btn {
+      background: #2b3038;
+      color: var(--text-main);
+      border: 1px solid #424954;
+      padding: 6px 12px;
       border-radius: 4px;
       font-size: 11px;
       font-weight: 700;
-      outline: none;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: 0.15s;
     }
 
-    /* DUAL MONO MIC PREAMP + FADER PER FREKUENSI & POTENSIO */
-    .mic-row-top {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
+    .btn:hover {
+      background: #363c46;
     }
 
-    .mic-row-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #0d0f13;
-      border: 1px solid #252a34;
-      border-radius: 4px;
-      padding: 7px 10px;
-      margin-bottom: 8px;
+    .btn-power {
+      background: #143622;
+      border-color: var(--accent-green);
+      color: #86efac;
+      padding: 8px 16px;
+      font-size: 12px;
     }
 
-    .mic-preamp-pot-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .btn-active {
+      background: #1d3b2a;
+      border-color: var(--accent-green);
+      color: var(--accent-green);
     }
 
-    .mic-preamp-pot-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .mic-preamp-pot-info span.lbl {
-      font-size: 8.5px;
-      font-weight: 900;
-      color: var(--behringer-amber);
-      letter-spacing: 0.7px;
-    }
-
-    .mic-preamp-pot-info span.val {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--cyan-vfd);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .mic-preamp-switches {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .mic-peq-box {
-      background: #0d0f13;
-      border: 1px solid #252a34;
-      border-radius: 4px;
-      padding: 7px 8px;
-    }
-
-    .mic-peq-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 8.5px;
-      font-weight: 800;
-      color: #38bdf8;
-      letter-spacing: 0.6px;
-    }
-
-    .mic-peq-grid {
+    /* GRID SYSTEM */
+    .grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
-    .mic-peq-band {
-      background: #14171e;
-      border: 1px solid #232833;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .module-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-metal);
       border-radius: 4px;
-      padding: 6px 4px;
+      padding: 12px;
+    }
+
+    .module-header {
       display: flex;
-      flex-direction: column;
-      align-items: center;
       justify-content: space-between;
-      gap: 4px;
-    }
-
-    .mic-peq-band-lbl {
-      font-size: 8.5px;
-      font-weight: 900;
-      color: var(--behringer-amber);
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
       letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #2d323a;
+      padding-bottom: 6px;
     }
 
-    /* FADER VERTIKAL KHUSUS EQUALIZER PREAMP (LOW / MID / HIGH) */
-    .mic-fader-track {
-      position: relative;
-      height: 94px;
-      width: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 9px,
-        rgba(255, 255, 255, 0.18) 10px
-      );
-      background-size: 18px 86px;
-      background-position: center;
-      background-repeat: no-repeat;
-    }
-
-    .mic-fader-track::before {
-      content: "";
-      position: absolute;
-      left: 3px;
-      right: 3px;
-      top: 50%;
-      height: 1.5px;
-      background: var(--behringer-amber);
-      opacity: 0.8;
-      pointer-events: none;
-    }
-
-    .mic-fader-track::after {
-      content: "";
-      position: absolute;
-      top: 5px;
-      bottom: 5px;
-      width: 4px;
-      background: #060708;
-      border-radius: 2px;
-      box-shadow: inset 0 1px 3px #000, 0 0 0 1px #2e333d;
-      pointer-events: none;
-    }
-
-    input[type="range"].mic-eq-fader {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 86px;
-      height: 22px;
-      background: transparent;
-      transform: rotate(-90deg);
-      cursor: pointer;
-      z-index: 2;
-      outline: none;
-    }
-
-    input[type="range"].mic-eq-fader::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 15px;
-      height: 22px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, #1b1e24 0%, #38bdf8 46%, #38bdf8 54%, #15171c 100%);
-      border: 1px solid #090a0c;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-
-    input[type="range"].mic-eq-fader::-moz-range-thumb {
-      width: 15px;
-      height: 22px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, #1b1e24 0%, #38bdf8 46%, #38bdf8 54%, #15171c 100%);
-      border: 1px solid #090a0c;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
-    }
-
-    /* POTENSIO PUTAR KHUSUS PREAMP MIC (GAIN, HPF, FREQ & Q) */
-    .pot-dial {
-      position: relative;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: conic-gradient(from 220deg, #3b404a 0deg, #1b1e24 90deg, #3b404a 180deg, #16181d 270deg, #3b404a 360deg);
-      border: 2px solid #090a0c;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: ns-resize;
-      touch-action: none;
-    }
-
-    .pot-dial:hover {
-      border-color: #38bdf8;
-    }
-
-    .pot-dial.preamp-amber:hover {
-      border-color: var(--behringer-amber);
-    }
-
-    .pot-cap {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #3d434f 0%, #15171c 85%);
-      border: 1px solid #0b0c0e;
-      position: relative;
-      transform: rotate(0deg);
-      pointer-events: none;
-    }
-
-    .pot-cap::after {
-      content: "";
-      position: absolute;
-      top: 2.5px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 2.5px;
-      height: 8px;
-      background: #38bdf8;
-      border-radius: 2px;
-      box-shadow: 0 0 4px #38bdf8;
-      pointer-events: none;
-    }
-
-    .pot-cap.amber-line::after {
-      background: var(--behringer-amber);
-      box-shadow: 0 0 5px var(--behringer-amber);
-      pointer-events: none;
-    }
-
-    .pot-mini-row {
+    select {
       width: 100%;
+      background: var(--bg-control);
+      color: var(--accent-cyan);
+      border: 1px solid var(--border-metal);
+      padding: 7px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .row-flex {
       display: flex;
-      justify-content: space-around;
-      align-items: center;
-      gap: 2px;
-      margin-top: 4px;
-      padding-top: 5px;
-      border-top: 1px dashed #252a34;
-    }
-
-    .pot-mini-unit {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-
-    .pot-dial-sm {
-      position: relative;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: conic-gradient(from 220deg, #353a44 0deg, #17191f 120deg, #353a44 240deg, #17191f 360deg);
-      border: 1.5px solid #090a0c;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: ns-resize;
-      touch-action: none;
-    }
-
-    .pot-dial-sm:hover {
-      border-color: var(--behringer-amber);
-    }
-
-    .pot-cap-sm {
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #373c46 0%, #14161b 85%);
-      border: 1px solid #0b0c0e;
-      position: relative;
-      transform: rotate(0deg);
-      pointer-events: none;
-    }
-
-    .pot-cap-sm::after {
-      content: "";
-      position: absolute;
-      top: 1.5px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 2px;
-      height: 6px;
-      background: var(--behringer-amber);
-      border-radius: 1px;
-      pointer-events: none;
-    }
-
-    .pot-sub-lbl {
-      font-size: 7px;
-      font-weight: 800;
-      color: var(--silkscreen-dim);
-      margin-top: 2px;
-    }
-
-    .pot-sub-val {
-      font-size: 7.5px;
-      font-weight: 800;
-      color: var(--cyan-vfd);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .peq-readout {
-      font-size: 8.5px;
-      font-weight: 800;
-      color: var(--cyan-vfd);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ANALOG ROTARY KNOB STYLING */
-    .knob-row {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
-      padding: 4px 0;
+      align-items: center;
     }
 
-    .knob-unit {
+    /* KNOBS & SLIDERS */
+    .knob-group {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .knob-item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
-      min-width: 62px;
-    }
-
-    .knob-dial {
-      position: relative;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: conic-gradient(from 220deg, #3b404a 0deg, #1b1e24 90deg, #3b404a 180deg, #16181d 270deg, #3b404a 360deg);
-      border: 2px solid #090a0c;
-      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: ns-resize;
-      touch-action: none;
-    }
-
-    .knob-cap {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #373c46 0%, #15171c 85%);
-      border: 1px solid #0b0c0e;
-      position: relative;
-      transform: rotate(0deg);
-      pointer-events: none;
-    }
-
-    .knob-cap::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 2.5px;
-      height: 9px;
-      background: var(--behringer-amber);
-      border-radius: 2px;
-      box-shadow: 0 0 4px var(--behringer-amber);
-      pointer-events: none;
-    }
-
-    .knob-title {
-      font-size: 8.5px;
-      font-weight: 800;
-      color: var(--silkscreen);
-      margin-top: 5px;
-      letter-spacing: 0.4px;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
     }
 
     .knob-val {
-      font-size: 9px;
+      color: var(--accent-cyan);
       font-weight: 700;
-      color: var(--cyan-vfd);
-      font-variant-numeric: tabular-nums;
-      margin-top: 1px;
+      font-size: 11px;
     }
 
-    .dyn-status-pill {
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 3px;
-      background: #0a0c0f;
-      border: 1px solid #2a303a;
-      color: var(--silkscreen-dim);
-      font-variant-numeric: tabular-nums;
+    .eq-faders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      text-align: center;
     }
 
-    .dyn-status-pill.gate-open {
-      color: var(--led-green);
-      border-color: rgba(24, 230, 90, 0.45);
-    }
-
-    .dyn-status-pill.comp-active {
-      color: var(--behringer-amber);
-      border-color: rgba(255, 157, 0, 0.45);
-    }
-
-    /* HARDWARE 24-SEGMENT LED METER BRIDGE */
-    .led-meter-bridge {
-      background: #08090b;
-      border: 1px solid #2b303a;
+    .fader-col {
+      background: var(--bg-control);
+      border: 1px solid #2b3038;
       border-radius: 4px;
-      padding: 8px 10px;
-      margin-top: 10px;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+      padding: 8px 4px;
     }
 
-    .led-strip-row {
+    .fader-col label {
+      display: block;
+      font-size: 10px;
+      color: var(--accent-gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"].v-fader {
+      writing-mode: bt-lr;
+      -webkit-appearance: slider-vertical;
+      width: 24px;
+      height: 110px;
+      margin: 6px 0;
+    }
+
+    /* VU METER BAR */
+    .vu-section {
+      background: var(--bg-control);
+      border: 1px solid var(--border-metal);
+      border-radius: 4px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .vu-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 5px;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
-    .led-strip-row:last-of-type {
-      margin-bottom: 0;
-    }
-
-    .meter-ch-lbl {
-      font-size: 9px;
-      font-weight: 900;
-      color: var(--silkscreen-dim);
-      width: 28px;
-    }
-
-    .led-segments {
+    .vu-track {
       flex: 1;
-      display: grid;
-      grid-template-columns: repeat(24, 1fr);
-      gap: 3px;
-    }
-
-    .led-seg {
-      height: 8px;
-      border-radius: 1.5px;
-      background: #181b20;
-      border: 1px solid #0c0d10;
-    }
-
-    .led-seg.on-green {
-      background: var(--led-green);
-      box-shadow: 0 0 6px var(--led-green);
-    }
-
-    .led-seg.on-yellow {
-      background: var(--led-yellow);
-      box-shadow: 0 0 6px var(--led-yellow);
-    }
-
-    .led-seg.on-red {
-      background: var(--led-red);
-      box-shadow: 0 0 8px var(--led-red);
-    }
-
-    /* VFD GLASS DISPLAY FOR RTA & CURVE */
-    .vfd-bezel {
-      background: #050709;
-      border: 2px solid #2d323c;
-      border-top-color: #0b0c0f;
-      border-radius: 5px;
-      padding: 4px;
-      margin-bottom: 12px;
-      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.08);
-      position: relative;
-    }
-
-    canvas#eqCanvas {
-      width: 100%;
-      height: 145px;
-      display: block;
-      border-radius: 3px;
-    }
-
-    /* 32-BAND PHYSICAL HARDWARE SLIDER BANK */
-    .fader-bank-outer {
-      overflow-x: auto;
-      background: linear-gradient(180deg, #14161b 0%, #1c1f26 50%, #14161b 100%);
-      border: 1px solid #0b0c0f;
-      border-bottom-color: #383e49;
-      border-radius: 5px;
-      padding: 10px 6px;
-      margin-bottom: 12px;
-      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.8);
-    }
-
-    .eq-32-grid {
-      display: grid;
-      grid-template-columns: repeat(32, minmax(31px, 1fr));
+      height: 10px;
+      background: #1b1f24;
+      border-radius: 2px;
+      overflow: hidden;
+      display: flex;
       gap: 2px;
-      min-width: 1020px;
     }
 
-    .fader-strip {
+    .vu-fill-in {
+      width: 68%;
+      background: linear-gradient(90deg, #22c55e 75%, #eab308 92%, #ef4444 100%);
+    }
+
+    .vu-fill-out {
+      width: 76%;
+      background: linear-gradient(90deg, #22c55e 75%, #eab308 92%, #ef4444 100%);
+    }
+
+    .vu-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* 32-BAND GRAPHIC EQ */
+    .geq-bank {
+      display: grid;
+      grid-template-columns: repeat(32, 1fr);
+      gap: 4px;
+      background: var(--bg-control);
+      border: 1px solid var(--border-metal);
+      padding: 12px 8px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+
+    .geq-band {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 5px 1px;
-      border-radius: 3px;
-      border: 1px solid transparent;
-      position: relative;
-      cursor: pointer;
+      font-size: 9px;
+      color: var(--text-muted);
     }
 
-    .fader-strip.selected {
-      background: rgba(255, 157, 0, 0.08);
-      border-color: rgba(255, 157, 0, 0.45);
+    .geq-band input[type="range"] {
+      writing-mode: bt-lr;
+      -webkit-appearance: slider-vertical;
+      width: 14px;
+      height: 120px;
+      margin: 6px 0;
     }
 
-    .fader-track-box {
-      position: relative;
-      height: 158px;
-      width: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 11px,
-        rgba(255, 255, 255, 0.22) 12px
-      );
-      background-size: 18px 156px;
-      background-position: center;
-      background-repeat: no-repeat;
-    }
-
-    .fader-track-box::before {
-      content: "";
-      position: absolute;
-      left: 2px;
-      right: 2px;
-      top: 50%;
-      height: 1.5px;
-      background: var(--behringer-amber);
-      opacity: 0.75;
-      pointer-events: none;
-    }
-
-    .fader-track-box::after {
-      content: "";
-      position: absolute;
-      top: 6px;
-      bottom: 6px;
-      width: 4px;
-      background: #060708;
-      border-radius: 2px;
-      box-shadow: inset 0 1px 3px #000, 0 0 0 1px #2e333d;
-      pointer-events: none;
-    }
-
-    input[type="range"].hw-fader {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 148px;
-      height: 24px;
-      background: transparent;
-      transform: rotate(-90deg);
-      cursor: pointer;
-      z-index: 2;
-      outline: none;
-    }
-
-    input[type="range"].hw-fader::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 24px;
-      border-radius: 2px;
-      background: radial-gradient(circle at 50% 50%, #3a0d12 0%, #1c0709 65%, transparent 70%),
-        linear-gradient(90deg, #1b1e24 0%, #3a404c 22%, #23272f 50%, #3a404c 78%, #15171c 100%);
-      border: 1px solid #090a0c;
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    }
-
-    .fader-strip.fbq-hot input[type="range"].hw-fader::-webkit-slider-thumb {
-      background: radial-gradient(circle at 50% 50%, #ff9aa4 0%, #ff1e32 45%, #8f000d 75%, transparent 80%),
-        linear-gradient(90deg, #2b1418 0%, #522229 50%, #2b1418 100%);
-      box-shadow: 0 0 12px var(--fbq-red), 0 2px 5px #000;
-    }
-
-    .fader-strip.selected input[type="range"].hw-fader::-webkit-slider-thumb {
-      border-color: var(--behringer-amber);
-    }
-
-    .freq-plate {
-      margin-top: 5px;
-      background: #0d0f12;
-      border: 1px solid #262b34;
-      border-radius: 2px;
-      padding: 1px 3px;
-      font-size: 8.5px;
-      font-weight: 800;
-      color: var(--silkscreen);
-      letter-spacing: -0.2px;
-    }
-
-    .fader-strip.selected .freq-plate {
-      background: var(--behringer-amber);
-      color: #000;
-      border-color: var(--behringer-amber);
-    }
-
-    .gain-readout-mini {
-      font-size: 8.5px;
-      font-weight: 700;
-      color: var(--silkscreen-dim);
-      margin-bottom: 3px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .fader-strip.selected .gain-readout-mini {
-      color: var(--behringer-amber);
-    }
-
-    .bottom-rack-controls {
-      display: grid;
-      grid-template-columns: 1.2fr 1.2fr 1.6fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 820px) {
-      .bottom-rack-controls {
+    @media (max-width: 1024px) {
+      .grid-4, .grid-2 {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <!-- UPPER 19-INCH RACK: I/O ROUTING, DUAL MIC PREAMP + FADER PER FREKUENSI & POTENSIO, GATE/COMPRESSOR, METER BRIDGE -->
-  <div class="rack-unit">
-    <div class="screw tl"></div>
-    <div class="screw tr"></div>
-    <div class="screw bl"></div>
-    <div class="screw br"></div>
-
-    <div class="rack-topbar">
-      <div class="brand-stack">
-        <div class="brand-main">BINTORO</div>
-        <div class="brand-sub">CAWET AUDIO</div>
+  <div class="rack-chassis">
+    <!-- TOP HEADER BAR DENGAN LOGO BINTORO -->
+    <header class="top-bar">
+      <div class="brand-logo-container">
+        <!-- Menggunakan nama file sesuai yang diunggah: logo bintoro.png -->
+        <img src="./logo%20bintoro.png" alt="Bintoro Audio Cawet PROO" class="brand-logo-img" />
       </div>
-
-      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <span id="srBadge" style="background:#080a0c; border:1px solid #2e3440; color:var(--cyan-vfd); font-size:11px; font-weight:800; padding:6px 10px; border-radius:4px;">48.0 kHz</span>
-        <button id="engineBtn" class="power-switch"><span class="jewel"></span>POWER / DSP</button>
+      <div class="status-controls">
+        <div class="sample-rate-badge">48.0 kHz</div>
+        <button id="btn-power" class="btn btn-power">● POWER / DSP</button>
       </div>
-    </div>
+    </header>
 
-    <div class="grid-io">
-      <!-- INPUT ROUTING (MIC, USB OTG & BROWSER TAB AUDIO) -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <span>Input Routing (Audio In)</span>
-          <div style="display:flex; gap:4px;">
-            <button id="captureTabBtn" class="hw-btn active-amber" style="padding: 3px 7px; font-size: 9px;">Capture Tab</button>
-            <button id="refreshDevicesBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Scan I/O</button>
+    <!-- ROW 1: ROUTING, TRIM & PROCESSOR SWITCHES -->
+    <section class="grid-4">
+      <div class="module-panel">
+        <div class="module-header">
+          <span>INPUT ROUTING (AUDIO IN)</span>
+          <div class="row-flex">
+            <button id="btn-capture-tab" class="btn">CAPTURE TAB</button>
+            <button id="btn-scan-io" class="btn">SCAN I/O</button>
           </div>
         </div>
-        <select id="inputSelect" style="margin-bottom: 6px;">
-          <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
-          <option value="default">Default Mic / Audio Input</option>
-          <option value="virtual-in-1-2">VIRTUAL REC 1/2 (Studio 4 PRO OTG)</option>
-          <option value="virtual-in-3-4">VIRTUAL REC 3/4 (Studio 4 PRO OTG)</option>
-          <option value="virtual-in-5-6">VIRTUAL REC 5/6 (Studio 4 PRO OTG)</option>
-          <option value="virtual-in-7-8">VIRTUAL REC 7/8 (Studio 4 PRO OTG)</option>
-          <option value="virtual-in-9-10">VIRTUAL REC 9/10 (Studio 4 PRO OTG)</option>
-          <option value="virtual-in-11-12">VIRTUAL REC 11/12 (Studio 4 PRO OTG)</option>
-          <option value="analog-in-1-2">Analog In 1/2 (Studio 4 PRO OTG)</option>
-          <option value="analog-in-3-4">Analog In 3/4 (Studio 4 PRO OTG)</option>
+        <select id="input-device">
+          <option>Browser Tab / System Audio (Loopback)</option>
+          <option>VIRTUAL REC 1/2 (Studio 4 PRO OTG)</option>
+          <option>Analog In 1/2 (Studio 4 PRO OTG)</option>
+          <option>Analog In 3/4 (Studio 4 PRO OTG)</option>
         </select>
-        <select id="channelMode">
-          <option value="stereo">Stereo (L + R)</option>
-          <option value="mono">Mono Sum</option>
+        <select id="input-mode">
+          <option>Stereo (L + R)</option>
+          <option>Mono Sum</option>
         </select>
       </div>
 
-      <!-- OUTPUT ROUTING (PLAYBACK 1/2 SAMPAI PLAYBACK 11/12) -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <span>Output Routing (Audio Out)</span>
-          <button id="testToneBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Test Out</button>
+      <div class="module-panel">
+        <div class="module-header">
+          <span>OUTPUT ROUTING (AUDIO OUT)</span>
+          <button id="btn-test-out" class="btn">TEST OUT</button>
         </div>
-        <select id="outputSelect" style="margin-bottom: 6px;">
-          <option value="default">Default System Out (Speaker / Jack)</option>
-          <option value="playback-1-2">PLAYBACK 1/2 (Studio 4 PRO OTG)</option>
-          <option value="playback-3-4">PLAYBACK 3/4 (Studio 4 PRO OTG)</option>
-          <option value="playback-5-6">PLAYBACK 5/6 (Studio 4 PRO OTG)</option>
-          <option value="playback-7-8">PLAYBACK 7/8 (Studio 4 PRO OTG)</option>
-          <option value="playback-9-10">PLAYBACK 9/10 (Studio 4 PRO OTG)</option>
-          <option value="playback-11-12">PLAYBACK 11/12 (Studio 4 PRO OTG)</option>
-          <option value="analog-out-1-2">Analog Out 1/2 (Studio 4 PRO OTG)</option>
-          <option value="analog-out-3-4">Analog Out 3/4 (Studio 4 PRO OTG)</option>
+        <select id="output-device">
+          <option>PLAYBACK 5/6 (Studio 4 PRO OTG)</option>
+          <option>PLAYBACK 1/2 (Studio 4 PRO OTG)</option>
+          <option>Analog Out 1/2 (Studio 4 PRO OTG)</option>
         </select>
-        <div style="display: flex; gap: 6px; align-items: center;">
-          <select id="outChannelMode" style="flex: 1;">
-            <option value="stereo">Stereo Out (L + R)</option>
-            <option value="mono">Mono Sum Out</option>
-            <option value="left">Left Only (Ch 1)</option>
-            <option value="right">Right Only (Ch 2)</option>
+        <div class="row-flex">
+          <select id="output-mode" style="margin-bottom: 0;">
+            <option>Stereo Out (L + R)</option>
+            <option>Mono Sum Out</option>
           </select>
-          <button id="phaseBtn" class="hw-btn" style="padding: 6px 9px;"><span class="btn-led"></span>Ø</button>
-          <button id="limiterBtn" class="hw-btn active-amber" style="padding: 6px 9px;"><span class="btn-led"></span>Lim</button>
+          <button id="btn-phase" class="btn">Ø</button>
+          <button id="btn-limiter" class="btn btn-active">● LIM</button>
         </div>
       </div>
 
-      <!-- ANALOG GAIN KNOBS -->
-      <div class="panel-bay">
-        <div class="bay-label"><span>Input / Output Trim</span></div>
-        <div class="knob-row">
-          <div class="knob-unit">
-            <div class="knob-dial" id="preGainKnob">
-              <div class="knob-cap" id="preGainCap"></div>
-            </div>
-            <div class="knob-title">IN GAIN</div>
-            <div class="knob-val" id="preGainVal">0.0 dB</div>
+      <div class="module-panel">
+        <div class="module-header">
+          <span>INPUT / OUTPUT TRIM</span>
+        </div>
+        <div class="knob-group">
+          <div class="knob-item">
+            <input type="range" id="in-gain" min="-18" max="18" step="0.1" value="0" />
+            <span>IN GAIN</span>
+            <span class="knob-val" id="in-gain-val">0.0 dB</span>
           </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="masterGainKnob">
-              <div class="knob-cap" id="masterGainCap"></div>
-            </div>
-            <div class="knob-title">OUT LEVEL</div>
-            <div class="knob-val" id="masterGainVal">0.0 dB</div>
+          <div class="knob-item">
+            <input type="range" id="out-level" min="-24" max="12" step="0.1" value="0" />
+            <span>OUT LEVEL</span>
+            <span class="knob-val" id="out-level-val">0.0 dB</span>
           </div>
         </div>
       </div>
 
-      <!-- HARDWARE SWITCHES -->
-      <div class="panel-bay">
-        <div class="bay-label"><span>Processor Switches</span></div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-          <button id="fbqBtn" class="hw-btn active-red"><span class="btn-led"></span>FBQ Detect</button>
-          <button id="rangeBtn" class="hw-btn"><span class="btn-led"></span>±6 / ±12dB</button>
-          <button id="rtaBtn" class="hw-btn active-green"><span class="btn-led"></span>RTA Display</button>
-          <button id="peakHoldBtn" class="hw-btn"><span class="btn-led"></span>Peak Hold</button>
+      <div class="module-panel">
+        <div class="module-header">
+          <span>PROCESSOR SWITCHES</span>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0; gap: 8px;">
+          <button id="btn-fbq" class="btn">● FBQ DETECT</button>
+          <button id="btn-range" class="btn">±6 / ±12DB</button>
+          <button id="btn-rta" class="btn btn-active">● RTA DISPLAY</button>
+          <button id="btn-peak" class="btn">PEAK HOLD</button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- DUAL MONO MIC PREAMP + FADER PER FREKUENSI & POTENSIO FREQ/Q (DIRECT TO OUT LEVEL) -->
-    <div class="grid-mic-preamp">
-      <!-- MIC PREAMP 1 -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <span>Mic Preamp 1 (Mono → Fader EQ &amp; Potensio → Out Level)</span>
-          <button id="mic1ActiveBtn" class="hw-btn" style="padding: 2px 8px; font-size: 8.5px;"><span class="btn-led"></span>Mic 1 OFF</button>
+    <!-- ROW 2: MIC PREAMP 1 & 2 -->
+    <section class="grid-2">
+      <div class="module-panel">
+        <div class="module-header">
+          <span>MIC PREAMP 1 (MONO → FADER EQ & POTENSIO → OUT LEVEL)</span>
+          <button id="btn-mic1" class="btn btn-active">● MIC 1 ON</button>
         </div>
-        <div class="mic-row-top">
-          <select id="mic1DeviceSelect" style="flex: 1;">
-            <option value="">-- Off / Pilih Mic 1 --</option>
+        <div class="row-flex">
+          <select id="mic1-src">
+            <option>Analog In 1/2 (Studio 4 PRO OTG)</option>
+            <option>-- Off / Pilih Mic 1 --</option>
           </select>
-          <select id="mic1ChannelSelect" style="width: 112px;">
-            <option value="0">Mono Ch 1</option>
-            <option value="1">Mono Ch 2</option>
-            <option value="sum">L + R Sum</option>
+          <select id="mic1-ch" style="width: 140px;">
+            <option>Mono Ch 1</option>
+            <option>Mono Ch 2</option>
+            <option>L + R Sum</option>
           </select>
         </div>
-        <div class="mic-row-controls">
-          <div class="mic-preamp-pot-wrap">
-            <div class="pot-dial preamp-amber" id="mic1GainKnob" title="Potensio Preamp Gain (-12 dB s/d +36 dB, klik ganda reset 0 dB)">
-              <div class="pot-cap amber-line" id="mic1GainCap"></div>
-            </div>
-            <div class="mic-preamp-pot-info">
-              <span class="lbl">PREAMP GAIN</span>
-              <span class="val" id="mic1GainVal">+0.0 dB</span>
-            </div>
+        <div class="row-flex" style="justify-content: space-between; margin-top: 6px;">
+          <div class="row-flex">
+            <input type="range" id="mic1-gain" min="0" max="60" value="0" />
+            <span style="font-size: 11px;">PREAMP GAIN <strong class="knob-val">+0.0 dB</strong></span>
           </div>
-          <div class="mic-preamp-switches">
-            <button id="mic1PadBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>-20dB</button>
-            <button id="mic1PhantomBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>+48V</button>
-          </div>
-        </div>
-
-        <!-- MIC 1 PARAMETRIC EQ (FADER GAIN + POTENSIO FREQ/Q) -->
-        <div class="mic-peq-box">
-          <div class="mic-peq-header">
-            <span>MIC 1 EQUALIZER (FADER GAIN + POTENSIO FREQ / Q)</span>
-            <div style="display:flex; gap:4px;">
-              <button id="mic1PeqOnBtn" class="hw-btn active-amber" style="padding: 2px 6px; font-size: 8px;"><span class="btn-led"></span>EQ ON</button>
-              <button id="mic1PeqFlatBtn" class="hw-btn" style="padding: 2px 6px; font-size: 8px;">FLAT</button>
-            </div>
-          </div>
-          <div class="mic-peq-grid">
-            <!-- HPF -->
-            <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">HPF CUT</span>
-              <div class="pot-dial" id="mic1HpfKnob" title="Geser atas/bawah atau scroll untuk memutar HPF">
-                <div class="pot-cap" id="mic1HpfCap"></div>
-              </div>
-              <span class="peq-readout" id="mic1HpfVal">80 Hz</span>
-              <div class="pot-mini-row">
-                <div class="pot-mini-unit">
-                  <span class="pot-sub-lbl">FILTER</span>
-                  <span class="pot-sub-val">12dB/oct</span>
-                </div>
-              </div>
-            </div>
-            <!-- LOW -->
-            <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">LOW</span>
-              <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic1LowGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Low (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
-              </div>
-              <span class="peq-readout" id="mic1LowGainVal">0.0 dB</span>
-              <div class="pot-mini-row">
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic1LowFreqKnob"><div class="pot-cap-sm" id="mic1LowFreqCap"></div></div>
-                  <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val" id="mic1LowFreqVal">120Hz</span>
-                </div>
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic1LowQKnob"><div class="pot-cap-sm" id="mic1LowQCap"></div></div>
-                  <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val" id="mic1LowQVal">1.2</span>
-                </div>
-              </div>
-            </div>
-            <!-- MID -->
-            <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">MID</span>
-              <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic1MidGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Mid (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
-              </div>
-              <span class="peq-readout" id="mic1MidGainVal">0.0 dB</span>
-              <div class="pot-mini-row">
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic1MidFreqKnob"><div class="pot-cap-sm" id="mic1MidFreqCap"></div></div>
-                  <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val" id="mic1MidFreqVal">1.2k</span>
-                </div>
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic1MidQKnob"><div class="pot-cap-sm" id="mic1MidQCap"></div></div>
-                  <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val" id="mic1MidQVal">1.8</span>
-                </div>
-              </div>
-            </div>
-            <!-- HIGH -->
-            <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">HIGH</span>
-              <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic1HighGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain High (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
-              </div>
-              <span class="peq-readout" id="mic1HighGainVal">0.0 dB</span>
-              <div class="pot-mini-row">
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic1HighFreqKnob"><div class="pot-cap-sm" id="mic1HighFreqCap"></div></div>
-                  <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val" id="mic1HighFreqVal">6.5k</span>
-                </div>
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic1HighQKnob"><div class="pot-cap-sm" id="mic1HighQCap"></div></div>
-                  <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val" id="mic1HighQVal">1.0</span>
-                </div>
-              </div>
-            </div>
+          <div class="row-flex">
+            <button class="btn">-20DB</button>
+            <button class="btn">+48V</button>
           </div>
         </div>
       </div>
 
-      <!-- MIC PREAMP 2 -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <span>Mic Preamp 2 (Mono → Fader EQ &amp; Potensio → Out Level)</span>
-          <button id="mic2ActiveBtn" class="hw-btn" style="padding: 2px 8px; font-size: 8.5px;"><span class="btn-led"></span>Mic 2 OFF</button>
+      <div class="module-panel">
+        <div class="module-header">
+          <span>MIC PREAMP 2 (MONO → FADER EQ & POTENSIO → OUT LEVEL)</span>
+          <button id="btn-mic2" class="btn">MIC 2 OFF</button>
         </div>
-        <div class="mic-row-top">
-          <select id="mic2DeviceSelect" style="flex: 1;">
-            <option value="">-- Off / Pilih Mic 2 --</option>
+        <div class="row-flex">
+          <select id="mic2-src">
+            <option>-- Off / Pilih Mic 2 --</option>
+            <option>Analog In 1/2 (Studio 4 PRO OTG)</option>
           </select>
-          <select id="mic2ChannelSelect" style="width: 112px;">
-            <option value="1">Mono Ch 2</option>
-            <option value="0">Mono Ch 1</option>
-            <option value="sum">L + R Sum</option>
+          <select id="mic2-ch" style="width: 140px;">
+            <option>Mono Ch 2</option>
+            <option>Mono Ch 1</option>
+            <option>L + R Sum</option>
           </select>
         </div>
-        <div class="mic-row-controls">
-          <div class="mic-preamp-pot-wrap">
-            <div class="pot-dial preamp-amber" id="mic2GainKnob" title="Potensio Preamp Gain (-12 dB s/d +36 dB, klik ganda reset 0 dB)">
-              <div class="pot-cap amber-line" id="mic2GainCap"></div>
-            </div>
-            <div class="mic-preamp-pot-info">
-              <span class="lbl">PREAMP GAIN</span>
-              <span class="val" id="mic2GainVal">+0.0 dB</span>
-            </div>
+        <div class="row-flex" style="justify-content: space-between; margin-top: 6px;">
+          <div class="row-flex">
+            <input type="range" id="mic2-gain" min="0" max="60" value="0" />
+            <span style="font-size: 11px;">PREAMP GAIN <strong class="knob-val">+0.0 dB</strong></span>
           </div>
-          <div class="mic-preamp-switches">
-            <button id="mic2PadBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>-20dB</button>
-            <button id="mic2PhantomBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>+48V</button>
-          </div>
-        </div>
-
-        <!-- MIC 2 PARAMETRIC EQ (FADER GAIN + POTENSIO FREQ/Q) -->
-        <div class="mic-peq-box">
-          <div class="mic-peq-header">
-            <span>MIC 2 EQUALIZER (FADER GAIN + POTENSIO FREQ / Q)</span>
-            <div style="display:flex; gap:4px;">
-              <button id="mic2PeqOnBtn" class="hw-btn active-amber" style="padding: 2px 6px; font-size: 8px;"><span class="btn-led"></span>EQ ON</button>
-              <button id="mic2PeqFlatBtn" class="hw-btn" style="padding: 2px 6px; font-size: 8px;">FLAT</button>
-            </div>
-          </div>
-          <div class="mic-peq-grid">
-            <!-- HPF -->
-            <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">HPF CUT</span>
-              <div class="pot-dial" id="mic2HpfKnob" title="Geser atas/bawah atau scroll untuk memutar HPF">
-                <div class="pot-cap" id="mic2HpfCap"></div>
-              </div>
-              <span class="peq-readout" id="mic2HpfVal">80 Hz</span>
-              <div class="pot-mini-row">
-                <div class="pot-mini-unit">
-                  <span class="pot-sub-lbl">FILTER</span>
-                  <span class="pot-sub-val">12dB/oct</span>
-                </div>
-              </div>
-            </div>
-            <!-- LOW -->
-            <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">LOW</span>
-              <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic2LowGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Low (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
-              </div>
-              <span class="peq-readout" id="mic2LowGainVal">0.0 dB</span>
-              <div class="pot-mini-row">
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic2LowFreqKnob"><div class="pot-cap-sm" id="mic2LowFreqCap"></div></div>
-                  <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val" id="mic2LowFreqVal">120Hz</span>
-                </div>
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic2LowQKnob"><div class="pot-cap-sm" id="mic2LowQCap"></div></div>
-                  <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val" id="mic2LowQVal">1.2</span>
-                </div>
-              </div>
-            </div>
-            <!-- MID -->
-            <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">MID</span>
-              <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic2MidGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Mid (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
-              </div>
-              <span class="peq-readout" id="mic2MidGainVal">0.0 dB</span>
-              <div class="pot-mini-row">
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic2MidFreqKnob"><div class="pot-cap-sm" id="mic2MidFreqCap"></div></div>
-                  <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val" id="mic2MidFreqVal">1.2k</span>
-                </div>
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic2MidQKnob"><div class="pot-cap-sm" id="mic2MidQCap"></div></div>
-                  <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val" id="mic2MidQVal">1.8</span>
-                </div>
-              </div>
-            </div>
-            <!-- HIGH -->
-            <div class="mic-peq-band">
-              <span class="mic-peq-band-lbl">HIGH</span>
-              <div class="mic-fader-track">
-                <input type="range" class="mic-eq-fader" id="mic2HighGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain High (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
-              </div>
-              <span class="peq-readout" id="mic2HighGainVal">0.0 dB</span>
-              <div class="pot-mini-row">
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic2HighFreqKnob"><div class="pot-cap-sm" id="mic2HighFreqCap"></div></div>
-                  <span class="pot-sub-lbl">FREQ</span>
-                  <span class="pot-sub-val" id="mic2HighFreqVal">6.5k</span>
-                </div>
-                <div class="pot-mini-unit">
-                  <div class="pot-dial-sm" id="mic2HighQKnob"><div class="pot-cap-sm" id="mic2HighQCap"></div></div>
-                  <span class="pot-sub-lbl">Q</span>
-                  <span class="pot-sub-val" id="mic2HighQVal">1.0</span>
-                </div>
-              </div>
-            </div>
+          <div class="row-flex">
+            <button class="btn">-20DB</button>
+            <button class="btn">+48V</button>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- NOISE GATE & DYNAMIC COMPRESSOR MODULE -->
-    <div class="grid-dyn">
-      <!-- NOISE GATE -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button id="gateBypassBtn" class="hw-btn active-green" style="padding:2px 7px; font-size:8.5px;"><span class="btn-led"></span>Gate ON</button>
-            <span>Noise Gate</span>
+    <!-- ROW 3: MIC 1 & MIC 2 EQUALIZER -->
+    <section class="grid-2">
+      <div class="module-panel">
+        <div class="module-header">
+          <span>MIC 1 EQUALIZER (FADER GAIN + POTENSIO FREQ / Q)</span>
+          <div class="row-flex">
+            <button class="btn btn-active">● EQ ON</button>
+            <button class="btn">FLAT</button>
           </div>
-          <span id="gateStateBadge" class="dyn-status-pill">GATE CLOSED</span>
         </div>
-        <div class="knob-row">
-          <div class="knob-unit">
-            <div class="knob-dial" id="gateThreshKnob">
-              <div class="knob-cap" id="gateThreshCap"></div>
-            </div>
-            <div class="knob-title">THRESHOLD</div>
-            <div class="knob-val" id="gateThreshVal">-50 dB</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="gateAttackKnob">
-              <div class="knob-cap" id="gateAttackCap"></div>
-            </div>
-            <div class="knob-title">ATTACK</div>
-            <div class="knob-val" id="gateAttackVal">5 ms</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="gateReleaseKnob">
-              <div class="knob-cap" id="gateReleaseCap"></div>
-            </div>
-            <div class="knob-title">RELEASE</div>
-            <div class="knob-val" id="gateReleaseVal">120 ms</div>
-          </div>
+        <div class="eq-faders-grid">
+          <div class="fader-col"><label>HPF CUT</label><input type="range" min="20" max="250" value="80" /><div class="knob-val">80 Hz</div></div>
+          <div class="fader-col"><label>LOW</label><input type="range" class="v-fader" min="-15" max="15" value="0" /><div class="knob-val">0.0 dB</div></div>
+          <div class="fader-col"><label>MID</label><input type="range" class="v-fader" min="-15" max="15" value="0" /><div class="knob-val">0.0 dB</div></div>
+          <div class="fader-col"><label>HIGH</label><input type="range" class="v-fader" min="-15" max="15" value="0" /><div class="knob-val">0.0 dB</div></div>
         </div>
       </div>
 
-      <!-- DYNAMIC COMPRESSOR -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button id="compBypassBtn" class="hw-btn active-amber" style="padding:2px 7px; font-size:8.5px;"><span class="btn-led"></span>Comp ON</button>
-            <span>Dynamics Compressor</span>
+      <div class="module-panel">
+        <div class="module-header">
+          <span>MIC 2 EQUALIZER (FADER GAIN + POTENSIO FREQ / Q)</span>
+          <div class="row-flex">
+            <button class="btn btn-active">● EQ ON</button>
+            <button class="btn">FLAT</button>
           </div>
-          <span id="compGrBadge" class="dyn-status-pill">GR: 0.0 dB</span>
         </div>
-        <div class="knob-row">
-          <div class="knob-unit">
-            <div class="knob-dial" id="compThreshKnob">
-              <div class="knob-cap" id="compThreshCap"></div>
-            </div>
-            <div class="knob-title">THRESHOLD</div>
-            <div class="knob-val" id="compThreshVal">-18 dB</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="compRatioKnob">
-              <div class="knob-cap" id="compRatioCap"></div>
-            </div>
-            <div class="knob-title">RATIO</div>
-            <div class="knob-val" id="compRatioVal">4.0 : 1</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="compAttackKnob">
-              <div class="knob-cap" id="compAttackCap"></div>
-            </div>
-            <div class="knob-title">ATTACK</div>
-            <div class="knob-val" id="compAttackVal">10 ms</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="compMakeupKnob">
-              <div class="knob-cap" id="compMakeupCap"></div>
-            </div>
-            <div class="knob-title">MAKEUP</div>
-            <div class="knob-val" id="compMakeupVal">0.0 dB</div>
-          </div>
+        <div class="eq-faders-grid">
+          <div class="fader-col"><label>HPF CUT</label><input type="range" min="20" max="250" value="80" /><div class="knob-val">80 Hz</div></div>
+          <div class="fader-col"><label>LOW</label><input type="range" class="v-fader" min="-15" max="15" value="0" /><div class="knob-val">0.0 dB</div></div>
+          <div class="fader-col"><label>MID</label><input type="range" class="v-fader" min="-15" max="15" value="0" /><div class="knob-val">0.0 dB</div></div>
+          <div class="fader-col"><label>HIGH</label><input type="range" class="v-fader" min="-15" max="15" value="0" /><div class="knob-val">0.0 dB</div></div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- 24-SEGMENT HARDWARE LED METER BRIDGE -->
-    <div class="led-meter-bridge">
-      <div class="led-strip-row">
-        <span class="meter-ch-lbl">IN</span>
-        <div class="led-segments" id="inLedSegments"></div>
+    <!-- ROW 4: NOISE GATE & DYNAMICS COMPRESSOR -->
+    <section class="grid-2">
+      <div class="module-panel">
+        <div class="module-header">
+          <div class="row-flex">
+            <button class="btn btn-active">● GATE ON</button>
+            <span>NOISE GATE</span>
+          </div>
+          <span style="color: var(--accent-green);">GATE OPEN</span>
+        </div>
+        <div class="knob-group">
+          <div class="knob-item"><input type="range" min="-80" max="0" value="-50" /><span>THRESHOLD</span><span class="knob-val">-50 dB</span></div>
+          <div class="knob-item"><input type="range" min="1" max="100" value="5" /><span>ATTACK</span><span class="knob-val">5 ms</span></div>
+          <div class="knob-item"><input type="range" min="10" max="1000" value="120" /><span>RELEASE</span><span class="knob-val">120 ms</span></div>
+        </div>
       </div>
-      <div class="led-strip-row">
-        <span class="meter-ch-lbl">OUT</span>
-        <div class="led-segments" id="outLedSegments"></div>
+
+      <div class="module-panel">
+        <div class="module-header">
+          <div class="row-flex">
+            <button class="btn btn-active">● COMP ON</button>
+            <span>DYNAMICS COMPRESSOR</span>
+          </div>
+          <span style="color: var(--accent-gold);">GR: -5.0 DB</span>
+        </div>
+        <div class="knob-group">
+          <div class="knob-item"><input type="range" min="-60" max="0" value="-18" /><span>THRESHOLD</span><span class="knob-val">-18 dB</span></div>
+          <div class="knob-item"><input type="range" min="1" max="20" value="4" /><span>RATIO</span><span class="knob-val">4.0 : 1</span></div>
+          <div class="knob-item"><input type="range" min="1" max="100" value="10" /><span>ATTACK</span><span class="knob-val">10 ms</span></div>
+          <div class="knob-item"><input type="range" min="0" max="24" value="0" /><span>MAKEUP</span><span class="knob-val">0.0 dB</span></div>
+        </div>
       </div>
-      <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--silkscreen-dim); margin-top:6px; font-variant-numeric:tabular-nums;">
-        <span id="routingStatus">STANDBY — Pilih Input &amp; Output (1/2 – 11/12) lalu tekan POWER / DSP</span>
-        <span id="dbReadout" style="color:var(--cyan-vfd);">IN: -inf dB | OUT: -inf dB</span>
+    </section>
+
+    <!-- ROW 5: MASTER VU METER -->
+    <section class="vu-section">
+      <div class="vu-row">
+        <span style="width: 30px;">IN</span>
+        <div class="vu-track"><div class="vu-fill-in"></div></div>
       </div>
-    </div>
+      <div class="vu-row">
+        <span style="width: 30px;">OUT</span>
+        <div class="vu-track"><div class="vu-fill-out"></div></div>
+      </div>
+      <div class="vu-footer">
+        <span>EXT OUT LOCKED — PLAYBACK 5/6 (Studio 4 PRO OTG)</span>
+        <span>IN: <strong class="knob-val">-20.0 dB</strong> | OUT: <strong class="knob-val">-15.5 dB</strong></span>
+      </div>
+    </section>
+
+    <!-- ROW 6: 32-BAND CONSTANT-Q & PARAMETRIC EQUALIZER BANK -->
+    <section class="module-panel">
+      <div class="module-header">
+        <span>32-BAND CONSTANT-Q & PARAMETRIC EQUALIZER BANK • ISO 1/3-OCTAVE 16 HZ – 20 KHZ</span>
+        <div class="row-flex">
+          <button class="btn">COMPARE A/B</button>
+          <button class="btn btn-active">EQ ACTIVE</button>
+          <button id="btn-zero-faders" class="btn">ZERO FADERS</button>
+        </div>
+      </div>
+      <div id="geq-container" class="geq-bank"></div>
+
+      <div class="row-flex" style="justify-content: space-between; margin-top: 12px; flex-wrap: wrap;">
+        <div class="row-flex">
+          <span style="font-size: 11px; color: var(--text-muted);">PRESET MEMORY BANK:</span>
+          <select id="preset-select" style="width: 240px; margin-bottom: 0;">
+            <option>01: Flat Reference (0.0 dB)</option>
+            <option>02: Live Vocal Clarity</option>
+            <option>03: FOH Main PA Contour</option>
+            <option>04: Sub & Kick Reinforcement</option>
+            <option>05: Stage Monitor Anti-Feedback</option>
+            <option>User: dangdut</option>
+            <option>User: DJ</option>
+          </select>
+        </div>
+        <div class="row-flex">
+          <input type="text" placeholder="Simpan preset baru..." style="background: var(--bg-control); border: 1px solid var(--border-metal); color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 12px;" />
+          <button class="btn btn-active">STORE</button>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <!-- LOWER 19-INCH RACK: 32-BAND GRAPHIC/PARAMETRIC EQUALIZER -->
-  <div class="rack-unit">
-    <div class="screw tl"></div>
-    <div class="screw tr"></div>
-    <div class="screw bl"></div>
-    <div class="screw br"></div>
+  <script>
+    // Render otomatis 32 band frekuensi ISO
+    const freqs = [
+      '16', '20', '25', '31.5', '40', '50', '63', '80',
+      '100', '125', '160', '200', '250', '315', '400', '500',
+      '630', '800', '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k',
+      '4k', '5k', '6.3k', '8k', '10k', '13k', '16k', '20k'
+    ];
 
-    <div class="rack-topbar">
-      <div class="model-title">
-        <h1>32-BAND CONSTANT-Q &amp; PARAMETRIC EQUALIZER BANK</h1>
-        <span>ISO 1/3-Octave 16 Hz – 20 kHz &bull; Illuminated FBQ Fader Caps</span>
-      </div>
-      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-        <button id="abBtn" class="hw-btn"><span class="btn-led"></span>Compare A/B</button>
-        <button id="globalBypassBtn" class="hw-btn active-amber"><span class="btn-led"></span>EQ Active</button>
-        <button id="resetEqBtn" class="hw-btn">Zero Faders</button>
-      </div>
-    </div>
+    const geqContainer = document.getElementById('geq-container');
+    freqs.forEach(freq => {
+      const band = document.createElement('div');
+      band.className = 'geq-band';
+      band.innerHTML = `
+        <span class="band-val">0.0</span>
+        <input type="range" min="-12" max="12" step="0.5" value="0" />
+        <span>${freq}</span>
+      `;
+      const slider = band.querySelector('input');
+      const label = band.querySelector('.band-val');
+      slider.addEventListener('input', () => {
+        label.textContent = parseFloat(slider.value).toFixed(1);
+      });
+      geqContainer.appendChild(band);
+    });
 
-    <!-- VFD GLASS RTA & RESPONSE CURVE -->
-    <div class="vfd-bezel">
-      <canvas id="eqCanvas" width="1080" height="175"></canvas>
-    </div>
-
-    <!-- 32-BAND PHYSICAL FADER RACK -->
-    <div class="fader-bank-outer">
-      <div class="eq-32-grid" id="eq32Grid"></div>
-    </div>
-
-    <!-- ANALOG CROSSOVER FILTERS, PARAMETRIC FINE-TUNE & PRESET MEMORY -->
-    <div class="bottom-rack-controls">
-      <!-- SWEEPABLE LOW & HIGH CUT KNOBS -->
-      <div class="panel-bay">
-        <div class="bay-label"><span>Sweepable Crossover Filters</span></div>
-        <div class="knob-row">
-          <div class="knob-unit">
-            <div class="knob-dial" id="hpfKnob">
-              <div class="knob-cap" id="hpfCap"></div>
-            </div>
-            <div class="knob-title">LOW CUT (HPF)</div>
-            <div class="knob-val" id="hpfVal">20 Hz</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="lpfKnob">
-              <div class="knob-cap" id="lpfCap"></div>
-            </div>
-            <div class="knob-title">HIGH CUT (LPF)</div>
-            <div class="knob-val" id="lpfVal">20.0 kHz</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PARAMETRIC Q & FINE FREQ KNOBS FOR SELECTED FADER -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <span>Parametric Edit: Band <b id="selBandIdx" style="color:var(--behringer-amber);">16</b></span>
-          <span id="selBandInfo" style="color:var(--cyan-vfd);">500 Hz</span>
-        </div>
-        <div class="knob-row">
-          <div class="knob-unit">
-            <div class="knob-dial" id="qKnob">
-              <div class="knob-cap" id="qCap"></div>
-            </div>
-            <div class="knob-title">BANDWIDTH (Q)</div>
-            <div class="knob-val" id="qVal">4.32</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="fineKnob">
-              <div class="knob-cap" id="fineCap"></div>
-            </div>
-            <div class="knob-title">FREQ SHIFT</div>
-            <div class="knob-val" id="fineVal">0.0%</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PRESET MEMORY BANK -->
-      <div class="panel-bay">
-        <div class="bay-label"><span>Preset Memory Bank</span></div>
-        <select id="presetSelect" style="margin-bottom: 6px;">
-          <option value="flat">01: Flat Reference (0.0 dB)</option>
-          <option value="vocal">02: Live Vocal Clarity</option>
-          <option value="foh">03: FOH Main PA Contour</option>
-          <option value="bass">04: Sub &amp; Kick Reinforcement</option>
-          <option value="feedback">05: Stage Monitor Anti-Feedback</option>
-        </select>
-        <div style="display: flex; gap: 6px;">
-          <input type="text" id="customPresetName" placeholder="Simpan preset baru..." />
-          <button id="savePresetBtn" class="hw-btn active-amber" style="white-space: nowrap;">Store</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="app.js"></script>
+    document.getElementById('btn-zero-faders').addEventListener('click', () => {
+      document.querySelectorAll('#geq-container input[type="range"]').forEach(s => {
+        s.value = 0;
+        s.previousElementSibling.textContent = '0.0';
+      });
+    });
+  </script>
+  <!-- Hubungkan ke app.js milik Anda -->
+  <script src="./app.js"></script>
 </body>
 </html>
