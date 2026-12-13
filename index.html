@@ -287,7 +287,7 @@
 
     .led-fill {
       height: 100%;
-      width: 65%;
+      width: 0%;
       background: linear-gradient(90deg, #00e676 0%, #eab308 75%, #ff3d57 95%);
       transition: width 0.06s linear;
     }
@@ -390,8 +390,7 @@
       margin-bottom: 10px;
     }
 
-    canvas#rtaCanvas,
-    canvas#eqCanvas {
+    canvas#rtaCanvas {
       width: 100%;
       height: 165px;
       display: block;
@@ -400,8 +399,9 @@
     /* =========================================================
        TAMPILAN FADER 32-BAND EQ (GAYA KLASIK SEPERTI DI VIDEO)
        ========================================================= */
-    #eqBands,
-    .eq-bands-container {
+    .bands-grid,
+    #bandsGrid,
+    #eqBands {
       display: grid;
       grid-template-columns: repeat(32, minmax(28px, 1fr));
       gap: 4px;
@@ -425,7 +425,6 @@
       transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    /* Highlight tipis saat band dipilih (tanpa kotak hijau tebal) */
     .band-col.active,
     .band-col.selected,
     .eq-band-strip.active,
@@ -443,7 +442,6 @@
       margin-bottom: 4px;
     }
 
-    /* Track slot vertikal fader */
     .band-col input[type="range"],
     .eq-band-strip input[type="range"],
     input[type="range"].eq-fader {
@@ -461,7 +459,6 @@
       padding: 0;
     }
 
-    /* Tombol/Thumb fader (Chrome / Edge / Safari / Android) */
     .band-col input[type="range"]::-webkit-slider-thumb,
     .eq-band-strip input[type="range"]::-webkit-slider-thumb,
     input[type="range"].eq-fader::-webkit-slider-thumb {
@@ -476,7 +473,6 @@
       cursor: ns-resize;
     }
 
-    /* Tombol/Thumb fader (Firefox) */
     .band-col input[type="range"]::-moz-range-thumb,
     .eq-band-strip input[type="range"]::-moz-range-thumb,
     input[type="range"].eq-fader::-moz-range-thumb {
@@ -489,7 +485,6 @@
       cursor: ns-resize;
     }
 
-    /* Label frekuensi bawah (16 Hz - 20k) */
     .band-freq,
     .freq-label {
       width: 90%;
@@ -618,11 +613,11 @@
           </div>
           <div class="led-row">
             <span style="width: 24px;">IN</span>
-            <div class="led-track"><div id="inMeterFill" class="led-fill" style="width: 0%;"></div></div>
+            <div class="led-track"><div id="inMeterFill" class="led-fill"></div></div>
           </div>
           <div class="led-row" style="margin-bottom: 0;">
             <span style="width: 24px;">OUT</span>
-            <div class="led-track"><div id="meterFill" class="led-fill" style="width: 0%;"></div></div>
+            <div class="led-track"><div id="meterFill" class="led-fill"></div></div>
           </div>
         </div>
       </div>
@@ -721,9 +716,18 @@
     </div>
 
     <!-- 32-BAND VERTICAL GRAPHIC EQ FADERS -->
-    <div id="eqBands" class="eq-bands-container"></div>
+    <div id="bandsGrid" class="bands-grid"></div>
   </div>
 
   <script src="app.js"></script>
+  <script>
+    // Fallback otomatis apabila app.js merender ke container atau baru terinisialisasi setelah DOM siap
+    window.addEventListener("DOMContentLoaded", () => {
+      const grid = document.getElementById("bandsGrid");
+      if (grid && grid.children.length === 0 && typeof initBands === "function") {
+        initBands();
+      }
+    });
+  </script>
 </body>
 </html>
