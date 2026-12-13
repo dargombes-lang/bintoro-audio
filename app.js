@@ -290,7 +290,6 @@
     dial.addEventListener("pointerup", endDrag);
     dial.addEventListener("pointercancel", endDrag);
 
-    // Dukungan scroll wheel mouse di atas potensio
     dial.addEventListener("wheel", (e) => {
       e.preventDefault();
       const dir = e.deltaY < 0 ? 1 : -1;
@@ -994,7 +993,7 @@
   }
 
   // =========================================================
-  // DUAL MONO MIC PREAMP + ROTARY POTENTIO PARAMETRIC EQ -> OUT LEVEL
+  // DUAL MONO MIC PREAMP (POTENSIO GAIN) + ROTARY POTENTIO EQ -> OUT LEVEL
   // =========================================================
   const micState = {
     1: {
@@ -1019,10 +1018,9 @@
 
   function updateMicPreampGain(ch) {
     const st = micState[ch];
-    const slider = el(`mic${ch}GainSlider`);
     const valEl = el(`mic${ch}GainVal`);
-    if (slider) st.gainDb = parseFloat(slider.value) || 0;
     const effectiveDb = st.gainDb - (st.pad ? 20 : 0);
+    updateKnobAngle(`mic${ch}GainCap`, st.gainDb, -12, 36);
     if (valEl) {
       valEl.textContent = `${effectiveDb >= 0 ? "+" : ""}${effectiveDb.toFixed(1)} dB`;
     }
@@ -1054,6 +1052,7 @@
 
   function syncMicPotentiometersUI(ch) {
     const st = micState[ch];
+    updateMicPreampGain(ch);
     if (el(`mic${ch}HpfVal`)) el(`mic${ch}HpfVal`).textContent = `${Math.round(st.hpfFreq)} Hz`;
     updateKnobAngle(`mic${ch}HpfCap`, st.hpfFreq, 20, 300);
 
@@ -1206,7 +1205,6 @@
     const st = micState[ch];
     const devSel = el(`mic${ch}DeviceSelect`);
     const chSel = el(`mic${ch}ChannelSelect`);
-    const slider = el(`mic${ch}GainSlider`);
     const padBtn = el(`mic${ch}PadBtn`);
     const phantomBtn = el(`mic${ch}PhantomBtn`);
     const activeBtn = el(`mic${ch}ActiveBtn`);
@@ -1214,13 +1212,11 @@
     if (devSel) devSel.onchange = () => connectMonoMicChannel(ch);
     if (chSel) chSel.onchange = () => { if (st.active) connectMonoMicChannel(ch); };
 
-    if (slider) {
-      slider.oninput = () => updateMicPreampGain(ch);
-      slider.ondblclick = () => {
-        slider.value = "0";
-        updateMicPreampGain(ch);
-      };
-    }
+    // Potensio Preamp Gain (-12 dB s/d +36 dB)
+    bindRotaryKnob(`mic${ch}GainKnob`, () => st.gainDb, (v) => {
+      st.gainDb = v;
+      updateMicPreampGain(ch);
+    }, -12, 36, 0.5, 0);
 
     if (padBtn) {
       padBtn.onclick = () => {
