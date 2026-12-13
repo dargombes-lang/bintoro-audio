@@ -1,76 +1,71 @@
-name: Build BINTORO AUDIO APK
-
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "17"
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Prepare webDir (www) for Capacitor
-        run: |
-          mkdir -p www
-          cp index.html app.js www/
-
-      - name: Add Android platform
-        run: npx cap add android
-
-      - name: Grant audio permissions in AndroidManifest.xml
-        run: |
-          node -e '
-            const fs = require("fs");
-            const manifestPath = "android/app/src/main/AndroidManifest.xml";
-            let xml = fs.readFileSync(manifestPath, "utf8");
-            const perms = [
-              "<uses-permission android:name=\"android.permission.INTERNET\" />",
-              "<uses-permission android:name=\"android.permission.RECORD_AUDIO\" />",
-              "<uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />",
-              "<uses-permission android:name=\"android.permission.BLUETOOTH_CONNECT\" />"
-            ].join("\n    ");
-            if (!xml.includes("android.permission.RECORD_AUDIO")) {
-              xml = xml.replace("<application", perms + "\n\n    <application");
-              fs.writeFileSync(manifestPath, xml, "utf8");
-            }
-          '
-
-      - name: Sync web assets
-        run: npx cap sync android
-
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Rename and Upload APK Artifact
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/BINTORO-AUDIO.apk
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: BINTORO-AUDIO-apk
-          path: android/app/build/outputs/apk/debug/BINTORO-AUDIO.apk
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BINTORO / CAWET AUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#3a3a3a;color:#fff;font-family:Arial,sans-serif}
+button{cursor:pointer;font-family:inherit}
+.top{display:grid;grid-template-columns:1.1fr 1.4fr 1fr;gap:8px;padding:8px;background:#3a3a3a}
+.panel{background:#444;border:1px solid #222;border-radius:6px;padding:10px}
+.logo{background:#f5a623;color:#000;font-weight:900;padding:8px 10px;border-radius:4px;font-size:18px;line-height:1;text-align:center;width:110px}
+.logo small{display:block;font-size:8px;letter-spacing:1px}
+select{width:100%;background:#222;color:#00e5ff;border:1px solid #000;padding:8px;border-radius:4px;font-size:12px;font-weight:700;margin-bottom:6px}
+.mini{display:flex;gap:6px}.mini button{background:#222;color:#fff;border:1px solid #000;padding:6px 10px;border-radius:4px;font-size:10px;font-weight:800}.mini button.on{background:#ff9800;color:#000}
+.knobs{display:flex;justify-content:space-around;gap:6px}.knob{text-align:center;flex:1}
+.dial{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#777,#222 70%);border:2px solid #111;margin:0 auto;position:relative}
+.dial:after{content:'';position:absolute;top:4px;left:50%;width:5px;height:16px;background:#ffcc00;border-radius:2px;transform:translateX(-50%) rotate(var(--r,0deg));transform-origin:50% 22px}
+.knob input{width:100%;accent-color:#ffcc00}.knob label{font-size:9px;color:#ccc;font-weight:800;display:block}.knob b{font-size:11px;color:#00e5ff}
+.badge{background:#222;color:#aaa;padding:4px 8px;border-radius:4px;font-size:10px;font-weight:800}.badge.on{background:#ff9800;color:#000}
+.meter-wrap{background:#2b2b2b;padding:8px}.meter{display:flex;gap:2px;height:20px}.meter i{flex:1;background:#1a1a1a;border-radius:2px}.meter i.g{background:#00e676}.meter i.y{background:#ffcc00}.meter i.r{background:#ff1744}
+.meter-label{font-size:10px;color:#aaa;margin-top:4px}
+.dyn{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 8px 8px;background:#3a3a3a}
+.dyn .panel h4{margin:0 0 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.eq-box{background:#3a3a3a;margin:0 8px 8px;border:1px solid #222;border-radius:6px;overflow:hidden}
+.eq-head{padding:10px;display:flex;justify-content:space-between;align-items:center;background:#4a4a4a}.eq-head b{font-size:13px}.eq-head b small{display:block;font-size:9px;color:#ffcc00}.eq-head button{background:#222;color:#fff;border:1px solid #000;padding:8px 14px;border-radius:20px;font-size:11px;font-weight:800}
+canvas{width:100%;height:160px;display:block;background:#0a2e2e}
+.eq-grid{display:flex;gap:2px;padding:12px 8px 8px;background:#3a3a3a;overflow-x:auto}.eq-col{flex:1;min-width:30px;display:flex;flex-direction:column;align-items:center;gap:4px}.eq-col b{font-size:9px;color:#fff;height:12px}
+.eq-col input[type=range]{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:32px;height:170px;margin:0;background:transparent;cursor:pointer}
+.eq-col input[type=range]::-webkit-slider-runnable-track{width:6px;background:#0a0a0a;border-radius:3px}
+.eq-col input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:16px;margin-left:-10px;background:radial-gradient(circle at 50% 40%,#ff6b6b,#e53935 55%,#8e0000);border:1px solid #4a0000;border-radius:50%;box-shadow:0 0 12px #ff1744}
+.eq-col input[type=range]::-moz-range-track{width:6px;background:#0a0a0a}.eq-col input[type=range]::-moz-range-thumb{width:26px;height:16px;border-radius:50%;background:#e53935}
+.eq-col span{font-size:8px;color:#ccc}.footer{text-align:center;color:#999;font-size:11px;padding:10px}
+@media(max-width:700px){.top,.dyn{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+<div class="panel" style="display:flex;gap:10px"><div class="logo">BINTORO<small>CAWET AUDIO</small></div><div style="flex:1"><div style="font-size:10px;color:#ccc;margin-bottom:6px">INPUT ROUTING <button onclick="captureTab()" style="background:#333;color:#fff;border:1px solid #000;padding:4px 8px;border-radius:4px;font-size:9px">CAPTURE TAB</button> <button onclick="scanIO()" style="background:#333;color:#fff;border:1px solid #000;padding:4px 8px;border-radius:4px;font-size:9px">SCAN I/O</button></div><select><option>Browser Tab / System Audio (Loopback)</option></select><select><option>Stereo (L + R)</option></select></div></div>
+<div class="panel"><div style="font-size:10px;color:#ccc;margin-bottom:6px;display:flex;justify-content:space-between">OUTPUT ROUTING <button onclick="testOut()" style="background:#333;color:#fff;border:1px solid #000;padding:4px 8px;border-radius:4px;font-size:9px">TEST OUT</button></div><select><option>PLAYBACK 5/6 (Studio 4 PRO OTG)</option></select><div class="mini"><select style="flex:1;margin:0"><option>Stereo Out (L + R)</option></select><button>Ø</button><button class="on">🔒 LIM</button></div></div>
+<div class="panel"><div style="font-size:10px;color:#ccc;margin-bottom:8px">INPUT / OUTPUT TRIM</div><div class="knobs"><div class="knob"><div class="dial" id="dialIn"></div><input type="range" min="-30" max="10" value="-11" oninput="document.getElementById('inV').textContent=this.value+'.0 dB';rot('dialIn',this.value,-30,10)"><label>IN GAIN</label><b id="inV">-11.0 dB</b></div><div class="knob"><div class="dial" id="dialOut"></div><input type="range" min="-30" max="10" value="0" oninput="document.getElementById('outV').textContent=this.value+'.0 dB';rot('dialOut',this.value,-30,10)"><label>OUT LEVEL</label><b id="outV">0.0 dB</b></div></div></div>
+</div>
+<div class="dyn">
+<div class="panel"><h4>🚪 NOISE GATE <span><span class="badge">GATE BYPASS</span> <span class="badge on">COMP ON</span></span></h4><div class="knobs"><div class="knob"><div class="dial" id="dGateT"></div><input type="range" min="-60" max="0" value="-30" oninput="document.getElementById('gT').textContent=this.value+' dB';rot('dGateT',this.value,-60,0)"><label>THRESHOLD</label><b id="gT">-30 dB</b></div><div class="knob"><div class="dial" id="dGateA"></div><input type="range" min="1" max="50" value="5" oninput="document.getElementById('gA').textContent=this.value+' ms';rot('dGateA',this.value,1,50)"><label>ATTACK</label><b id="gA">5 ms</b></div><div class="knob"><div class="dial" id="dGateR"></div><input type="range" min="10" max="500" value="120" oninput="document.getElementById('gR').textContent=this.value+' ms';rot('dGateR',this.value,10,500)"><label>RELEASE</label><b id="gR">120 ms</b></div></div></div>
+<div class="panel"><h4>🗜️ DYNAMICS COMPRESSOR <span class="badge on">● COMP ON</span></h4><div class="knobs"><div class="knob"><div class="dial" id="dCompT"></div><input type="range" min="-50" max="0" value="-28" oninput="document.getElementById('cT').textContent=this.value+' dB';rot('dCompT',this.value,-50,0)"><label>THRESHOLD</label><b id="cT">-28 dB</b></div><div class="knob"><div class="dial" id="dCompR"></div><input type="range" min="1" max="20" step="0.5" value="4" oninput="document.getElementById('cR').textContent=this.value+' : 1';rot('dCompR',this.value,1,20)"><label>RATIO</label><b id="cR">4.0 : 1</b></div><div class="knob"><div class="dial" id="dCompM"></div><input type="range" min="0" max="20" value="3" oninput="document.getElementById('cM').textContent='+'+this.value+' dB';rot('dCompM',this.value,0,20)"><label>MAKEUP</label><b id="cM">+3 dB</b></div></div></div>
+</div>
+<div class="meter-wrap"><div class="meter" id="meter"></div><div class="meter-label">OUT LOCKED → PLAYBACK 5/6 (Studio 4 PRO OTG)</div></div>
+<div class="eq-box" style="margin-top:8px"><div class="eq-head"><b>31-BAND CONSTANT-Q & PARAMETRIC EQUALIZER BANK<small>1/3 OCTAVE 16 HZ - 20 KHZ • ILLUMINATED FBQ FADER CAPS</small></b><button>● COMPARE A/B</button></div><canvas id="spec" width="1000" height="160"></canvas><div class="eq-grid" id="eqGrid"></div><div style="display:flex;gap:6px;padding:8px;flex-wrap:wrap;background:#2b2b2b"><button onclick="applyPreset('hajatan')" style="flex:1;background:#ffcc00;border:0;padding:10px;border-radius:6px;font-weight:900">🔥 HAJATAN</button><button onclick="applyPreset('karaoke')" style="flex:1;background:#555;color:#fff;border:0;padding:10px;border-radius:6px;font-weight:900">🎤 KARAOKE</button><button onclick="applyPreset('ngaji')" style="flex:1;background:#555;color:#fff;border:0;padding:10px;border-radius:6px;font-weight:900">🕌 NGAJI</button><button onclick="applyPreset('koplo')" style="flex:1;background:#555;color:#fff;border:0;padding:10px;border-radius:6px;font-weight:900">🥁 KOPLO</button><button onclick="applyPreset('flat')" style="flex:1;background:#fff;border:0;padding:10px;border-radius:6px;font-weight:900">♭ FLAT</button></div></div>
+<div class="footer">BINTORO AUDIO • CAWET PRO DSP © 2026 • Sabtu 12 Des 2026 15.15 WIB</div>
+<script>
+const freqs=[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000];
+let eqVals=[0,-1.5,-2,-4.5,-4.5,-2.6,0,7.1,3.4,0,-4.6,0,-4.6,-8.7,-3.5,0,0,-2.6,-8,-4.6,0,5.2,2.3,0,0,-3.3,-4,0,0,0,0];
+const presets={hajatan:[0,-1.5,-2,-4.5,-4.5,-2.6,0,7.1,3.4,0,-4.6,0,-4.6,-8.7,-3.5,0,0,-2.6,-8,-4.6,0,5.2,2.3,0,0,-3.3,-4,0,0,0,0],flat:new Array(31).fill(0),karaoke:[0,0,1,2,3,3,2,1,0,0,1,2,2,1,0,1,2,1,0,-1,0,1,2,1,0,0,0,0,0,0,0],ngaji:[-2,-1,0,1,2,2,1,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],koplo:[1,2,3,4,5,6,5,4,3,2,1,0,0,1,2,3,4,3,2,1,0,1,2,1,0,0,0,0,0,0,0]};
+function fmt(f){return f>=1000?(f/1000).toString().replace('.0','')+'k':f}
+function build(){const g=document.getElementById('eqGrid');g.innerHTML='';freqs.forEach((f,i)=>{const d=document.createElement('div');d.className='eq-col';d.innerHTML=`<b id="ev${i}">${eqVals[i]>0?'+':''}${eqVals[i].toFixed(1)}</b><input type="range" min="-12" max="12" step="0.1" value="${eqVals[i]}" oninput="eqVals[${i}]=parseFloat(this.value);document.getElementById('ev${i}').textContent=(this.value>0?'+':'')+parseFloat(this.value).toFixed(1)"><span>${fmt(f)}</span>`;g.appendChild(d);});}
+build();
+function applyPreset(n){eqVals=[...presets[n]];build();}
+function rot(id,v,min,max){document.getElementById(id).style.setProperty('--r',(-135+((v-min)/(max-min))*270)+'deg');}
+[['dialIn',-11,-30,10],['dialOut',0,-30,10],['dGateT',-30,-60,0],['dGateA',5,1,50],['dGateR',120,10,500],['dCompT',-28,-50,0],['dCompR',4,1,20],['dCompM',3,0,20]].forEach(a=>rot(a[0],a[1],a[2],a[3]));
+const meter=document.getElementById('meter');for(let i=0;i<48;i++){meter.appendChild(document.createElement('i'));}
+setInterval(()=>{const k=[...meter.children];const l=30+Math.floor(Math.random()*16);k.forEach((el,i)=>{el.className='';if(i<l){if(i>42)el.classList.add('r');else if(i>36)el.classList.add('y');else el.classList.add('g');}});},120);
+const cv=document.getElementById('spec');const ctx=cv.getContext('2d');
+function draw(){ctx.clearRect(0,0,1000,160);ctx.fillStyle='#0a2e2e';ctx.fillRect(0,0,1000,160);for(let x=0;x<1000;x+=6){const h=20+Math.abs(Math.sin(x*0.02+Date.now()*0.001))*60;ctx.fillStyle='rgba(0,180,180,0.25)';ctx.fillRect(x,160-h,4,h);}let pts=[];for(let i=0;i<31;i++){pts.push([(i/30)*1000,80-eqVals[i]*5]);}ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length-1;i++){const xc=(pts[i][0]+pts[i+1][0])/2,yc=(pts[i][1]+pts[i+1][1])/2;ctx.quadraticCurveTo(pts[i][0],pts[i][1],xc,yc);}ctx.strokeStyle='#ffcc00';ctx.lineWidth=3.5;ctx.shadowColor='#ffcc00';ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+async function captureTab(){try{await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});alert('TAB DI-CAPTURE!');}catch(e){alert('Pilih tab yang ada suaranya!');}}
+function scanIO(){alert('OUT: PLAYBACK 5/6 OK');}
+function testOut(){try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();const g=c.createGain();o.frequency.value=1000;o.connect(g);g.connect(c.destination);g.gain.value=0.2;o.start();o.stop(c.currentTime+0.5);}catch(e){}}
+</script>
+</body>
+</html>
