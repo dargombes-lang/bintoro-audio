@@ -757,7 +757,7 @@
     requestAnimationFrame(processMeterAndGate);
   }
 
-  // Draw EQ Response Curve + Live RTA Spectrum + Red FBQ Detection
+  // Draw EQ Response Curve + Live RTA Spectrum (Biru Muda) + Red FBQ Detection
   function drawEqAndRta() {
     const canvas = el("eqCanvas");
     if (!canvas) return;
@@ -833,10 +833,11 @@
           return { x, y };
         });
 
+        // Bayangan Kurva RTA Warna Biru Muda
         const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, "rgba(255, 166, 0, 0.36)");
-        grad.addColorStop(0.7, "rgba(255, 130, 0, 0.10)");
-        grad.addColorStop(1, "rgba(255, 130, 0, 0.0)");
+        grad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
+        grad.addColorStop(0.7, "rgba(56, 189, 248, 0.12)");
+        grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
 
         ctx.beginPath();
         ctx.moveTo(points[0].x, h);
@@ -846,12 +847,13 @@
         ctx.fillStyle = grad;
         ctx.fill();
 
+        // Garis Kurva RTA Warna Biru Muda
         ctx.beginPath();
         points.forEach((pt, idx) => {
           if (idx === 0) ctx.moveTo(pt.x, pt.y);
           else ctx.lineTo(pt.x, pt.y);
         });
-        ctx.strokeStyle = "#ffa726";
+        ctx.strokeStyle = "#38bdf8";
         ctx.lineWidth = 2.2;
         ctx.stroke();
 
@@ -871,6 +873,7 @@
       }
     }
 
+    // Garis Kurva Response EQ
     ctx.beginPath();
     const steps = 280;
     for (let i = 0; i <= steps; i++) {
@@ -900,7 +903,7 @@
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = eqBypassed ? "#68707e" : "#1ce8ff";
+    ctx.strokeStyle = eqBypassed ? "#68707e" : "#7dd3fc";
     ctx.lineWidth = 2.4;
     ctx.stroke();
   }
