@@ -262,32 +262,48 @@
     let startVal = 0;
 
     dial.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
       dragging = true;
       startY = e.clientY;
       startVal = getVal();
-      dial.setPointerCapture(e.pointerId);
+      try {
+        dial.setPointerCapture(e.pointerId);
+      } catch (_) {}
     });
 
     dial.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       const dy = startY - e.clientY;
       const range = max - min;
-      const raw = startVal + (dy / 140) * range;
+      const raw = startVal + (dy / 130) * range;
       const stepped = Math.round(raw / step) * step;
-      setVal(clamp(stepped, min, max));
+      setVal(clamp(Number(stepped.toFixed(4)), min, max));
     });
 
-    if (defaultVal !== null) {
-      dial.addEventListener("dblclick", () => {
-        setVal(defaultVal);
-      });
-    }
-
-    const endDrag = () => {
+    const endDrag = (e) => {
+      if (!dragging) return;
       dragging = false;
+      try {
+        if (e && e.pointerId !== undefined) dial.releasePointerCapture(e.pointerId);
+      } catch (_) {}
     };
     dial.addEventListener("pointerup", endDrag);
     dial.addEventListener("pointercancel", endDrag);
+
+    // Dukungan scroll wheel mouse di atas potensio
+    dial.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const dir = e.deltaY < 0 ? 1 : -1;
+      const next = getVal() + dir * step;
+      setVal(clamp(Number(next.toFixed(4)), min, max));
+    }, { passive: false });
+
+    if (defaultVal !== null) {
+      dial.addEventListener("dblclick", (e) => {
+        e.preventDefault();
+        setVal(defaultVal);
+      });
+    }
   }
 
   function initAllKnobs() {
