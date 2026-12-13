@@ -411,11 +411,11 @@
       letter-spacing: 0.5px;
     }
 
-    /* POTENSIO PUTAR KHUSUS PREAMP MIC */
+    /* POTENSIO PUTAR KHUSUS PREAMP MIC (TOUCH-ACTION NONE AGAR TIDAK TERTANGKAP SCROLL) */
     .pot-dial {
       position: relative;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: conic-gradient(from 220deg, #3b404a 0deg, #1b1e24 90deg, #3b404a 180deg, #16181d 270deg, #3b404a 360deg);
       border: 2px solid #090a0c;
@@ -424,6 +424,11 @@
       align-items: center;
       justify-content: center;
       cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .pot-dial:hover {
+      border-color: #38bdf8;
     }
 
     .pot-cap {
@@ -434,6 +439,7 @@
       border: 1px solid #0b0c0e;
       position: relative;
       transform: rotate(0deg);
+      pointer-events: none;
     }
 
     .pot-cap::after {
@@ -469,8 +475,8 @@
 
     .pot-dial-sm {
       position: relative;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background: conic-gradient(from 220deg, #353a44 0deg, #17191f 120deg, #353a44 240deg, #17191f 360deg);
       border: 1.5px solid #090a0c;
@@ -479,16 +485,22 @@
       align-items: center;
       justify-content: center;
       cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .pot-dial-sm:hover {
+      border-color: var(--behringer-amber);
     }
 
     .pot-cap-sm {
-      width: 18px;
-      height: 18px;
+      width: 19px;
+      height: 19px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #373c46 0%, #14161b 85%);
       border: 1px solid #0b0c0e;
       position: relative;
       transform: rotate(0deg);
+      pointer-events: none;
     }
 
     .pot-cap-sm::after {
@@ -498,7 +510,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: 2px;
-      height: 5.5px;
+      height: 6px;
       background: var(--behringer-amber);
       border-radius: 1px;
     }
@@ -554,6 +566,7 @@
       align-items: center;
       justify-content: center;
       cursor: ns-resize;
+      touch-action: none;
     }
 
     .knob-cap {
@@ -564,6 +577,7 @@
       border: 1px solid #0b0c0e;
       position: relative;
       transform: rotate(0deg);
+      pointer-events: none;
     }
 
     .knob-cap::after {
@@ -997,7 +1011,7 @@
             <!-- HPF -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HPF CUT</span>
-              <div class="pot-dial" id="mic1HpfKnob" title="Geser atas/bawah untuk memutar HPF">
+              <div class="pot-dial" id="mic1HpfKnob" title="Geser atas/bawah atau scroll untuk memutar HPF">
                 <div class="pot-cap" id="mic1HpfCap"></div>
               </div>
               <span class="peq-readout" id="mic1HpfVal">80 Hz</span>
@@ -1111,7 +1125,7 @@
             <!-- HPF -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HPF CUT</span>
-              <div class="pot-dial" id="mic2HpfKnob" title="Geser atas/bawah untuk memutar HPF">
+              <div class="pot-dial" id="mic2HpfKnob" title="Geser atas/bawah atau scroll untuk memutar HPF">
                 <div class="pot-cap" id="mic2HpfCap"></div>
               </div>
               <span class="peq-readout" id="mic2HpfVal">80 Hz</span>
