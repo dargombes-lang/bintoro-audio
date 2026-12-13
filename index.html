@@ -1,76 +1,882 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BINTORO / CAWET AUDIO</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#3a3a3a;color:#fff;font-family:Arial,sans-serif}
-button{cursor:pointer}
-.top{display:grid;grid-template-columns:1.1fr 1.4fr 1fr;gap:8px;padding:8px;background:#3a3a3a}
-.panel{background:#444;border:1px solid #222;border-radius:6px;padding:10px}
-.logo{background:#f5a623;color:#000;font-weight:900;padding:8px 10px;border-radius:4px;font-size:18px;text-align:center;width:110px}
-.logo small{display:block;font-size:8px;letter-spacing:1px}
-select{width:100%;background:#222;color:#00e5ff;border:1px solid #000;padding:8px;border-radius:4px;font-size:12px;font-weight:700;margin-bottom:6px}
-.mini{display:flex;gap:6px}.mini button{background:#222;color:#fff;border:1px solid #000;padding:6px 10px;border-radius:4px;font-size:10px;font-weight:800}.mini button.on{background:#ff9800;color:#000}
-.knobs{display:flex;justify-content:space-around;gap:6px}.knob{text-align:center;flex:1}
-.dial{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#777,#222 70%);border:2px solid #111;margin:0 auto;position:relative}
-.dial:after{content:'';position:absolute;top:4px;left:50%;width:5px;height:16px;background:#ffcc00;border-radius:2px;transform:translateX(-50%) rotate(var(--r,0deg));transform-origin:50% 22px}
-.knob input{width:100%;accent-color:#ffcc00}.knob label{font-size:9px;color:#ccc;font-weight:800;display:block}.knob b{font-size:11px;color:#00e5ff}
-.badge{background:#222;color:#aaa;padding:4px 8px;border-radius:4px;font-size:10px;font-weight:800}.badge.on{background:#ff9800;color:#000}
-.meter-wrap{background:#2b2b2b;padding:8px}.meter{display:flex;gap:2px;height:20px}.meter i{flex:1;background:#1a1a1a;border-radius:2px}.meter i.g{background:#00e676}.meter i.y{background:#ffcc00}.meter i.r{background:#ff1744}
-.meter-label{font-size:10px;color:#aaa;margin-top:4px}
-.dyn{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 8px 8px;background:#3a3a3a}
-.dyn .panel h4{margin:0 0 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
-.eq-box{background:#3a3a3a;margin:0 8px 8px;border:1px solid #222;border-radius:6px;overflow:hidden}
-.eq-head{padding:10px;display:flex;justify-content:space-between;align-items:center;background:#4a4a4a}.eq-head b{font-size:13px}.eq-head b small{display:block;font-size:9px;color:#ffcc00}.eq-head button{background:#222;color:#fff;border:1px solid #000;padding:8px 14px;border-radius:20px;font-size:11px;font-weight:800}
-canvas{width:100%;height:160px;display:block;background:#0a2e2e}
-.eq-grid{display:flex;gap:2px;padding:12px 8px 8px;background:#3a3a3a;overflow-x:auto}
-.eq-col{flex:1;min-width:30px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.eq-col b{font-size:9px;color:#fff;height:12px}
-/* FADER MERAH MENYALA - PERSIS FOTO LAPTOP SABTU */
-.eq-col input[type=range]{-webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:rtl;width:32px;height:170px;margin:0;background:transparent;cursor:pointer}
-.eq-col input[type=range]::-webkit-slider-runnable-track{width:8px;background:#0a0a0a;border-radius:4px;border:1px solid #000}
-.eq-col input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:20px;margin-left:-10px;background:radial-gradient(circle at 50% 35%,#ff8a80,#ff1744 50%,#b71c1c 100%);border:2px solid #fff;border-radius:50%;box-shadow:0 0 15px #ff1744,0 0 5px #ff1744,0 3px 5px #000;cursor:pointer}
-.eq-col input[type=range]::-moz-range-track{width:8px;background:#0a0a0a;border-radius:4px}
-.eq-col input[type=range]::-moz-range-thumb{width:28px;height:20px;border-radius:50%;background:#ff1744;border:2px solid #fff;box-shadow:0 0 15px #ff1744}
-.eq-col span{font-size:8px;color:#ccc}
-.footer{text-align:center;color:#999;font-size:11px;padding:10px}
-@media(max-width:700px){.top,.dyn{grid-template-columns:1fr}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BINTORO AUDIO — Cawet Pro | Analog 32-Band Rack EQ</title>
+  <style>
+    :root {
+      --chassis-bg: #181a1e;
+      --faceplate-top: #25282e;
+      --faceplate-bot: #16181c;
+      --metal-border: #3a3f47;
+      --bezel-dark: #0b0c0e;
+      --silkscreen: #d4d8df;
+      --silkscreen-dim: #8a919e;
+      --behringer-amber: #ff9d00;
+      --fbq-green: #18e65a;
+      --led-green: #18e65a;
+      --led-yellow: #ffd000;
+      --led-red: #ff2438;
+      --cyan-vfd: #1ce8ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #22262d 0%, #0d0f12 85%);
+      color: var(--silkscreen);
+      min-height: 100vh;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .rack-unit {
+      width: 100%;
+      max-width: 1580px;
+      background: linear-gradient(180deg, var(--faceplate-top) 0%, var(--faceplate-bot) 100%);
+      border: 2px solid var(--metal-border);
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .rack-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 8px 16px;
+      background: linear-gradient(180deg, #2d3138 0%, #191c20 100%);
+      border-bottom: 2px solid #0b0c0e;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sr-badge {
+      background: #0b0c0e;
+      border: 1px solid #323740;
+      color: var(--cyan-vfd);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hw-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #343841 0%, #202329 100%);
+      color: var(--silkscreen);
+      border: 1px solid #49505c;
+      border-radius: 4px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.08s ease;
+      user-select: none;
+    }
+
+    .hw-btn:active {
+      transform: translateY(1px);
+    }
+
+    .hw-btn.on,
+    .hw-btn.active-green {
+      border-color: var(--led-green);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(24, 230, 90, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .hw-btn.active-amber {
+      border-color: var(--behringer-amber);
+      color: #ffcf70;
+      box-shadow: 0 0 10px rgba(255, 157, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .hw-btn.active-red {
+      border-color: var(--led-red);
+      color: #ff8b96;
+      box-shadow: 0 0 10px rgba(255, 36, 56, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #444952;
+      display: inline-block;
+    }
+
+    .hw-btn.on .btn-led,
+    .hw-btn.active-green .btn-led {
+      background: var(--led-green);
+      box-shadow: 0 0 6px var(--led-green);
+    }
+
+    .hw-btn.active-amber .btn-led {
+      background: var(--behringer-amber);
+      box-shadow: 0 0 6px var(--behringer-amber);
+    }
+
+    .hw-btn.active-red .btn-led {
+      background: var(--led-red);
+      box-shadow: 0 0 6px var(--led-red);
+    }
+
+    /* 4 Kotak Sejajar: Kotak 3 Logo Paling Besar (2.05fr), Kotak 4 Filter+Routing Diperkecil (0.88fr) */
+    .top-sections {
+      display: grid;
+      grid-template-columns: 0.75fr 1.02fr 2.05fr 0.88fr;
+      gap: 10px;
+      padding: 12px;
+      background: #14161a;
+      border-bottom: 2px solid #0b0c0e;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1280px) {
+      .top-sections {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+    }
+
+    .panel-box {
+      background: linear-gradient(180deg, #22252b 0%, #181a1f 100%);
+      border: 1px solid #333842;
+      border-radius: 6px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Kotak 3: Logo Super Besar & Menonjol + Indikator IN/OUT di Paling Bawah */
+    .brand-center-box {
+      background: linear-gradient(180deg, #1e2229 0%, #101217 100%);
+      border: 1.5px solid #4c5463;
+      border-radius: 7px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 6px 20px rgba(0, 0, 0, 0.7);
+      user-select: none;
+    }
+
+    .brand-plate-inner {
+      width: 100%;
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #14181e 0%, #080a0d 100%);
+      border: 1px solid #2e3542;
+      box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .brand-emblem-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      stroke: var(--behringer-amber);
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(255, 157, 0, 0.5));
+    }
+
+    .brand-main {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 3.8px;
+      text-transform: uppercase;
+      color: #f6f8fc;
+      line-height: 1.02;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      width: 80%;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1.5px solid rgba(255, 157, 0, 0.55);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 5.5px;
+      color: var(--behringer-amber);
+      text-transform: uppercase;
+    }
+
+    .brand-rack-desc {
+      margin-top: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: #939cad;
+      text-transform: uppercase;
+    }
+
+    .center-meter-dock {
+      background: #0b0d10;
+      border: 1px solid #282d37;
+      border-radius: 5px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .center-meter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--silkscreen-dim);
+      text-transform: uppercase;
+    }
+
+    /* Kotak 4: Filter + Routing Dipendekkan & Lebih Kecil */
+    .filter-routing-box {
+      padding: 8px 9px;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .mini-divider {
+      height: 1px;
+      background: #2c313b;
+      margin: 1px 0;
+    }
+
+    .compact-routing-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .routing-row {
+      display: flex;
+      gap: 4px;
+      flex-wrap: nowrap;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .io-tag {
+      width: 22px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--behringer-amber);
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+
+    select.hw-select,
+    input.hw-input {
+      background: #0d0f12;
+      color: var(--silkscreen);
+      border: 1px solid #3a404b;
+      border-radius: 4px;
+      padding: 3.5px 5px;
+      font-size: 9.5px;
+      min-width: 0;
+    }
+
+    .compact-routing-group .routing-row select.hw-select:nth-child(2) {
+      flex: 1;
+      max-width: 145px;
+      text-overflow: ellipsis;
+    }
+
+    .compact-routing-group .routing-row select.hw-select:last-child {
+      width: 58px;
+      flex: 0 0 58px;
+    }
+
+    .status-bar {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: var(--cyan-vfd);
+      background: #0b0d10;
+      border: 1px solid #262b34;
+      border-radius: 4px;
+      padding: 3px 5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .panel-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--behringer-amber);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .knobs-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .knob-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .knob-dial {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #444954 0%, #1c1f24 75%);
+      border: 2px solid #0c0e11;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      position: relative;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .knob-cap {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .knob-cap::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 9px;
+      border-radius: 2px;
+      background: var(--behringer-amber);
+      box-shadow: 0 0 4px var(--behringer-amber);
+    }
+
+    .knob-label {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--silkscreen-dim);
+      text-transform: uppercase;
+    }
+
+    .knob-val {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--silkscreen);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .led-meter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .led-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .led-tag {
+      width: 24px;
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--silkscreen-dim);
+    }
+
+    .led-segments {
+      display: flex;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .led-seg {
+      height: 8px;
+      flex: 1;
+      background: #252930;
+      border-radius: 1.5px;
+    }
+
+    .led-seg.on-green { background: var(--led-green); box-shadow: 0 0 4px var(--led-green); }
+    .led-seg.on-yellow { background: var(--led-yellow); box-shadow: 0 0 4px var(--led-yellow); }
+    .led-seg.on-red { background: var(--led-red); box-shadow: 0 0 5px var(--led-red); }
+
+    .badge-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: #121418;
+      border: 1px solid #353b46;
+      color: var(--silkscreen-dim);
+    }
+
+    .badge-pill.gate-open {
+      color: var(--led-green);
+      border-color: var(--led-green);
+    }
+
+    .badge-pill.comp-active {
+      color: var(--behringer-amber);
+      border-color: var(--behringer-amber);
+    }
+
+    .eq-section {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .eq-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .eq-sub-info {
+      font-size: 10.5px;
+      color: var(--silkscreen-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .canvas-frame {
+      background: #090b0e;
+      border: 1px solid #2e343e;
+      border-radius: 6px;
+      padding: 6px;
+    }
+
+    canvas#eqCanvas {
+      width: 100%;
+      height: 170px;
+      display: block;
+    }
+
+    .eq32-grid {
+      display: grid;
+      grid-template-columns: repeat(32, minmax(34px, 1fr));
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .fader-strip {
+      background: linear-gradient(180deg, #20242b 0%, #14171c 100%);
+      border: 1px solid #2f343e;
+      border-radius: 4px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .fader-strip.selected {
+      border-color: var(--cyan-vfd);
+      box-shadow: inset 0 0 8px rgba(28, 232, 255, 0.18);
+    }
+
+    /* Indikator FBQ Berwarna Hijau */
+    .fader-strip.fbq-hot {
+      border-color: var(--fbq-green);
+      box-shadow: 0 0 10px rgba(24, 230, 90, 0.45);
+    }
+
+    .gain-readout-mini {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--silkscreen);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fader-track-box {
+      height: 136px;
+      width: 28px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(90deg, #090a0d 0%, #171a20 50%, #090a0d 100%);
+      border: 1px solid #2b303a;
+      border-radius: 4px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .fader-track-box::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      background: #060709;
+      border: 1px solid #232730;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .fader-track-box::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 3px;
+      right: 3px;
+      height: 1px;
+      background: rgba(255, 157, 0, 0.35);
+      pointer-events: none;
+    }
+
+    input.hw-fader {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 120px;
+      height: 26px;
+      background: transparent;
+      transform: rotate(-90deg);
+      transform-origin: center center;
+      cursor: ns-resize;
+      z-index: 2;
+      margin: 0;
+    }
+
+    input.hw-fader::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 26px;
+      background: transparent;
+      border: none;
+    }
+
+    input.hw-fader::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 14px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #ffb833 0%, #d97700 55%, #8f4b00 100%);
+      border: 1px solid #ffd685;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      position: relative;
+    }
+
+    input.hw-fader::-moz-range-track {
+      width: 100%;
+      height: 26px;
+      background: transparent;
+      border: none;
+    }
+
+    input.hw-fader::-moz-range-thumb {
+      width: 22px;
+      height: 14px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #ffb833 0%, #d97700 55%, #8f4b00 100%);
+      border: 1px solid #ffd685;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .fader-strip.fbq-hot input.hw-fader::-webkit-slider-thumb {
+      background: linear-gradient(180deg, #4dff88 0%, #14b847 60%, #096b27 100%);
+      border-color: #9effbe;
+      box-shadow: 0 0 8px rgba(24, 230, 90, 0.85);
+    }
+
+    .fader-strip.fbq-hot input.hw-fader::-moz-range-thumb {
+      background: linear-gradient(180deg, #4dff88 0%, #14b847 60%, #096b27 100%);
+      border-color: #9effbe;
+      box-shadow: 0 0 8px rgba(24, 230, 90, 0.85);
+    }
+
+    .freq-plate {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--silkscreen-dim);
+      background: #0d0f12;
+      border: 1px solid #292e37;
+      border-radius: 3px;
+      padding: 2px 3px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .fader-strip.fbq-hot .freq-plate {
+      background: var(--fbq-green);
+      color: #09120c;
+      border-color: var(--fbq-green);
+    }
+  </style>
 </head>
 <body>
-<div class="top">
-<div class="panel" style="display:flex;gap:10px"><div class="logo">BINTORO<small>CAWET AUDIO</small></div><div style="flex:1"><div style="font-size:10px;color:#ccc;margin-bottom:6px">INPUT ROUTING <button onclick="captureTab()" style="background:#333;color:#fff;border:1px solid #000;padding:4px 8px;border-radius:4px;font-size:9px">CAPTURE TAB</button> <button onclick="scanIO()" style="background:#333;color:#fff;border:1px solid #000;padding:4px 8px;border-radius:4px;font-size:9px">SCAN I/O</button></div><select><option>Browser Tab / System Audio (Loopback)</option></select><select><option>Stereo (L + R)</option></select></div></div>
-<div class="panel"><div style="font-size:10px;color:#ccc;margin-bottom:6px;display:flex;justify-content:space-between">OUTPUT ROUTING <button onclick="testOut()" style="background:#333;color:#fff;border:1px solid #000;padding:4px 8px;border-radius:4px;font-size:9px">TEST OUT</button></div><select><option>PLAYBACK 5/6 (Studio 4 PRO OTG)</option></select><div class="mini"><select style="flex:1;margin:0"><option>Stereo Out (L + R)</option></select><button>Ø</button><button class="on">🔒 LIM</button></div></div>
-<div class="panel"><div style="font-size:10px;color:#ccc;margin-bottom:8px">INPUT / OUTPUT TRIM</div><div class="knobs"><div class="knob"><div class="dial" id="dialIn"></div><input type="range" min="-30" max="10" value="-11" oninput="document.getElementById('inV').textContent=this.value+'.0 dB';rot('dialIn',this.value,-30,10)"><label>IN GAIN</label><b id="inV">-11.0 dB</b></div><div class="knob"><div class="dial" id="dialOut"></div><input type="range" min="-30" max="10" value="0" oninput="document.getElementById('outV').textContent=this.value+'.0 dB';rot('dialOut',this.value,-30,10)"><label>OUT LEVEL</label><b id="outV">0.0 dB</b></div></div></div>
-</div>
-<div class="dyn">
-<div class="panel"><h4>🚪 NOISE GATE <span><span class="badge">GATE BYPASS</span> <span class="badge on">COMP ON</span></span></h4><div class="knobs"><div class="knob"><div class="dial" id="dGateT"></div><input type="range" min="-60" max="0" value="-30" oninput="document.getElementById('gT').textContent=this.value+' dB';rot('dGateT',this.value,-60,0)"><label>THRESHOLD</label><b id="gT">-30 dB</b></div><div class="knob"><div class="dial" id="dGateA"></div><input type="range" min="1" max="50" value="5" oninput="document.getElementById('gA').textContent=this.value+' ms';rot('dGateA',this.value,1,50)"><label>ATTACK</label><b id="gA">5 ms</b></div><div class="knob"><div class="dial" id="dGateR"></div><input type="range" min="10" max="500" value="120" oninput="document.getElementById('gR').textContent=this.value+' ms';rot('dGateR',this.value,10,500)"><label>RELEASE</label><b id="gR">120 ms</b></div></div></div>
-<div class="panel"><h4>🗜️ DYNAMICS COMPRESSOR <span class="badge on">● COMP ON</span></h4><div class="knobs"><div class="knob"><div class="dial" id="dCompT"></div><input type="range" min="-50" max="0" value="-28" oninput="document.getElementById('cT').textContent=this.value+' dB';rot('dCompT',this.value,-50,0)"><label>THRESHOLD</label><b id="cT">-28 dB</b></div><div class="knob"><div class="dial" id="dCompR"></div><input type="range" min="1" max="20" step="0.5" value="4" oninput="document.getElementById('cR').textContent=this.value+' : 1';rot('dCompR',this.value,1,20)"><label>RATIO</label><b id="cR">4.0 : 1</b></div><div class="knob"><div class="dial" id="dCompM"></div><input type="range" min="0" max="20" value="3" oninput="document.getElementById('cM').textContent='+'+this.value+' dB';rot('dCompM',this.value,0,20)"><label>MAKEUP</label><b id="cM">+3 dB</b></div></div></div>
-</div>
-<div class="meter-wrap"><div class="meter" id="meter"></div><div class="meter-label">OUT LOCKED → PLAYBACK 5/6 (Studio 4 PRO OTG)</div></div>
-<div class="eq-box" style="margin-top:8px"><div class="eq-head"><b>31-BAND CONSTANT-Q & PARAMETRIC EQUALIZER BANK<small>1/3 OCTAVE 16 HZ - 20 KHZ • ILLUMINATED FBQ FADER CAPS</small></b><button>● COMPARE A/B</button></div><canvas id="spec" width="1000" height="160"></canvas><div class="eq-grid" id="eqGrid"></div><div style="display:flex;gap:6px;padding:8px;flex-wrap:wrap;background:#2b2b2b"><button onclick="applyPreset('hajatan')" style="flex:1;background:#ffcc00;border:0;padding:10px;border-radius:6px;font-weight:900">🔥 HAJATAN</button><button onclick="applyPreset('karaoke')" style="flex:1;background:#555;color:#fff;border:0;padding:10px;border-radius:6px;font-weight:900">🎤 KARAOKE</button><button onclick="applyPreset('ngaji')" style="flex:1;background:#555;color:#fff;border:0;padding:10px;border-radius:6px;font-weight:900">🕌 NGAJI</button><button onclick="applyPreset('koplo')" style="flex:1;background:#555;color:#fff;border:0;padding:10px;border-radius:6px;font-weight:900">🥁 KOPLO</button><button onclick="applyPreset('flat')" style="flex:1;background:#fff;border:0;padding:10px;border-radius:6px;font-weight:900">♭ FLAT</button></div></div>
-<div class="footer">BINTORO AUDIO • CAWET PRO DSP © 2026 • Sabtu 12 Des 2026 15.15 WIB</div>
-<script>
-const freqs=[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000];
-let eqVals=[0,-1.5,-2,-4.5,-4.5,-2.6,0,7.1,3.4,0,-4.6,0,-4.6,-8.7,-3.5,0,0,-2.6,-8,-4.6,0,5.2,2.3,0,0,-3.3,-4,0,0,0,0];
-const presets={hajatan:[0,-1.5,-2,-4.5,-4.5,-2.6,0,7.1,3.4,0,-4.6,0,-4.6,-8.7,-3.5,0,0,-2.6,-8,-4.6,0,5.2,2.3,0,0,-3.3,-4,0,0,0,0],flat:new Array(31).fill(0),karaoke:[0,0,1,2,3,3,2,1,0,0,1,2,2,1,0,1,2,1,0,-1,0,1,2,1,0,0,0,0,0,0,0],ngaji:[-2,-1,0,1,2,2,1,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],koplo:[1,2,3,4,5,6,5,4,3,2,1,0,0,1,2,3,4,3,2,1,0,1,2,1,0,0,0,0,0,0,0]};
-function fmt(f){return f>=1000?(f/1000).toString().replace('.0','')+'k':f}
-function build(){const g=document.getElementById('eqGrid');g.innerHTML='';freqs.forEach((f,i)=>{const d=document.createElement('div');d.className='eq-col';d.innerHTML=`<b id="ev${i}">${eqVals[i]>0?'+':''}${eqVals[i].toFixed(1)}</b><input type="range" min="-12" max="12" step="0.1" value="${eqVals[i]}" oninput="eqVals[${i}]=parseFloat(this.value);document.getElementById('ev${i}').textContent=(this.value>0?'+':'')+parseFloat(this.value).toFixed(1)"><span>${fmt(f)}</span>`;g.appendChild(d);});}
-build();
-function applyPreset(n){eqVals=[...presets[n]];build();}
-function rot(id,v,min,max){document.getElementById(id).style.setProperty('--r',(-135+((v-min)/(max-min))*270)+'deg');}
-[['dialIn',-11,-30,10],['dialOut',0,-30,10],['dGateT',-30,-60,0],['dGateA',5,1,50],['dGateR',120,10,500],['dCompT',-28,-50,0],['dCompR',4,1,20],['dCompM',3,0,20]].forEach(a=>rot(a[0],a[1],a[2],a[3]));
-const meter=document.getElementById('meter');for(let i=0;i<48;i++){meter.appendChild(document.createElement('i'));}
-setInterval(()=>{const k=[...meter.children];const l=30+Math.floor(Math.random()*16);k.forEach((el,i)=>{el.className='';if(i<l){if(i>42)el.classList.add('r');else if(i>36)el.classList.add('y');else el.classList.add('g');}});},120);
-const cv=document.getElementById('spec');const ctx=cv.getContext('2d');
-function draw(){ctx.clearRect(0,0,1000,160);ctx.fillStyle='#0a2e2e';ctx.fillRect(0,0,1000,160);for(let x=0;x<1000;x+=6){const h=20+Math.abs(Math.sin(x*0.02+Date.now()*0.001))*60;ctx.fillStyle='rgba(0,180,180,0.25)';ctx.fillRect(x,160-h,4,h);}let pts=[];for(let i=0;i<31;i++){pts.push([(i/30)*1000,80-eqVals[i]*5]);}ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length-1;i++){const xc=(pts[i][0]+pts[i+1][0])/2,yc=(pts[i][1]+pts[i+1][1])/2;ctx.quadraticCurveTo(pts[i][0],pts[i][1],xc,yc);}ctx.strokeStyle='#ffcc00';ctx.lineWidth=3.5;ctx.shadowColor='#ffcc00';ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;requestAnimationFrame(draw);}
-requestAnimationFrame(draw);
-async function captureTab(){try{await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});alert('TAB DI-CAPTURE!');}catch(e){alert('Pilih tab yang ada suaranya!');}}
-function scanIO(){alert('OUT: PLAYBACK 5/6 OK');}
-function testOut(){try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();const g=c.createGain();o.frequency.value=1000;o.connect(g);g.connect(c.destination);g.gain.value=0.2;o.start();o.stop(c.currentTime+0.5);}catch(e){}}
-</script>
+  <div class="rack-unit">
+    <div class="rack-header">
+      <div class="header-controls">
+        <div class="sr-badge" id="srBadge">48.0 kHz</div>
+        <button class="hw-btn" id="engineBtn"><span class="btn-led"></span>POWER / DSP</button>
+        <button class="hw-btn" id="captureTabBtn">CAPTURE TAB</button>
+        <button class="hw-btn" id="refreshDevicesBtn">SCAN I/O</button>
+        <button class="hw-btn" id="testToneBtn">TEST OUT</button>
+      </div>
+    </div>
+
+    <!-- 4 Kotak Sejajar -->
+    <div class="top-sections">
+      <!-- Kotak 1: Noise Gate -->
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>Noise Gate</span>
+          <span class="badge-pill" id="gateStateBadge">GATE CLOSED</span>
+        </div>
+        <div class="knobs-row">
+          <div class="knob-item">
+            <div class="knob-dial" id="gateThreshKnob"><div class="knob-cap" id="gateThreshCap"></div></div>
+            <div class="knob-label">Thresh</div>
+            <div class="knob-val" id="gateThreshVal">-50 dB</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="gateAttackKnob"><div class="knob-cap" id="gateAttackCap"></div></div>
+            <div class="knob-label">Attack</div>
+            <div class="knob-val" id="gateAttackVal">5 ms</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="gateReleaseKnob"><div class="knob-cap" id="gateReleaseCap"></div></div>
+            <div class="knob-label">Release</div>
+            <div class="knob-val" id="gateReleaseVal">120 ms</div>
+          </div>
+        </div>
+        <div class="routing-row">
+          <button class="hw-btn active-green" id="gateBypassBtn"><span class="btn-led"></span>Gate ON</button>
+        </div>
+      </div>
+
+      <!-- Kotak 2: Compressor & Trim -->
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>Compressor &amp; Trim</span>
+          <span class="badge-pill" id="compGrBadge">GR: 0.0 dB</span>
+        </div>
+        <div class="knobs-row">
+          <div class="knob-item">
+            <div class="knob-dial" id="preGainKnob"><div class="knob-cap" id="preGainCap"></div></div>
+            <div class="knob-label">Pre Gain</div>
+            <div class="knob-val" id="preGainVal">0.0 dB</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="compThreshKnob"><div class="knob-cap" id="compThreshCap"></div></div>
+            <div class="knob-label">Thresh</div>
+            <div class="knob-val" id="compThreshVal">-18 dB</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="compRatioKnob"><div class="knob-cap" id="compRatioCap"></div></div>
+            <div class="knob-label">Ratio</div>
+            <div class="knob-val" id="compRatioVal">4.0 : 1</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="compAttackKnob"><div class="knob-cap" id="compAttackCap"></div></div>
+            <div class="knob-label">Attack</div>
+            <div class="knob-val" id="compAttackVal">10 ms</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="compMakeupKnob"><div class="knob-cap" id="compMakeupCap"></div></div>
+            <div class="knob-label">Makeup</div>
+            <div class="knob-val" id="compMakeupVal">0.0 dB</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="masterGainKnob"><div class="knob-cap" id="masterGainCap"></div></div>
+            <div class="knob-label">Master</div>
+            <div class="knob-val" id="masterGainVal">0.0 dB</div>
+          </div>
+        </div>
+        <div class="routing-row">
+          <button class="hw-btn active-amber" id="compBypassBtn"><span class="btn-led"></span>Comp ON</button>
+          <button class="hw-btn active-amber" id="limiterBtn"><span class="btn-led"></span>Limiter</button>
+          <button class="hw-btn" id="phaseBtn"><span class="btn-led"></span>Phase Ø</button>
+        </div>
+      </div>
+
+      <!-- Kotak 3 (Paling Besar): Logo BINTORO AUDIO — Cawet Pro + Indikator IN/OUT di Paling Bawah -->
+      <div class="brand-center-box">
+        <div class="brand-plate-inner">
+          <div class="brand-emblem-row">
+            <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round">
+              <line x1="4" y1="18" x2="4" y2="10" />
+              <line x1="9" y1="20" x2="9" y2="5" />
+              <line x1="14" y1="17" x2="14" y2="8" />
+              <line x1="19" y1="20" x2="19" y2="4" />
+            </svg>
+            <div class="brand-main">BINTORO AUDIO</div>
+          </div>
+          <div class="brand-sub">Cawet Pro</div>
+          <div class="brand-rack-desc">32-Band Constant-Q Rack &amp; Multi-Channel Router</div>
+        </div>
+
+        <div class="center-meter-dock">
+          <div class="center-meter-header">
+            <span>Signal Level</span>
+            <span class="eq-sub-info" id="dbReadout">IN: -inf dB | OUT: -inf dB</span>
+          </div>
+          <div class="led-meter-group">
+            <div class="led-line">
+              <span class="led-tag">IN</span>
+              <div class="led-segments" id="inLedSegments"></div>
+            </div>
+            <div class="led-line">
+              <span class="led-tag">OUT</span>
+              <div class="led-segments" id="outLedSegments"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kotak 4 (Diperkecil): Filter & Routing Pendek -->
+      <div class="panel-box filter-routing-box">
+        <div class="panel-title">
+          <span>Filter &amp; Band</span>
+          <span>1/3 OCT</span>
+        </div>
+        <div class="knobs-row">
+          <div class="knob-item">
+            <div class="knob-dial" id="hpfKnob"><div class="knob-cap" id="hpfCap"></div></div>
+            <div class="knob-label">HPF</div>
+            <div class="knob-val" id="hpfVal">20 Hz</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="lpfKnob"><div class="knob-cap" id="lpfCap"></div></div>
+            <div class="knob-label">LPF</div>
+            <div class="knob-val" id="lpfVal">20.0 kHz</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="qKnob"><div class="knob-cap" id="qCap"></div></div>
+            <div class="knob-label">Q (#<span id="selBandIdx">16</span>)</div>
+            <div class="knob-val" id="qVal">4.32</div>
+          </div>
+          <div class="knob-item">
+            <div class="knob-dial" id="fineKnob"><div class="knob-cap" id="fineCap"></div></div>
+            <div class="knob-label">Fine</div>
+            <div class="knob-val" id="fineVal">0.0%</div>
+          </div>
+        </div>
+
+        <div class="mini-divider"></div>
+
+        <div class="compact-routing-group">
+          <div class="routing-row">
+            <span class="io-tag">IN</span>
+            <select class="hw-select" id="inputSelect" title="Input Source">
+              <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
+            </select>
+            <select class="hw-select" id="channelMode" title="Input Channel">
+              <option value="stereo">Stereo</option>
+              <option value="mono">Mono</option>
+            </select>
+          </div>
+          <div class="routing-row">
+            <span class="io-tag">OUT</span>
+            <select class="hw-select" id="outputSelect" title="Output Target"></select>
+            <select class="hw-select" id="outChannelMode" title="Output Channel">
+              <option value="stereo">Stereo</option>
+              <option value="mono">Mono</option>
+              <option value="left">Left</option>
+              <option value="right">Right</option>
+            </select>
+          </div>
+          <div class="status-bar" id="routingStatus">STANDBY — Jalur 1/2 – 11/12 Siap</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="eq-section">
+      <div class="eq-toolbar">
+        <div class="routing-row">
+          <select class="hw-select" id="presetSelect">
+            <option value="flat">Preset: Flat</option>
+            <option value="vocal">Preset: Vocal</option>
+            <option value="foh">Preset: FOH</option>
+            <option value="bass">Preset: Bass</option>
+            <option value="feedback">Preset: Feedback Buster</option>
+          </select>
+          <input class="hw-input" id="customPresetName" type="text" placeholder="Nama preset..." />
+          <button class="hw-btn" id="savePresetBtn">SAVE</button>
+        </div>
+
+        <div class="eq-sub-info">Selected Band: <strong id="selBandInfo">500 Hz</strong></div>
+
+        <div class="routing-row">
+          <button class="hw-btn active-green" id="fbqBtn"><span class="btn-led"></span>FBQ</button>
+          <button class="hw-btn" id="rangeBtn"><span class="btn-led"></span>±6/±12</button>
+          <button class="hw-btn active-green" id="rtaBtn"><span class="btn-led"></span>RTA</button>
+          <button class="hw-btn" id="peakHoldBtn"><span class="btn-led"></span>PEAK</button>
+          <button class="hw-btn" id="abBtn"><span class="btn-led"></span>A / B</button>
+          <button class="hw-btn active-amber" id="globalBypassBtn"><span class="btn-led"></span>EQ ON</button>
+          <button class="hw-btn" id="resetEqBtn">FLAT</button>
+        </div>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="eqCanvas" width="1420" height="170"></canvas>
+      </div>
+
+      <div class="eq32-grid" id="eq32Grid"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
