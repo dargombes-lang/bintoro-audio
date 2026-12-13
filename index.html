@@ -320,7 +320,7 @@
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
     }
 
-    /* DUAL MONO MIC PREAMP + ROTARY POTENTIOMETER GAIN & EQ */
+    /* DUAL MONO MIC PREAMP + FADER PER FREKUENSI & POTENSIO */
     .mic-row-top {
       display: flex;
       gap: 6px;
@@ -403,6 +403,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: space-between;
       gap: 4px;
     }
 
@@ -413,7 +414,82 @@
       letter-spacing: 0.5px;
     }
 
-    /* POTENSIO PUTAR KHUSUS PREAMP MIC (GAIN & PARAMETRIC EQ) */
+    /* FADER VERTIKAL KHUSUS EQUALIZER PREAMP (LOW / MID / HIGH) */
+    .mic-fader-track {
+      position: relative;
+      height: 94px;
+      width: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 9px,
+        rgba(255, 255, 255, 0.18) 10px
+      );
+      background-size: 18px 86px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .mic-fader-track::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      top: 50%;
+      height: 1.5px;
+      background: var(--behringer-amber);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .mic-fader-track::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      width: 4px;
+      background: #060708;
+      border-radius: 2px;
+      box-shadow: inset 0 1px 3px #000, 0 0 0 1px #2e333d;
+      pointer-events: none;
+    }
+
+    input[type="range"].mic-eq-fader {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 86px;
+      height: 22px;
+      background: transparent;
+      transform: rotate(-90deg);
+      cursor: pointer;
+      z-index: 2;
+      outline: none;
+    }
+
+    input[type="range"].mic-eq-fader::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 22px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #1b1e24 0%, #38bdf8 46%, #38bdf8 54%, #15171c 100%);
+      border: 1px solid #090a0c;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    input[type="range"].mic-eq-fader::-moz-range-thumb {
+      width: 15px;
+      height: 22px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #1b1e24 0%, #38bdf8 46%, #38bdf8 54%, #15171c 100%);
+      border: 1px solid #090a0c;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+    }
+
+    /* POTENSIO PUTAR KHUSUS PREAMP MIC (GAIN, HPF, FREQ & Q) */
     .pot-dial {
       position: relative;
       width: 40px;
@@ -876,7 +952,7 @@
   </style>
 </head>
 <body>
-  <!-- UPPER 19-INCH RACK: I/O ROUTING, DUAL MIC PREAMP + ROTARY POTENTIO EQ, GATE/COMPRESSOR, METER BRIDGE -->
+  <!-- UPPER 19-INCH RACK: I/O ROUTING, DUAL MIC PREAMP + FADER PER FREKUENSI & POTENSIO, GATE/COMPRESSOR, METER BRIDGE -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
@@ -985,12 +1061,12 @@
       </div>
     </div>
 
-    <!-- DUAL MONO MIC PREAMP + ROTARY POTENTIO PARAMETRIC EQ (DIRECT TO OUT LEVEL) -->
+    <!-- DUAL MONO MIC PREAMP + FADER PER FREKUENSI & POTENSIO FREQ/Q (DIRECT TO OUT LEVEL) -->
     <div class="grid-mic-preamp">
       <!-- MIC PREAMP 1 -->
       <div class="panel-bay">
         <div class="bay-label">
-          <span>Mic Preamp 1 (Mono → Parametric Potensio → Out Level)</span>
+          <span>Mic Preamp 1 (Mono → Fader EQ &amp; Potensio → Out Level)</span>
           <button id="mic1ActiveBtn" class="hw-btn" style="padding: 2px 8px; font-size: 8.5px;"><span class="btn-led"></span>Mic 1 OFF</button>
         </div>
         <div class="mic-row-top">
@@ -1019,10 +1095,10 @@
           </div>
         </div>
 
-        <!-- MIC 1 PARAMETRIC EQ (POTENSIO PUTAR) -->
+        <!-- MIC 1 PARAMETRIC EQ (FADER GAIN + POTENSIO FREQ/Q) -->
         <div class="mic-peq-box">
           <div class="mic-peq-header">
-            <span>MIC 1 PARAMETRIC EQUALIZER (POTENSIO)</span>
+            <span>MIC 1 EQUALIZER (FADER GAIN + POTENSIO FREQ / Q)</span>
             <div style="display:flex; gap:4px;">
               <button id="mic1PeqOnBtn" class="hw-btn active-amber" style="padding: 2px 6px; font-size: 8px;"><span class="btn-led"></span>EQ ON</button>
               <button id="mic1PeqFlatBtn" class="hw-btn" style="padding: 2px 6px; font-size: 8px;">FLAT</button>
@@ -1046,8 +1122,8 @@
             <!-- LOW -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">LOW</span>
-              <div class="pot-dial" id="mic1LowGainKnob" title="Gain Low (Klik ganda untuk 0 dB)">
-                <div class="pot-cap" id="mic1LowGainCap"></div>
+              <div class="mic-fader-track">
+                <input type="range" class="mic-eq-fader" id="mic1LowGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Low (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
               </div>
               <span class="peq-readout" id="mic1LowGainVal">0.0 dB</span>
               <div class="pot-mini-row">
@@ -1066,8 +1142,8 @@
             <!-- MID -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">MID</span>
-              <div class="pot-dial" id="mic1MidGainKnob" title="Gain Mid (Klik ganda untuk 0 dB)">
-                <div class="pot-cap" id="mic1MidGainCap"></div>
+              <div class="mic-fader-track">
+                <input type="range" class="mic-eq-fader" id="mic1MidGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Mid (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
               </div>
               <span class="peq-readout" id="mic1MidGainVal">0.0 dB</span>
               <div class="pot-mini-row">
@@ -1086,8 +1162,8 @@
             <!-- HIGH -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HIGH</span>
-              <div class="pot-dial" id="mic1HighGainKnob" title="Gain High (Klik ganda untuk 0 dB)">
-                <div class="pot-cap" id="mic1HighGainCap"></div>
+              <div class="mic-fader-track">
+                <input type="range" class="mic-eq-fader" id="mic1HighGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain High (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
               </div>
               <span class="peq-readout" id="mic1HighGainVal">0.0 dB</span>
               <div class="pot-mini-row">
@@ -1110,7 +1186,7 @@
       <!-- MIC PREAMP 2 -->
       <div class="panel-bay">
         <div class="bay-label">
-          <span>Mic Preamp 2 (Mono → Parametric Potensio → Out Level)</span>
+          <span>Mic Preamp 2 (Mono → Fader EQ &amp; Potensio → Out Level)</span>
           <button id="mic2ActiveBtn" class="hw-btn" style="padding: 2px 8px; font-size: 8.5px;"><span class="btn-led"></span>Mic 2 OFF</button>
         </div>
         <div class="mic-row-top">
@@ -1139,10 +1215,10 @@
           </div>
         </div>
 
-        <!-- MIC 2 PARAMETRIC EQ (POTENSIO PUTAR) -->
+        <!-- MIC 2 PARAMETRIC EQ (FADER GAIN + POTENSIO FREQ/Q) -->
         <div class="mic-peq-box">
           <div class="mic-peq-header">
-            <span>MIC 2 PARAMETRIC EQUALIZER (POTENSIO)</span>
+            <span>MIC 2 EQUALIZER (FADER GAIN + POTENSIO FREQ / Q)</span>
             <div style="display:flex; gap:4px;">
               <button id="mic2PeqOnBtn" class="hw-btn active-amber" style="padding: 2px 6px; font-size: 8px;"><span class="btn-led"></span>EQ ON</button>
               <button id="mic2PeqFlatBtn" class="hw-btn" style="padding: 2px 6px; font-size: 8px;">FLAT</button>
@@ -1166,8 +1242,8 @@
             <!-- LOW -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">LOW</span>
-              <div class="pot-dial" id="mic2LowGainKnob" title="Gain Low (Klik ganda untuk 0 dB)">
-                <div class="pot-cap" id="mic2LowGainCap"></div>
+              <div class="mic-fader-track">
+                <input type="range" class="mic-eq-fader" id="mic2LowGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Low (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
               </div>
               <span class="peq-readout" id="mic2LowGainVal">0.0 dB</span>
               <div class="pot-mini-row">
@@ -1186,8 +1262,8 @@
             <!-- MID -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">MID</span>
-              <div class="pot-dial" id="mic2MidGainKnob" title="Gain Mid (Klik ganda untuk 0 dB)">
-                <div class="pot-cap" id="mic2MidGainCap"></div>
+              <div class="mic-fader-track">
+                <input type="range" class="mic-eq-fader" id="mic2MidGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain Mid (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
               </div>
               <span class="peq-readout" id="mic2MidGainVal">0.0 dB</span>
               <div class="pot-mini-row">
@@ -1206,8 +1282,8 @@
             <!-- HIGH -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HIGH</span>
-              <div class="pot-dial" id="mic2HighGainKnob" title="Gain High (Klik ganda untuk 0 dB)">
-                <div class="pot-cap" id="mic2HighGainCap"></div>
+              <div class="mic-fader-track">
+                <input type="range" class="mic-eq-fader" id="mic2HighGainFader" min="-15" max="15" step="0.5" value="0" title="Fader Gain High (-15 dB s/d +15 dB, klik ganda reset 0 dB)" />
               </div>
               <span class="peq-readout" id="mic2HighGainVal">0.0 dB</span>
               <div class="pot-mini-row">
