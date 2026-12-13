@@ -321,7 +321,7 @@
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
     }
 
-    /* DUAL MONO MIC PREAMP STRIPS */
+    /* DUAL MONO MIC PREAMP + PARAMETRIC EQ STRIPS */
     .mic-row-top {
       display: flex;
       gap: 6px;
@@ -333,6 +333,7 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 8px;
     }
 
     .mic-gain-box {
@@ -367,6 +368,87 @@
       width: 46px;
       text-align: right;
       font-variant-numeric: tabular-nums;
+    }
+
+    .mic-peq-box {
+      background: #0d0f13;
+      border: 1px solid #252a34;
+      border-radius: 4px;
+      padding: 7px 8px;
+    }
+
+    .mic-peq-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.6px;
+    }
+
+    .mic-peq-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .mic-peq-band {
+      background: #14171e;
+      border: 1px solid #232833;
+      border-radius: 4px;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mic-peq-band-lbl {
+      font-size: 8px;
+      font-weight: 800;
+      color: var(--behringer-amber);
+      letter-spacing: 0.4px;
+    }
+
+    .mic-peq-band input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .mic-peq-band .peq-readout {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--cyan-vfd);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mic-peq-band .peq-sub {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 2px;
+      border-top: 1px dashed #252a34;
+      padding-top: 3px;
+    }
+
+    .mic-peq-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      font-size: 7.5px;
+      color: var(--silkscreen-dim);
+      font-weight: 700;
+    }
+
+    .mic-peq-sub-row input[type="range"] {
+      width: 62%;
+      height: 10px;
+      accent-color: var(--silkscreen-dim);
     }
 
     /* ANALOG ROTARY KNOB STYLING */
@@ -692,7 +774,7 @@
   </style>
 </head>
 <body>
-  <!-- UPPER 19-INCH RACK: I/O ROUTING, DUAL MIC PREAMP, GATE/COMPRESSOR, METER BRIDGE -->
+  <!-- UPPER 19-INCH RACK: I/O ROUTING, DUAL MIC PREAMP + PARAMETRIC EQ, GATE/COMPRESSOR, METER BRIDGE -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
@@ -801,12 +883,12 @@
       </div>
     </div>
 
-    <!-- DUAL MONO MIC PREAMP (DIRECT TO OUT LEVEL) -->
+    <!-- DUAL MONO MIC PREAMP + 4-BAND PARAMETRIC EQ (DIRECT TO OUT LEVEL) -->
     <div class="grid-mic-preamp">
       <!-- MIC PREAMP 1 -->
       <div class="panel-bay">
         <div class="bay-label">
-          <span>Mic Preamp 1 (Mono → Out Level)</span>
+          <span>Mic Preamp 1 (Mono → Parametric → Out Level)</span>
           <button id="mic1ActiveBtn" class="hw-btn" style="padding: 2px 8px; font-size: 8.5px;"><span class="btn-led"></span>Mic 1 OFF</button>
         </div>
         <div class="mic-row-top">
@@ -828,12 +910,82 @@
           <button id="mic1PadBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>-20dB</button>
           <button id="mic1PhantomBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>+48V</button>
         </div>
+
+        <!-- MIC 1 4-BAND PARAMETRIC EQ -->
+        <div class="mic-peq-box">
+          <div class="mic-peq-header">
+            <span>MIC 1 PARAMETRIC EQ (4-BAND)</span>
+            <div style="display:flex; gap:4px;">
+              <button id="mic1PeqOnBtn" class="hw-btn active-amber" style="padding: 2px 6px; font-size: 8px;"><span class="btn-led"></span>PEQ ON</button>
+              <button id="mic1PeqFlatBtn" class="hw-btn" style="padding: 2px 6px; font-size: 8px;">FLAT</button>
+            </div>
+          </div>
+          <div class="mic-peq-grid">
+            <!-- HPF -->
+            <div class="mic-peq-band">
+              <span class="mic-peq-band-lbl">HPF CUT</span>
+              <input type="range" id="mic1HpfFreq" min="20" max="300" step="1" value="80" />
+              <span class="peq-readout" id="mic1HpfVal">80 Hz</span>
+              <div class="peq-sub">
+                <div class="mic-peq-sub-row"><span>SLOPE</span><span>12 dB</span></div>
+              </div>
+            </div>
+            <!-- LOW -->
+            <div class="mic-peq-band">
+              <span class="mic-peq-band-lbl">LOW GAIN</span>
+              <input type="range" id="mic1LowGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="peq-readout" id="mic1LowGainVal">0.0 dB</span>
+              <div class="peq-sub">
+                <div class="mic-peq-sub-row">
+                  <span id="mic1LowFreqVal">120Hz</span>
+                  <input type="range" id="mic1LowFreq" min="60" max="400" step="5" value="120" />
+                </div>
+                <div class="mic-peq-sub-row">
+                  <span id="mic1LowQVal">Q 1.2</span>
+                  <input type="range" id="mic1LowQ" min="0.5" max="6.0" step="0.1" value="1.2" />
+                </div>
+              </div>
+            </div>
+            <!-- MID -->
+            <div class="mic-peq-band">
+              <span class="mic-peq-band-lbl">MID GAIN</span>
+              <input type="range" id="mic1MidGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="peq-readout" id="mic1MidGainVal">0.0 dB</span>
+              <div class="peq-sub">
+                <div class="mic-peq-sub-row">
+                  <span id="mic1MidFreqVal">1.2kHz</span>
+                  <input type="range" id="mic1MidFreq" min="300" max="5000" step="20" value="1200" />
+                </div>
+                <div class="mic-peq-sub-row">
+                  <span id="mic1MidQVal">Q 1.8</span>
+                  <input type="range" id="mic1MidQ" min="0.5" max="8.0" step="0.1" value="1.8" />
+                </div>
+              </div>
+            </div>
+            <!-- HIGH -->
+            <div class="mic-peq-band">
+              <span class="mic-peq-band-lbl">HIGH GAIN</span>
+              <input type="range" id="mic1HighGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="peq-readout" id="mic1HighGainVal">0.0 dB</span>
+              <div class="peq-sub">
+                <div class="mic-peq-sub-row">
+                  <span id="mic1HighFreqVal">6.5kHz</span>
+                  <input type="range" id="mic1HighFreq" min="2500" max="16000" step="100" value="6500" />
+                </div>
+                <div class="mic-peq-sub-row">
+                  <span id="mic1HighQVal">Q 1.0</span>
+                  <input type="range" id="mic1HighQ" min="0.5" max="6.0" step="0.1" value="1.0" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- MIC PREAMP 2 -->
       <div class="panel-bay">
         <div class="bay-label">
-          <span>Mic Preamp 2 (Mono → Out Level)</span>
+          <span>Mic Preamp 2 (Mono → Parametric → Out Level)</span>
           <button id="mic2ActiveBtn" class="hw-btn" style="padding: 2px 8px; font-size: 8.5px;"><span class="btn-led"></span>Mic 2 OFF</button>
         </div>
         <div class="mic-row-top">
@@ -854,6 +1006,76 @@
           </div>
           <button id="mic2PadBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>-20dB</button>
           <button id="mic2PhantomBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>+48V</button>
+        </div>
+
+        <!-- MIC 2 4-BAND PARAMETRIC EQ -->
+        <div class="mic-peq-box">
+          <div class="mic-peq-header">
+            <span>MIC 2 PARAMETRIC EQ (4-BAND)</span>
+            <div style="display:flex; gap:4px;">
+              <button id="mic2PeqOnBtn" class="hw-btn active-amber" style="padding: 2px 6px; font-size: 8px;"><span class="btn-led"></span>PEQ ON</button>
+              <button id="mic2PeqFlatBtn" class="hw-btn" style="padding: 2px 6px; font-size: 8px;">FLAT</button>
+            </div>
+          </div>
+          <div class="mic-peq-grid">
+            <!-- HPF -->
+            <div class="mic-peq-band">
+              <span class="mic-peq-band-lbl">HPF CUT</span>
+              <input type="range" id="mic2HpfFreq" min="20" max="300" step="1" value="80" />
+              <span class="peq-readout" id="mic2HpfVal">80 Hz</span>
+              <div class="peq-sub">
+                <div class="mic-peq-sub-row"><span>SLOPE</span><span>12 dB</span></div>
+              </div>
+            </div>
+            <!-- LOW -->
+            <div class="mic-peq-band">
+              <span class="mic-peq-band-lbl">LOW GAIN</span>
+              <input type="range" id="mic2LowGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="peq-readout" id="mic2LowGainVal">0.0 dB</span>
+              <div class="peq-sub">
+                <div class="mic-peq-sub-row">
+                  <span id="mic2LowFreqVal">120Hz</span>
+                  <input type="range" id="mic2LowFreq" min="60" max="400" step="5" value="120" />
+                </div>
+                <div class="mic-peq-sub-row">
+                  <span id="mic2LowQVal">Q 1.2</span>
+                  <input type="range" id="mic2LowQ" min="0.5" max="6.0" step="0.1" value="1.2" />
+                </div>
+              </div>
+            </div>
+            <!-- MID -->
+            <div class="mic-peq-band">
+              <span class="mic-peq-band-lbl">MID GAIN</span>
+              <input type="range" id="mic2MidGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="peq-readout" id="mic2MidGainVal">0.0 dB</span>
+              <div class="peq-sub">
+                <div class="mic-peq-sub-row">
+                  <span id="mic2MidFreqVal">1.2kHz</span>
+                  <input type="range" id="mic2MidFreq" min="300" max="5000" step="20" value="1200" />
+                </div>
+                <div class="mic-peq-sub-row">
+                  <span id="mic2MidQVal">Q 1.8</span>
+                  <input type="range" id="mic2MidQ" min="0.5" max="8.0" step="0.1" value="1.8" />
+                </div>
+              </div>
+            </div>
+            <!-- HIGH -->
+            <div class="mic-peq-band">
+              <span class="mic-peq-band-lbl">HIGH GAIN</span>
+              <input type="range" id="mic2HighGain" min="-15" max="15" step="0.5" value="0" />
+              <span class="peq-readout" id="mic2HighGainVal">0.0 dB</span>
+              <div class="peq-sub">
+                <div class="mic-peq-sub-row">
+                  <span id="mic2HighFreqVal">6.5kHz</span>
+                  <input type="range" id="mic2HighFreq" min="2500" max="16000" step="100" value="6500" />
+                </div>
+                <div class="mic-peq-sub-row">
+                  <span id="mic2HighQVal">Q 1.0</span>
+                  <input type="range" id="mic2HighQ" min="0.5" max="6.0" step="0.1" value="1.0" />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
