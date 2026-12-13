@@ -261,37 +261,43 @@
     let startY = 0;
     let startVal = 0;
 
-    dial.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      dragging = true;
-      startY = e.clientY;
-      startVal = getVal();
-      try {
-        dial.setPointerCapture(e.pointerId);
-      } catch (_) {}
-    });
-
-    dial.addEventListener("pointermove", (e) => {
+    const onMove = (e) => {
       if (!dragging) return;
-      const dy = startY - e.clientY;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const dy = startY - clientY;
       const range = max - min;
-      const raw = startVal + (dy / 130) * range;
+      const raw = startVal + (dy / 120) * range;
       const stepped = Math.round(raw / step) * step;
       setVal(clamp(Number(stepped.toFixed(4)), min, max));
-    });
+    };
 
-    const endDrag = (e) => {
+    const onEnd = () => {
       if (!dragging) return;
       dragging = false;
-      try {
-        if (e && e.pointerId !== undefined) dial.releasePointerCapture(e.pointerId);
-      } catch (_) {}
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onEnd);
     };
-    dial.addEventListener("pointerup", endDrag);
-    dial.addEventListener("pointercancel", endDrag);
+
+    const onStart = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragging = true;
+      startY = e.touches ? e.touches[0].clientY : e.clientY;
+      startVal = getVal();
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onEnd);
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onEnd);
+    };
+
+    dial.addEventListener("pointerdown", onStart);
+    dial.addEventListener("mousedown", onStart);
 
     dial.addEventListener("wheel", (e) => {
       e.preventDefault();
+      e.stopPropagation();
       const dir = e.deltaY < 0 ? 1 : -1;
       const next = getVal() + dir * step;
       setVal(clamp(Number(next.toFixed(4)), min, max));
@@ -300,6 +306,7 @@
     if (defaultVal !== null) {
       dial.addEventListener("dblclick", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         setVal(defaultVal);
       });
     }
