@@ -91,7 +91,6 @@
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
   const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
 
-  // Gabungkan dan pulihkan semua preset lama dari localStorage
   function getAllSavedPresets() {
     let merged = {};
     try {
@@ -128,7 +127,6 @@
     return merged;
   }
 
-  // Build 24-Segment LED Meters
   function buildLedMeters() {
     ["inLedSegments", "outLedSegments"].forEach((containerId) => {
       const box = el(containerId);
@@ -158,7 +156,6 @@
     }
   }
 
-  // Build 32 Hardware Fader Strips
   function build32FaderUI() {
     const grid = el("eq32Grid");
     if (!grid) return;
@@ -249,7 +246,6 @@
     updateKnobAngle("qCap", band.q, 0.7, 12.0);
   }
 
-  // Rotary Knob Helper
   function updateKnobAngle(capId, val, min, max) {
     const cap = el(capId);
     if (!cap) return;
@@ -558,7 +554,6 @@
     }
   }
 
-  // Device Enumeration & Multi-Channel Routing (1/2 – 11/12)
   async function refreshAudioDevices() {
     if (!navigator.mediaDevices?.enumerateDevices) return;
     try {
@@ -722,34 +717,32 @@
         el("dbReadout").textContent = `IN: ${inStr} dB | OUT: ${outStr} dB`;
       }
 
-      // Noise Gate Envelope
       const now = audioCtx.currentTime;
       const badge = el("gateStateBadge");
       if (!gateEnabled) {
         gateGainNode.gain.setTargetAtTime(1, now, 0.01);
         if (badge) {
           badge.textContent = "GATE BYPASS";
-          badge.className = "badge-pill";
+          badge.className = "dyn-status-pill";
         }
       } else if (inDb >= gateThreshDb) {
         gateGainNode.gain.setTargetAtTime(1, now, Math.max(0.001, gateAttackMs / 1000));
         if (badge) {
           badge.textContent = "GATE OPEN";
-          badge.className = "badge-pill gate-open";
+          badge.className = "dyn-status-pill gate-open";
         }
       } else {
         gateGainNode.gain.setTargetAtTime(0, now, Math.max(0.01, gateReleaseMs / 1000));
         if (badge) {
           badge.textContent = "GATE CLOSED";
-          badge.className = "badge-pill";
+          badge.className = "dyn-status-pill";
         }
       }
 
-      // Compressor GR Readout
       if (compNode && el("compGrBadge")) {
         const gr = compEnabled ? compNode.reduction : 0;
         el("compGrBadge").textContent = `GR: ${gr.toFixed(1)} dB`;
-        el("compGrBadge").className = gr < -0.2 ? "badge-pill comp-active" : "badge-pill";
+        el("compGrBadge").className = gr < -0.2 ? "dyn-status-pill comp-active" : "dyn-status-pill";
       }
     }
 
@@ -908,7 +901,6 @@
     ctx.stroke();
   }
 
-  // Presets & LocalStorage Management
   function syncAllUI() {
     bands.forEach((_, idx) => syncSingleFaderUI(idx));
     selectBand(selectedBand);
@@ -987,11 +979,27 @@
   }
 
   // =========================================================
-  // DUAL MONO MIC PREAMP ENGINE (MIC 1 & MIC 2 -> OUT LEVEL)
+  // DUAL MONO MIC PREAMP + 4-BAND PARAMETRIC EQ -> OUT LEVEL
   // =========================================================
   const micState = {
-    1: { active: false, pad: false, phantom: false, gainDb: 0, stream: null, source: null, splitter: null, preampGain: null, monoMerger: null },
-    2: { active: false, pad: false, phantom: false, gainDb: 0, stream: null, source: null, splitter: null, preampGain: null, monoMerger: null }
+    1: {
+      active: false, pad: false, phantom: false, peqEnabled: true, gainDb: 0,
+      hpfFreq: 80,
+      lowGain: 0, lowFreq: 120, lowQ: 1.2,
+      midGain: 0, midFreq: 1200, midQ: 1.8,
+      highGain: 0, highFreq: 6500, highQ: 1.0,
+      stream: null, source: null, splitter: null, preampGain: null,
+      hpfNode: null, lowNode: null, midNode: null, highNode: null, monoMerger: null
+    },
+    2: {
+      active: false, pad: false, phantom: false, peqEnabled: true, gainDb: 0,
+      hpfFreq: 80,
+      lowGain: 0, lowFreq: 120, lowQ: 1.2,
+      midGain: 0, midFreq: 1200, midQ: 1.8,
+      highGain: 0, highFreq: 6500, highQ: 1.0,
+      stream: null, source: null, splitter: null, preampGain: null,
+      hpfNode: null, lowNode: null, midNode: null, highNode: null, monoMerger: null
+    }
   };
 
   function updateMicPreampGain(ch) {
@@ -1006,6 +1014,27 @@
     if (audioCtx && st.preampGain) {
       st.preampGain.gain.setTargetAtTime(st.active ? dbToLinear(effectiveDb) : 0, audioCtx.currentTime, 0.015);
     }
+  }
+
+  function updateMicParametricDSP(ch) {
+    const st = micState[ch];
+    if (!audioCtx || !st.hpfNode) return;
+    const now = audioCtx.currentTime;
+    const active = st.peqEnabled;
+
+    st.hpfNode.frequency.setTargetAtTime(active ? st.hpfFreq : 10, now, 0.015);
+
+    st.lowNode.frequency.setTargetAtTime(st.lowFreq, now, 0.015);
+    st.lowNode.Q.setTargetAtTime(st.lowQ, now, 0.015);
+    st.lowNode.gain.setTargetAtTime(active ? st.lowGain : 0, now, 0.015);
+
+    st.midNode.frequency.setTargetAtTime(st.midFreq, now, 0.015);
+    st.midNode.Q.setTargetAtTime(st.midQ, now, 0.015);
+    st.midNode.gain.setTargetAtTime(active ? st.midGain : 0, now, 0.015);
+
+    st.highNode.frequency.setTargetAtTime(st.highFreq, now, 0.015);
+    st.highNode.Q.setTargetAtTime(st.highQ, now, 0.015);
+    st.highNode.gain.setTargetAtTime(active ? st.highGain : 0, now, 0.015);
   }
 
   async function populateMicDevices() {
@@ -1074,6 +1103,21 @@
       st.source = audioCtx.createMediaStreamSource(st.stream);
       st.splitter = audioCtx.createChannelSplitter(2);
       st.preampGain = audioCtx.createGain();
+
+      // 4-Band Parametric EQ Nodes khusus jalur Mic Preamp
+      st.hpfNode = audioCtx.createBiquadFilter();
+      st.hpfNode.type = "highpass";
+      st.hpfNode.Q.value = 0.707;
+
+      st.lowNode = audioCtx.createBiquadFilter();
+      st.lowNode.type = "peaking";
+
+      st.midNode = audioCtx.createBiquadFilter();
+      st.midNode.type = "peaking";
+
+      st.highNode = audioCtx.createBiquadFilter();
+      st.highNode.type = "peaking";
+
       st.monoMerger = audioCtx.createChannelMerger(2);
 
       st.source.connect(st.splitter);
@@ -1088,13 +1132,19 @@
         st.splitter.connect(st.preampGain, 1);
       }
 
-      // Distribusikan sinyal mono ke L (0) & R (1) langsung ke OUT LEVEL (masterGainNode)
-      st.preampGain.connect(st.monoMerger, 0, 0);
-      st.preampGain.connect(st.monoMerger, 0, 1);
+      // Rantai DSP Mic: Preamp Gain -> HPF -> Low -> Mid -> High -> Mono L+R -> OUT LEVEL
+      st.preampGain.connect(st.hpfNode);
+      st.hpfNode.connect(st.lowNode);
+      st.lowNode.connect(st.midNode);
+      st.midNode.connect(st.highNode);
+
+      st.highNode.connect(st.monoMerger, 0, 0);
+      st.highNode.connect(st.monoMerger, 0, 1);
       st.monoMerger.connect(masterGainNode);
 
       st.active = true;
       updateMicPreampGain(ch);
+      updateMicParametricDSP(ch);
 
       if (btn) {
         btn.classList.add("active-green");
@@ -1109,6 +1159,7 @@
   }
 
   [1, 2].forEach((ch) => {
+    const st = micState[ch];
     const devSel = el(`mic${ch}DeviceSelect`);
     const chSel = el(`mic${ch}ChannelSelect`);
     const slider = el(`mic${ch}GainSlider`);
@@ -1117,7 +1168,7 @@
     const activeBtn = el(`mic${ch}ActiveBtn`);
 
     if (devSel) devSel.onchange = () => connectMonoMicChannel(ch);
-    if (chSel) chSel.onchange = () => { if (micState[ch].active) connectMonoMicChannel(ch); };
+    if (chSel) chSel.onchange = () => { if (st.active) connectMonoMicChannel(ch); };
 
     if (slider) {
       slider.oninput = () => updateMicPreampGain(ch);
@@ -1129,18 +1180,18 @@
 
     if (padBtn) {
       padBtn.onclick = () => {
-        micState[ch].pad = !micState[ch].pad;
-        padBtn.classList.toggle("active-amber", micState[ch].pad);
+        st.pad = !st.pad;
+        padBtn.classList.toggle("active-amber", st.pad);
         updateMicPreampGain(ch);
       };
     }
 
     if (phantomBtn) {
       phantomBtn.onclick = () => {
-        micState[ch].phantom = !micState[ch].phantom;
-        phantomBtn.classList.toggle("active-red", micState[ch].phantom);
+        st.phantom = !st.phantom;
+        phantomBtn.classList.toggle("active-red", st.phantom);
         if (el("routingStatus")) {
-          el("routingStatus").textContent = micState[ch].phantom
+          el("routingStatus").textContent = st.phantom
             ? `MIC ${ch}: PASTIKAN TOMBOL +48V HARDWARE STUDIO 4 PRO OTG AKTIF`
             : `MIC ${ch}: +48V INDICATOR OFF`;
         }
@@ -1149,14 +1200,113 @@
 
     if (activeBtn) {
       activeBtn.onclick = async () => {
-        if (!micState[ch].active) {
+        if (!st.active) {
           await connectMonoMicChannel(ch);
         } else {
-          micState[ch].active = false;
+          st.active = false;
           updateMicPreampGain(ch);
           activeBtn.classList.remove("active-green");
           activeBtn.innerHTML = `<span class="btn-led"></span>Mic ${ch} MUTE`;
         }
+      };
+    }
+
+    // Bind 4-Band Parametric EQ Controls untuk masing-masing Mic
+    const hpfIn = el(`mic${ch}HpfFreq`);
+    if (hpfIn) {
+      hpfIn.oninput = () => {
+        st.hpfFreq = parseFloat(hpfIn.value);
+        if (el(`mic${ch}HpfVal`)) el(`mic${ch}HpfVal`).textContent = `${Math.round(st.hpfFreq)} Hz`;
+        updateMicParametricDSP(ch);
+      };
+    }
+
+    ["Low", "Mid", "High"].forEach((bandKey) => {
+      const lower = bandKey.toLowerCase();
+      const gIn = el(`mic${ch}${bandKey}Gain`);
+      const fIn = el(`mic${ch}${bandKey}Freq`);
+      const qIn = el(`mic${ch}${bandKey}Q`);
+
+      if (gIn) {
+        gIn.oninput = () => {
+          st[`${lower}Gain`] = parseFloat(gIn.value);
+          const v = st[`${lower}Gain`];
+          if (el(`mic${ch}${bandKey}GainVal`)) {
+            el(`mic${ch}${bandKey}GainVal`).textContent = `${v > 0 ? "+" : ""}${v.toFixed(1)} dB`;
+          }
+          updateMicParametricDSP(ch);
+        };
+        gIn.ondblclick = () => {
+          gIn.value = "0";
+          gIn.oninput();
+        };
+      }
+
+      if (fIn) {
+        fIn.oninput = () => {
+          st[`${lower}Freq`] = parseFloat(fIn.value);
+          const f = st[`${lower}Freq`];
+          if (el(`mic${ch}${bandKey}FreqVal`)) {
+            el(`mic${ch}${bandKey}FreqVal`).textContent = f >= 1000 ? `${(f / 1000).toFixed(1)}kHz` : `${Math.round(f)}Hz`;
+          }
+          updateMicParametricDSP(ch);
+        };
+      }
+
+      if (qIn) {
+        qIn.oninput = () => {
+          st[`${lower}Q`] = parseFloat(qIn.value);
+          if (el(`mic${ch}${bandKey}QVal`)) {
+            el(`mic${ch}${bandKey}QVal`).textContent = `Q ${st[`${lower}Q`].toFixed(1)}`;
+          }
+          updateMicParametricDSP(ch);
+        };
+      }
+    });
+
+    const peqOnBtn = el(`mic${ch}PeqOnBtn`);
+    if (peqOnBtn) {
+      peqOnBtn.onclick = () => {
+        st.peqEnabled = !st.peqEnabled;
+        peqOnBtn.classList.toggle("active-amber", st.peqEnabled);
+        peqOnBtn.innerHTML = `<span class="btn-led"></span>${st.peqEnabled ? "PEQ ON" : "PEQ BYP"}`;
+        updateMicParametricDSP(ch);
+      };
+    }
+
+    const peqFlatBtn = el(`mic${ch}PeqFlatBtn`);
+    if (peqFlatBtn) {
+      peqFlatBtn.onclick = () => {
+        st.hpfFreq = 80;
+        st.lowGain = 0; st.lowFreq = 120; st.lowQ = 1.2;
+        st.midGain = 0; st.midFreq = 1200; st.midQ = 1.8;
+        st.highGain = 0; st.highFreq = 6500; st.highQ = 1.0;
+
+        if (el(`mic${ch}HpfFreq`)) el(`mic${ch}HpfFreq`).value = "80";
+        if (el(`mic${ch}HpfVal`)) el(`mic${ch}HpfVal`).textContent = "80 Hz";
+
+        if (el(`mic${ch}LowGain`)) el(`mic${ch}LowGain`).value = "0";
+        if (el(`mic${ch}LowGainVal`)) el(`mic${ch}LowGainVal`).textContent = "0.0 dB";
+        if (el(`mic${ch}LowFreq`)) el(`mic${ch}LowFreq`).value = "120";
+        if (el(`mic${ch}LowFreqVal`)) el(`mic${ch}LowFreqVal`).textContent = "120Hz";
+        if (el(`mic${ch}LowQ`)) el(`mic${ch}LowQ`).value = "1.2";
+        if (el(`mic${ch}LowQVal`)) el(`mic${ch}LowQVal`).textContent = "Q 1.2";
+
+        if (el(`mic${ch}MidGain`)) el(`mic${ch}MidGain`).value = "0";
+        if (el(`mic${ch}MidGainVal`)) el(`mic${ch}MidGainVal`).textContent = "0.0 dB";
+        if (el(`mic${ch}MidFreq`)) el(`mic${ch}MidFreq`).value = "1200";
+        if (el(`mic${ch}MidFreqVal`)) el(`mic${ch}MidFreqVal`).textContent = "1.2kHz";
+        if (el(`mic${ch}MidQ`)) el(`mic${ch}MidQ`).value = "1.8";
+        if (el(`mic${ch}MidQVal`)) el(`mic${ch}MidQVal`).textContent = "Q 1.8";
+
+        if (el(`mic${ch}HighGain`)) el(`mic${ch}HighGain`).value = "0";
+        if (el(`mic${ch}HighGainVal`)) el(`mic${ch}HighGainVal`).textContent = "0.0 dB";
+        if (el(`mic${ch}HighFreq`)) el(`mic${ch}HighFreq`).value = "6500";
+        if (el(`mic${ch}HighFreqVal`)) el(`mic${ch}HighFreqVal`).textContent = "6.5kHz";
+        if (el(`mic${ch}HighQ`)) el(`mic${ch}HighQ`).value = "1.0";
+        if (el(`mic${ch}HighQVal`)) el(`mic${ch}HighQVal`).textContent = "Q 1.0";
+
+        updateMicParametricDSP(ch);
       };
     }
   });
