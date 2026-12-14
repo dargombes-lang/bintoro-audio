@@ -103,13 +103,25 @@
     .screw.tr { top: 10px; right: 3px; }
     .screw.br { bottom: 10px; right: 3px; }
 
-    /* SILKSCREEN TOPBAR RINGKAS */
+    /* SILKSCREEN TOPBAR */
     .rack-topbar-flex {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      border-bottom: 1px solid #101215;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+    }
+
+    .rack-topbar-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       border-bottom: 1px solid #101215;
       box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
       padding-bottom: 9px;
@@ -247,7 +259,7 @@
       gap: 6px;
     }
 
-    /* AREA ATAS 3 KOLOM: KIRI (FITUR INPUT & GAIN) | TENGAH (LOGO BESAR PRESISI) | KANAN (FITUR OUTPUT & SWITCHES) */
+    /* AREA ATAS 3 KOLOM: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR PRESISI) | KANAN (OUTPUT & PRESET MEMORY) */
     .hero-deck-grid {
       display: grid;
       grid-template-columns: 1fr minmax(290px, 370px) 1fr;
@@ -1012,25 +1024,20 @@
   </style>
 </head>
 <body>
-  <!-- UPPER 19-INCH RACK: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR BINTORO PRESISI) | KANAN (OUTPUT & SWITCHES) -->
+  <!-- UPPER 19-INCH RACK: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR BINTORO PRESISI) | KANAN (OUTPUT & PRESET MEMORY) -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
     <div class="screw bl"></div>
     <div class="screw br"></div>
 
-    <div class="rack-topbar-flex">
-      <div class="model-title">
-        <h1>BINTORO / CAWET AUDIO — MASTER DSP CONSOLE</h1>
-        <span>32-Band Constant-Q Graphic EQ &bull; Dual Studio Preamp &bull; OTG Matrix</span>
-      </div>
-      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <span id="srBadge" style="background:#080a0c; border:1px solid #2e3440; color:var(--cyan-vfd); font-size:11px; font-weight:800; padding:6px 10px; border-radius:4px;">48.0 kHz</span>
-        <button id="engineBtn" class="power-switch"><span class="jewel"></span>POWER / DSP</button>
-      </div>
+    <!-- TOPBAR ATAS TANPA JUDUL TEKS, LANGSUNG SAMPLE RATE & POWER / DSP -->
+    <div class="rack-topbar-right">
+      <span id="srBadge" style="background:#080a0c; border:1px solid #2e3440; color:var(--cyan-vfd); font-size:11px; font-weight:800; padding:6px 10px; border-radius:4px;">48.0 kHz</span>
+      <button id="engineBtn" class="power-switch"><span class="jewel"></span>POWER / DSP</button>
     </div>
 
-    <!-- DECK UTAMA 3 KOLOM: KIRI FITUR INPUT & GAIN | TENGAH LOGO BESAR PRESISI | KANAN FITUR OUTPUT & PROCESSOR -->
+    <!-- DECK UTAMA 3 KOLOM: KIRI FITUR INPUT & GAIN | TENGAH LOGO BESAR PRESISI | KANAN FITUR OUTPUT & PRESET MEMORY -->
     <div class="hero-deck-grid">
       <!-- KOLOM KIRI: INPUT ROUTING + INPUT/OUTPUT TRIM -->
       <div class="side-feature-col">
@@ -1086,7 +1093,7 @@
         <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO - Cawet PRO" />
       </div>
 
-      <!-- KOLOM KANAN: OUTPUT ROUTING + PROCESSOR SWITCHES -->
+      <!-- KOLOM KANAN: OUTPUT ROUTING + PRESET MEMORY BANK -->
       <div class="side-feature-col">
         <div class="panel-bay">
           <div class="bay-label">
@@ -1116,13 +1123,19 @@
           </div>
         </div>
 
+        <!-- PRESET MEMORY BANK (DITUKAR DARI BAWAH KE ATAS KANAN) -->
         <div class="panel-bay">
-          <div class="bay-label"><span>Processor Switches</span></div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-            <button id="fbqBtn" class="hw-btn active-red"><span class="btn-led"></span>FBQ Detect</button>
-            <button id="rangeBtn" class="hw-btn"><span class="btn-led"></span>±6 / ±12dB</button>
-            <button id="rtaBtn" class="hw-btn active-green"><span class="btn-led"></span>RTA Display</button>
-            <button id="peakHoldBtn" class="hw-btn"><span class="btn-led"></span>Peak Hold</button>
+          <div class="bay-label"><span>Preset Memory Bank</span></div>
+          <select id="presetSelect" style="margin-bottom: 6px;">
+            <option value="flat">01: Flat Reference (0.0 dB)</option>
+            <option value="vocal">02: Live Vocal Clarity</option>
+            <option value="foh">03: FOH Main PA Contour</option>
+            <option value="bass">04: Sub &amp; Kick Reinforcement</option>
+            <option value="feedback">05: Stage Monitor Anti-Feedback</option>
+          </select>
+          <div style="display: flex; gap: 6px;">
+            <input type="text" id="customPresetName" placeholder="Simpan preset baru..." />
+            <button id="savePresetBtn" class="hw-btn active-amber" style="white-space: nowrap;">Store</button>
           </div>
         </div>
       </div>
@@ -1493,7 +1506,7 @@
       <div class="eq-32-grid" id="eq32Grid"></div>
     </div>
 
-    <!-- ANALOG CROSSOVER FILTERS, PARAMETRIC FINE-TUNE & PRESET MEMORY -->
+    <!-- ANALOG CROSSOVER FILTERS, PARAMETRIC FINE-TUNE & PROCESSOR SWITCHES -->
     <div class="bottom-rack-controls">
       <!-- SWEEPABLE LOW & HIGH CUT KNOBS -->
       <div class="panel-bay">
@@ -1540,19 +1553,14 @@
         </div>
       </div>
 
-      <!-- PRESET MEMORY BANK -->
+      <!-- PROCESSOR SWITCHES (DITUKAR DARI ATAS KE BAWAH KANAN) -->
       <div class="panel-bay">
-        <div class="bay-label"><span>Preset Memory Bank</span></div>
-        <select id="presetSelect" style="margin-bottom: 6px;">
-          <option value="flat">01: Flat Reference (0.0 dB)</option>
-          <option value="vocal">02: Live Vocal Clarity</option>
-          <option value="foh">03: FOH Main PA Contour</option>
-          <option value="bass">04: Sub &amp; Kick Reinforcement</option>
-          <option value="feedback">05: Stage Monitor Anti-Feedback</option>
-        </select>
-        <div style="display: flex; gap: 6px;">
-          <input type="text" id="customPresetName" placeholder="Simpan preset baru..." />
-          <button id="savePresetBtn" class="hw-btn active-amber" style="white-space: nowrap;">Store</button>
+        <div class="bay-label"><span>Processor Switches</span></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+          <button id="fbqBtn" class="hw-btn active-red"><span class="btn-led"></span>FBQ Detect</button>
+          <button id="rangeBtn" class="hw-btn"><span class="btn-led"></span>±6 / ±12dB</button>
+          <button id="rtaBtn" class="hw-btn active-green"><span class="btn-led"></span>RTA Display</button>
+          <button id="peakHoldBtn" class="hw-btn"><span class="btn-led"></span>Peak Hold</button>
         </div>
       </div>
     </div>
