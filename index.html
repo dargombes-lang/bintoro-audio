@@ -48,10 +48,10 @@
       gap: 10px;
     }
 
-    /* Header 3 Kolom: Kiri (Engine/Utility) - Tengah (Logo Bingkai) - Kanan (I/O Routing) */
+    /* Header 3 Kolom: Kiri (Engine/Utility) - Tengah (Logo Bingkai Presisi) - Kanan (I/O Routing) */
     .header-rack-grid {
       display: grid;
-      grid-template-columns: 1fr minmax(260px, 340px) 1.35fr;
+      grid-template-columns: 1fr 310px 1.35fr;
       gap: 10px;
       align-items: stretch;
     }
@@ -59,6 +59,10 @@
     @media (max-width: 1024px) {
       .header-rack-grid {
         grid-template-columns: 1fr;
+      }
+      .bintoro-framed-logo {
+        max-width: 340px;
+        margin: 0 auto;
       }
     }
 
@@ -99,26 +103,27 @@
       color: var(--cyan-vfd);
     }
 
-    /* Kolom Tengah: Bingkai Logo Bintoro */
+    /* Kolom Tengah: Bingkai Logo Bintoro Presisi di Tengah */
     .bintoro-framed-logo {
+      position: relative;
       width: 100%;
-      min-height: 125px;
+      height: 136px;
       border-radius: 8px;
       overflow: hidden;
       border: 1.5px solid #c59b48;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+      box-shadow: inset 0 0 0 1px #3b2d12, 0 4px 14px rgba(0, 0, 0, 0.85);
       background: #0b0c0e;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .bintoro-framed-logo img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center center;
-      transform: scale(1.75);
+      object-position: 50% 50%;
+      transform: translate(-50%, -50%) scale(1.88);
       display: block;
     }
 
@@ -429,7 +434,7 @@
       font-weight: 700;
     }
 
-    /* 32-Band EQ & RTA Bank — Model Tampilan Fader Sebelumnya + Gain Knob per Channel */
+    /* 32-Band EQ & RTA Bank — Model Fader Illuminated FBQ Caps */
     .eq-canvas-wrap {
       width: 100%;
       background: #0a0c10;
@@ -453,9 +458,9 @@
     .eq-32-grid {
       display: grid;
       grid-template-columns: repeat(32, minmax(30px, 1fr));
-      gap: 3px;
+      gap: 2px;
       min-width: 980px;
-      background: #111419;
+      background: #101216;
       border: 1px solid #242933;
       border-radius: 6px;
       padding: 8px 6px;
@@ -465,15 +470,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 4px 2px;
-      border-radius: 4px;
+      padding: 4px 1px;
+      border-radius: 3px;
       border: 1px solid transparent;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .fader-strip.selected {
-      background: rgba(245, 158, 11, 0.08);
-      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(245, 158, 11, 0.06);
+      border-color: rgba(245, 158, 11, 0.85);
     }
 
     .gain-readout-mini {
@@ -483,8 +488,14 @@
       margin-bottom: 4px;
     }
 
+    .fader-strip.selected .gain-readout-mini {
+      color: var(--behringer-amber);
+      font-weight: 700;
+    }
+
+    /* Track Fader dengan garis pusat 0 dB kuning tipis di belakang */
     .fader-track-box {
-      height: 120px;
+      height: 132px;
       width: 24px;
       display: flex;
       align-items: center;
@@ -492,36 +503,61 @@
       position: relative;
     }
 
-    /* Model Fader Sebelumnya (Track Ramping & Thumb Kotak Metalik + Nyala Merah FBQ) */
+    .fader-track-box::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 3px;
+      right: 3px;
+      height: 1px;
+      background: rgba(245, 158, 11, 0.45);
+      pointer-events: none;
+      z-index: 0;
+    }
+
     .hw-fader {
       -webkit-appearance: none;
       appearance: none;
-      width: 112px;
-      height: 6px;
-      background: #090b0e;
-      border: 1px solid #2b313c;
-      border-radius: 3px;
+      width: 120px;
+      height: 4px;
+      background: #07080a;
+      border: 1px solid #272c35;
+      border-radius: 2px;
       transform: rotate(-90deg);
-      cursor: pointer;
+      cursor: ns-resize;
       outline: none;
+      position: relative;
+      z-index: 1;
     }
 
+    /* Tutup fader kotak hitam dengan lensa LED merah gelap di tengah */
     .hw-fader::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 14px;
+      width: 16px;
       height: 18px;
       border-radius: 3px;
-      background: linear-gradient(180deg, #4b5563 0%, #1f242d 100%);
-      border: 1px solid #9ca3af;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+      background:
+        radial-gradient(circle at center, #521010 0%, #2b0707 48%, transparent 54%),
+        linear-gradient(180deg, #353941 0%, #14161a 100%);
+      border: 1.5px solid #484e59;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.9), inset 0 0 3px rgba(0, 0, 0, 0.9);
       cursor: ns-resize;
+      transition: all 0.08s ease;
     }
 
+    .fader-strip.selected .hw-fader::-webkit-slider-thumb {
+      border-color: var(--behringer-amber);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.65);
+    }
+
+    /* Lensa FBQ menyala merah terang berpendar saat mendeteksi feedback */
     .fader-strip.fbq-hot .hw-fader::-webkit-slider-thumb {
-      background: radial-gradient(circle, #ff4d4d, #991b1b);
-      border-color: #fca5a5;
-      box-shadow: 0 0 10px #ef4444;
+      background:
+        radial-gradient(circle at center, #ff6b6b 0%, #ff1a1a 45%, #8f0909 65%, transparent 72%),
+        linear-gradient(180deg, #3b1d1d 0%, #1a0b0b 100%);
+      border-color: #ff6b6b;
+      box-shadow: 0 0 12px #ff1e1e, 0 0 4px #ff8080;
     }
 
     .freq-plate {
@@ -529,8 +565,8 @@
       font-family: monospace;
       font-size: 9px;
       font-weight: 700;
-      padding: 2px 3px;
-      border-radius: 3px;
+      padding: 2px 2px;
+      border-radius: 2px;
       background: #1b2028;
       color: #d1d5db;
       text-align: center;
@@ -603,7 +639,7 @@
 </head>
 <body>
   <div class="rack-unit">
-    <!-- Header 3 Kolom: Kiri (Engine/Utility) | Tengah (Logo Bingkai) | Kanan (Routing & Master) -->
+    <!-- Header 3 Kolom: Kiri (Engine/Utility) | Tengah (Logo Bingkai Presisi) | Kanan (Routing & Master) -->
     <div class="header-rack-grid">
       <!-- Kolom Kiri: Audio Engine & Utility Controls -->
       <div class="header-side-box">
@@ -621,7 +657,7 @@
         </div>
       </div>
 
-      <!-- Kolom Tengah: Logo Bingkai Emas BINTORO AUDIO -->
+      <!-- Kolom Tengah: Logo Bingkai Emas BINTORO AUDIO Presisi di Tengah -->
       <div class="bintoro-framed-logo">
         <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO - Cawet PRO" />
       </div>
