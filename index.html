@@ -42,19 +42,68 @@
       border: 1.5px solid #2d333d;
       border-radius: 10px;
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
-    /* Wrapper Logo Bintoro (hanya menampilkan bingkai emas tengah) */
+    /* Header 3 Kolom: Kiri (Engine/Utility) - Tengah (Logo Bingkai) - Kanan (I/O Routing) */
+    .header-rack-grid {
+      display: grid;
+      grid-template-columns: 1fr minmax(260px, 340px) 1.35fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1024px) {
+      .header-rack-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .header-side-box {
+      background: #14171c;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #242933;
+      padding-bottom: 6px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.8px;
+      color: #f3d78a;
+    }
+
+    .badge-sr {
+      font-family: monospace;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #0c0e11;
+      border: 1px solid #2b323c;
+      color: var(--cyan-vfd);
+    }
+
+    /* Kolom Tengah: Bingkai Logo Bintoro */
     .bintoro-framed-logo {
       width: 100%;
-      max-width: 520px;
-      aspect-ratio: 16 / 7;
-      margin: 0 auto 4px;
-      border-radius: 10px;
+      min-height: 125px;
+      border-radius: 8px;
       overflow: hidden;
       border: 1.5px solid #c59b48;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
@@ -73,47 +122,29 @@
       display: block;
     }
 
-    /* Header & Engine Bar */
-    .top-bar {
+    /* Kolom Kanan: Routing & Master Gain */
+    .routing-compact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .routing-bottom-row {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
       gap: 10px;
-      background: #14171c;
-      border: 1px solid var(--panel-border);
-      border-radius: 8px;
-      padding: 10px 14px;
     }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-title {
-      font-weight: 800;
-      font-size: 14px;
-      letter-spacing: 1px;
-      color: #f3d78a;
-    }
-
-    .badge-sr {
-      font-family: monospace;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 4px;
-      background: #0c0e11;
-      border: 1px solid #2b323c;
-      color: var(--cyan-vfd);
+    .routing-bottom-row .field-group {
+      flex: 1;
     }
 
     .btn-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .hw-btn {
@@ -121,15 +152,15 @@
       color: #d1d5db;
       border: 1px solid #383f4b;
       border-radius: 5px;
-      padding: 6px 10px;
-      font-size: 10.5px;
+      padding: 5px 8px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       text-transform: uppercase;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: all 0.12s ease;
     }
 
@@ -161,27 +192,16 @@
       box-shadow: 0 0 6px var(--led-red);
     }
 
-    /* Routing Bar */
-    .routing-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      background: #14171c;
-      border: 1px solid var(--panel-border);
-      border-radius: 8px;
-      padding: 10px 14px;
-    }
-
     .field-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .field-label {
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.6px;
       color: var(--silkscreen);
       text-transform: uppercase;
     }
@@ -192,9 +212,10 @@
       color: #e5e7eb;
       border: 1px solid #323946;
       border-radius: 5px;
-      padding: 6px 8px;
-      font-size: 11.5px;
+      padding: 5px 7px;
+      font-size: 11px;
       outline: none;
+      width: 100%;
     }
 
     select:focus,
@@ -225,6 +246,8 @@
       justify-content: space-between;
       border-bottom: 1px solid #262b34;
       padding-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .module-title {
@@ -259,13 +282,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      min-width: 54px;
+      gap: 3px;
+      min-width: 50px;
     }
 
     .knob-dial {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #3a404b, #121418);
       border: 2px solid #4e5664;
@@ -288,7 +311,7 @@
       top: 3px;
       left: 50%;
       width: 2.5px;
-      height: 10px;
+      height: 9px;
       background: var(--behringer-amber);
       box-shadow: 0 0 5px var(--behringer-amber);
       transform: translateX(-50%);
@@ -296,7 +319,7 @@
     }
 
     .knob-label {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
       color: var(--silkscreen);
       text-align: center;
@@ -304,7 +327,7 @@
     }
 
     .knob-val {
-      font-size: 9.5px;
+      font-size: 9px;
       font-family: monospace;
       color: var(--cyan-vfd);
     }
@@ -342,10 +365,10 @@
       background: #12151a;
       border: 1px solid var(--panel-border);
       border-radius: 8px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .meter-row {
@@ -406,7 +429,7 @@
       font-weight: 700;
     }
 
-    /* 32-Band EQ & RTA Bank */
+    /* 32-Band EQ & RTA Bank — Model Tampilan Fader Sebelumnya + Gain Knob per Channel */
     .eq-canvas-wrap {
       width: 100%;
       background: #0a0c10;
@@ -469,6 +492,7 @@
       position: relative;
     }
 
+    /* Model Fader Sebelumnya (Track Ramping & Thumb Kotak Metalik + Nyala Merah FBQ) */
     .hw-fader {
       -webkit-appearance: none;
       appearance: none;
@@ -579,60 +603,67 @@
 </head>
 <body>
   <div class="rack-unit">
-    <!-- Logo Bingkai Emas BINTORO AUDIO -->
-    <div class="bintoro-framed-logo">
-      <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO - Cawet PRO" />
-    </div>
-
-    <!-- Top Engine & Utility Bar -->
-    <div class="top-bar">
-      <div class="brand-group">
-        <span class="brand-title">BINTORO / CAWET AUDIO</span>
-        <span class="badge-sr" id="srBadge">48.0 kHz</span>
-      </div>
-      <div class="btn-row">
-        <button class="hw-btn" id="engineBtn"><span class="btn-led"></span>Audio Engine</button>
-        <button class="hw-btn" id="captureTabBtn"><span class="btn-led"></span>Capture Tab</button>
-        <button class="hw-btn" id="refreshDevicesBtn">Refresh I/O</button>
-        <button class="hw-btn" id="testToneBtn"><span class="btn-led"></span>1kHz Tone</button>
-        <button class="hw-btn active-amber" id="limiterBtn"><span class="btn-led"></span>Limiter</button>
-        <button class="hw-btn" id="phaseBtn"><span class="btn-led"></span>Ø Phase</button>
-      </div>
-    </div>
-
-    <!-- Audio Routing & Master Output -->
-    <div class="routing-bar">
-      <div class="field-group">
-        <label class="field-label" for="inputSelect">Main Input Source</label>
-        <select id="inputSelect">
-          <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
-        </select>
-      </div>
-      <div class="field-group">
-        <label class="field-label" for="outputSelect">Output Hardware / Virtual Sink</label>
-        <select id="outputSelect">
-          <option value="default">Default System Output</option>
-        </select>
-      </div>
-      <div class="field-group">
-        <label class="field-label" for="outChannelMode">Output Channel Mode</label>
-        <select id="outChannelMode">
-          <option value="stereo">Stereo L/R</option>
-          <option value="mono">Sum Mono (L+R)</option>
-          <option value="left">Left Only -> Dual</option>
-          <option value="right">Right Only -> Dual</option>
-        </select>
-      </div>
-      <div class="knob-bank">
-        <div class="knob-unit">
-          <div class="knob-dial" id="preGainKnob"><div class="knob-cap" id="preGainCap"></div></div>
-          <span class="knob-label">Pre Gain</span>
-          <span class="knob-val" id="preGainVal">+0.0 dB</span>
+    <!-- Header 3 Kolom: Kiri (Engine/Utility) | Tengah (Logo Bingkai) | Kanan (Routing & Master) -->
+    <div class="header-rack-grid">
+      <!-- Kolom Kiri: Audio Engine & Utility Controls -->
+      <div class="header-side-box">
+        <div class="brand-group">
+          <span class="brand-title">DSP ENGINE &amp; SYSTEM</span>
+          <span class="badge-sr" id="srBadge">48.0 kHz</span>
         </div>
-        <div class="knob-unit">
-          <div class="knob-dial" id="masterGainKnob"><div class="knob-cap" id="masterGainCap"></div></div>
-          <span class="knob-label">Master Out</span>
-          <span class="knob-val" id="masterGainVal">+0.0 dB</span>
+        <div class="btn-row">
+          <button class="hw-btn" id="engineBtn"><span class="btn-led"></span>Audio Engine</button>
+          <button class="hw-btn" id="captureTabBtn"><span class="btn-led"></span>Capture Tab</button>
+          <button class="hw-btn" id="refreshDevicesBtn">Refresh I/O</button>
+          <button class="hw-btn" id="testToneBtn"><span class="btn-led"></span>1kHz Tone</button>
+          <button class="hw-btn active-amber" id="limiterBtn"><span class="btn-led"></span>Limiter</button>
+          <button class="hw-btn" id="phaseBtn"><span class="btn-led"></span>Ø Phase</button>
+        </div>
+      </div>
+
+      <!-- Kolom Tengah: Logo Bingkai Emas BINTORO AUDIO -->
+      <div class="bintoro-framed-logo">
+        <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO - Cawet PRO" />
+      </div>
+
+      <!-- Kolom Kanan: Audio Routing Matrix & Gain -->
+      <div class="header-side-box">
+        <div class="routing-compact-grid">
+          <div class="field-group">
+            <label class="field-label" for="inputSelect">Main Input Source</label>
+            <select id="inputSelect">
+              <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="outputSelect">Output Hardware / Virtual Sink</label>
+            <select id="outputSelect">
+              <option value="default">Default System Output</option>
+            </select>
+          </div>
+        </div>
+        <div class="routing-bottom-row">
+          <div class="field-group">
+            <label class="field-label" for="outChannelMode">Output Channel Mode</label>
+            <select id="outChannelMode">
+              <option value="stereo">Stereo L/R</option>
+              <option value="mono">Sum Mono (L+R)</option>
+              <option value="left">Left Only -&gt; Dual</option>
+              <option value="right">Right Only -&gt; Dual</option>
+            </select>
+          </div>
+          <div class="knob-bank">
+            <div class="knob-unit">
+              <div class="knob-dial" id="preGainKnob"><div class="knob-cap" id="preGainCap"></div></div>
+              <span class="knob-label">Pre Gain</span>
+              <span class="knob-val" id="preGainVal">+0.0 dB</span>
+            </div>
+            <div class="knob-unit">
+              <div class="knob-dial" id="masterGainKnob"><div class="knob-cap" id="masterGainCap"></div></div>
+              <span class="knob-label">Master Out</span>
+              <span class="knob-val" id="masterGainVal">+0.0 dB</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -865,7 +896,7 @@
       <div class="module-header">
         <div>
           <div class="module-title">32-Band Constant-Q &amp; Parametric Equalizer Bank</div>
-          <div class="module-sub">ISO 1/3-Octave 16 Hz – 20 kHz • Illuminated FBQ Caps &amp; Per-Channel Gain Trim</div>
+          <div class="module-sub">ISO 1/3-Octave 16 Hz – 20 kHz • Illuminated FBQ Fader Caps &amp; Per-Channel Gain Trim</div>
         </div>
         <div class="btn-row">
           <button class="hw-btn active-red" id="fbqBtn"><span class="btn-led"></span>FBQ</button>
