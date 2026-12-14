@@ -860,6 +860,12 @@
       border-color: rgba(255, 157, 0, 0.45);
     }
 
+    .fader-strip.band-muted .fader-track-box,
+    .fader-strip.band-muted .freq-plate,
+    .fader-strip.band-muted .band-gain-knob {
+      opacity: 0.42;
+    }
+
     .fader-track-box {
       position: relative;
       height: 158px;
@@ -980,13 +986,14 @@
       }
     }
 
-    /* Mini Rotary Gain Trim di bawah tiap channel frekuensi 32-Band */
+    /* Mini Rotary Gain Trim + Tombol Mute di bawah tiap channel frekuensi 32-Band */
     .band-gain-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       margin-top: 6px;
       gap: 2px;
+      width: 100%;
     }
 
     .band-gain-knob {
@@ -1020,6 +1027,38 @@
       font-family: monospace;
       font-variant-numeric: tabular-nums;
       color: var(--silkscreen, #9ca3af);
+    }
+
+    .band-mute-btn {
+      margin-top: 3px;
+      width: 26px;
+      height: 15px;
+      padding: 0;
+      background: linear-gradient(180deg, #2b303a 0%, #171a20 100%);
+      border: 1px solid #090a0c;
+      border-top-color: #464d5c;
+      border-radius: 2.5px;
+      color: #9ca3af;
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .band-mute-btn:active {
+      transform: translateY(1px);
+    }
+
+    .band-mute-btn.active {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      border-color: #450a0a;
+      border-top-color: #f87171;
+      color: #ffffff;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
     }
   </style>
 </head>
@@ -1123,7 +1162,7 @@
           </div>
         </div>
 
-        <!-- PRESET MEMORY BANK (DITUKAR DARI BAWAH KE ATAS KANAN) -->
+        <!-- PRESET MEMORY BANK -->
         <div class="panel-bay">
           <div class="bay-label"><span>Preset Memory Bank</span></div>
           <select id="presetSelect" style="margin-bottom: 6px;">
@@ -1161,7 +1200,7 @@
         </div>
         <div class="mic-row-controls">
           <div class="mic-preamp-pot-wrap">
-            <div class="pot-dial preamp-amber" id="mic1GainKnob" title="Potensio Preamp Gain (-12 dB s/d +36 dB, klik ganda reset 0 dB)">
+            <div class="pot-dial preamp-amber" id="mic1GainKnob" title="Potensio Preamp Gain (-24 dB s/d +24 dB, 0 dB di jam 12)">
               <div class="pot-cap amber-line" id="mic1GainCap"></div>
             </div>
             <div class="mic-preamp-pot-info">
@@ -1280,7 +1319,7 @@
         </div>
         <div class="mic-row-controls">
           <div class="mic-preamp-pot-wrap">
-            <div class="pot-dial preamp-amber" id="mic2GainKnob" title="Potensio Preamp Gain (-12 dB s/d +36 dB, klik ganda reset 0 dB)">
+            <div class="pot-dial preamp-amber" id="mic2GainKnob" title="Potensio Preamp Gain (-24 dB s/d +24 dB, 0 dB di jam 12)">
               <div class="pot-cap amber-line" id="mic2GainCap"></div>
             </div>
             <div class="mic-preamp-pot-info">
@@ -1487,7 +1526,7 @@
     <div class="rack-topbar-flex">
       <div class="model-title">
         <h1>32-BAND CONSTANT-Q &amp; PARAMETRIC EQUALIZER BANK</h1>
-        <span>ISO 1/3-Octave 16 Hz – 20 kHz &bull; Illuminated FBQ Fader Caps</span>
+        <span>ISO 1/3-Octave 16 Hz – 20 kHz &bull; Illuminated FBQ Fader Caps &bull; Per-Channel Gain &amp; Mute</span>
       </div>
       <div style="display: flex; gap: 6px; flex-wrap: wrap;">
         <button id="abBtn" class="hw-btn"><span class="btn-led"></span>Compare A/B</button>
@@ -1553,7 +1592,7 @@
         </div>
       </div>
 
-      <!-- PROCESSOR SWITCHES (DITUKAR DARI ATAS KE BAWAH KANAN) -->
+      <!-- PROCESSOR SWITCHES -->
       <div class="panel-bay">
         <div class="bay-label"><span>Processor Switches</span></div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
