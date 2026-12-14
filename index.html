@@ -103,18 +103,7 @@
     .screw.tr { top: 10px; right: 3px; }
     .screw.br { bottom: 10px; right: 3px; }
 
-    /* SILKSCREEN HEADER & NAMEPLATE + LOGO PRESISI DI TENGAH */
-    .rack-topbar {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-      border-bottom: 1px solid #101215;
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-
+    /* SILKSCREEN TOPBAR RINGKAS */
     .rack-topbar-flex {
       display: flex;
       justify-content: space-between;
@@ -123,92 +112,14 @@
       gap: 10px;
       border-bottom: 1px solid #101215;
       box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
-      padding-bottom: 10px;
+      padding-bottom: 9px;
       margin-bottom: 12px;
     }
 
-    @media (max-width: 780px) {
-      .rack-topbar {
-        grid-template-columns: 1fr;
-        justify-items: center;
-      }
-    }
-
-    .brand-stack {
-      justify-self: start;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      background: linear-gradient(180deg, #ffae00 0%, #d97706 100%);
-      color: #111;
-      padding: 5px 12px;
-      border-radius: 3px;
-      border: 1px solid #ffd166;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-      line-height: 1.05;
-    }
-
-    .brand-main {
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      color: #111;
-      text-transform: uppercase;
-    }
-
-    .brand-sub {
-      font-size: 9.5px;
+    .model-title h1 {
+      font-size: 14px;
       font-weight: 800;
       letter-spacing: 1.4px;
-      color: #1c1917;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    /* BINGKAI LOGO BINTORO PRESISI DI TENGAH */
-    .bintoro-center-badge {
-      justify-self: center;
-      position: relative;
-      width: 245px;
-      height: 86px;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 1.5px solid #d4af37;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85), inset 0 0 0 1px #3b2d12;
-      background: #0b0c0e;
-    }
-
-    .bintoro-center-badge img {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 50%;
-      transform: translate(-50%, -50%) scale(1.92);
-      display: block;
-    }
-
-    .topbar-right-controls {
-      justify-self: end;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    @media (max-width: 780px) {
-      .brand-stack,
-      .topbar-right-controls {
-        justify-self: center;
-      }
-    }
-
-    .model-title h1 {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
       color: #f3f4f6;
       text-shadow: 0 -1px 0 #000;
     }
@@ -336,11 +247,49 @@
       gap: 6px;
     }
 
-    .grid-io {
+    /* AREA ATAS 3 KOLOM: KIRI (FITUR INPUT & GAIN) | TENGAH (LOGO BESAR PRESISI) | KANAN (FITUR OUTPUT & SWITCHES) */
+    .hero-deck-grid {
       display: grid;
-      grid-template-columns: 1.4fr 1.4fr 0.9fr 1.1fr;
-      gap: 10px;
+      grid-template-columns: 1fr minmax(290px, 370px) 1fr;
+      gap: 12px;
       align-items: stretch;
+    }
+
+    .side-feature-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* KOTAK LOGO BESAR PRESISI DI TENGAH */
+    .bintoro-hero-center {
+      position: relative;
+      width: 100%;
+      min-height: 195px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 2px solid #d4af37;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.9),
+        inset 0 0 0 1.5px #3b2d12,
+        0 0 14px rgba(212, 175, 55, 0.18);
+      background: #090a0c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bintoro-hero-center img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 50%;
+      transform: translate(-50%, -50%) scale(1.88);
+      display: block;
     }
 
     .grid-mic-preamp {
@@ -357,8 +306,16 @@
       margin-top: 10px;
     }
 
-    @media (max-width: 960px) {
-      .grid-io,
+    @media (max-width: 980px) {
+      .hero-deck-grid {
+        grid-template-columns: 1fr;
+      }
+      .bintoro-hero-center {
+        max-width: 400px;
+        min-height: 185px;
+        margin: 0 auto;
+        order: -1;
+      }
       .grid-mic-preamp,
       .grid-dyn {
         grid-template-columns: 1fr;
@@ -692,7 +649,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 4px 0;
+      padding: 2px 0;
     }
 
     .knob-unit {
@@ -700,13 +657,13 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      min-width: 62px;
+      min-width: 58px;
     }
 
     .knob-dial {
       position: relative;
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: conic-gradient(from 220deg, #3b404a 0deg, #1b1e24 90deg, #3b404a 180deg, #16181d 270deg, #3b404a 360deg);
       border: 2px solid #090a0c;
@@ -719,8 +676,8 @@
     }
 
     .knob-cap {
-      width: 32px;
-      height: 32px;
+      width: 29px;
+      height: 29px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #373c46 0%, #15171c 85%);
       border: 1px solid #0b0c0e;
@@ -732,11 +689,11 @@
     .knob-cap::after {
       content: "";
       position: absolute;
-      top: 3px;
+      top: 2.5px;
       left: 50%;
       transform: translateX(-50%);
       width: 2.5px;
-      height: 9px;
+      height: 8px;
       background: var(--behringer-amber);
       border-radius: 2px;
       box-shadow: 0 0 4px var(--behringer-amber);
@@ -747,7 +704,7 @@
       font-size: 8.5px;
       font-weight: 800;
       color: var(--silkscreen);
-      margin-top: 5px;
+      margin-top: 4px;
       letter-spacing: 0.4px;
     }
 
@@ -1055,118 +1012,118 @@
   </style>
 </head>
 <body>
-  <!-- UPPER 19-INCH RACK: I/O ROUTING, DUAL MIC PREAMP + FADER PER FREKUENSI & POTENSIO, GATE/COMPRESSOR, METER BRIDGE -->
+  <!-- UPPER 19-INCH RACK: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR BINTORO PRESISI) | KANAN (OUTPUT & SWITCHES) -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
     <div class="screw bl"></div>
     <div class="screw br"></div>
 
-    <div class="rack-topbar">
-      <!-- KIRI: NAMEPLATE BINTORO / CAWET AUDIO -->
-      <div class="brand-stack">
-        <div class="brand-main">BINTORO</div>
-        <div class="brand-sub">CAWET AUDIO</div>
+    <div class="rack-topbar-flex">
+      <div class="model-title">
+        <h1>BINTORO / CAWET AUDIO — MASTER DSP CONSOLE</h1>
+        <span>32-Band Constant-Q Graphic EQ &bull; Dual Studio Preamp &bull; OTG Matrix</span>
       </div>
-
-      <!-- TENGAH: LOGO BINGKAI EMAS PRESISI -->
-      <div class="bintoro-center-badge">
-        <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO - Cawet PRO" />
-      </div>
-
-      <!-- KANAN: SAMPLE RATE & POWER / DSP -->
-      <div class="topbar-right-controls">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
         <span id="srBadge" style="background:#080a0c; border:1px solid #2e3440; color:var(--cyan-vfd); font-size:11px; font-weight:800; padding:6px 10px; border-radius:4px;">48.0 kHz</span>
         <button id="engineBtn" class="power-switch"><span class="jewel"></span>POWER / DSP</button>
       </div>
     </div>
 
-    <div class="grid-io">
-      <!-- INPUT ROUTING (MIC, USB OTG & BROWSER TAB AUDIO) -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <span>Input Routing (Audio In)</span>
-          <div style="display:flex; gap:4px;">
-            <button id="captureTabBtn" class="hw-btn active-amber" style="padding: 3px 7px; font-size: 9px;">Capture Tab</button>
-            <button id="refreshDevicesBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Scan I/O</button>
+    <!-- DECK UTAMA 3 KOLOM: KIRI FITUR INPUT & GAIN | TENGAH LOGO BESAR PRESISI | KANAN FITUR OUTPUT & PROCESSOR -->
+    <div class="hero-deck-grid">
+      <!-- KOLOM KIRI: INPUT ROUTING + INPUT/OUTPUT TRIM -->
+      <div class="side-feature-col">
+        <div class="panel-bay">
+          <div class="bay-label">
+            <span>Input Routing (Audio In)</span>
+            <div style="display:flex; gap:4px;">
+              <button id="captureTabBtn" class="hw-btn active-amber" style="padding: 3px 7px; font-size: 9px;">Capture Tab</button>
+              <button id="refreshDevicesBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Scan I/O</button>
+            </div>
           </div>
-        </div>
-        <select id="inputSelect" style="margin-bottom: 6px;">
-          <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
-          <option value="default">Default Mic / Audio Input</option>
-          <option value="virtual-in-1-2">VIRTUAL REC 1/2 (Studio 4 PRO OTG)</option>
-          <option value="virtual-in-3-4">VIRTUAL REC 3/4 (Studio 4 PRO OTG)</option>
-          <option value="virtual-in-5-6">VIRTUAL REC 5/6 (Studio 4 PRO OTG)</option>
-          <option value="virtual-in-7-8">VIRTUAL REC 7/8 (Studio 4 PRO OTG)</option>
-          <option value="virtual-in-9-10">VIRTUAL REC 9/10 (Studio 4 PRO OTG)</option>
-          <option value="virtual-in-11-12">VIRTUAL REC 11/12 (Studio 4 PRO OTG)</option>
-          <option value="analog-in-1-2">Analog In 1/2 (Studio 4 PRO OTG)</option>
-          <option value="analog-in-3-4">Analog In 3/4 (Studio 4 PRO OTG)</option>
-        </select>
-        <select id="channelMode">
-          <option value="stereo">Stereo (L + R)</option>
-          <option value="mono">Mono Sum</option>
-        </select>
-      </div>
-
-      <!-- OUTPUT ROUTING (PLAYBACK 1/2 SAMPAI PLAYBACK 11/12) -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <span>Output Routing (Audio Out)</span>
-          <button id="testToneBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Test Out</button>
-        </div>
-        <select id="outputSelect" style="margin-bottom: 6px;">
-          <option value="default">Default System Out (Speaker / Jack)</option>
-          <option value="playback-1-2">PLAYBACK 1/2 (Studio 4 PRO OTG)</option>
-          <option value="playback-3-4">PLAYBACK 3/4 (Studio 4 PRO OTG)</option>
-          <option value="playback-5-6">PLAYBACK 5/6 (Studio 4 PRO OTG)</option>
-          <option value="playback-7-8">PLAYBACK 7/8 (Studio 4 PRO OTG)</option>
-          <option value="playback-9-10">PLAYBACK 9/10 (Studio 4 PRO OTG)</option>
-          <option value="playback-11-12">PLAYBACK 11/12 (Studio 4 PRO OTG)</option>
-          <option value="analog-out-1-2">Analog Out 1/2 (Studio 4 PRO OTG)</option>
-          <option value="analog-out-3-4">Analog Out 3/4 (Studio 4 PRO OTG)</option>
-        </select>
-        <div style="display: flex; gap: 6px; align-items: center;">
-          <select id="outChannelMode" style="flex: 1;">
-            <option value="stereo">Stereo Out (L + R)</option>
-            <option value="mono">Mono Sum Out</option>
-            <option value="left">Left Only (Ch 1)</option>
-            <option value="right">Right Only (Ch 2)</option>
+          <select id="inputSelect" style="margin-bottom: 6px;">
+            <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
+            <option value="default">Default Mic / Audio Input</option>
+            <option value="virtual-in-1-2">VIRTUAL REC 1/2 (Studio 4 PRO OTG)</option>
+            <option value="virtual-in-3-4">VIRTUAL REC 3/4 (Studio 4 PRO OTG)</option>
+            <option value="virtual-in-5-6">VIRTUAL REC 5/6 (Studio 4 PRO OTG)</option>
+            <option value="virtual-in-7-8">VIRTUAL REC 7/8 (Studio 4 PRO OTG)</option>
+            <option value="virtual-in-9-10">VIRTUAL REC 9/10 (Studio 4 PRO OTG)</option>
+            <option value="virtual-in-11-12">VIRTUAL REC 11/12 (Studio 4 PRO OTG)</option>
+            <option value="analog-in-1-2">Analog In 1/2 (Studio 4 PRO OTG)</option>
+            <option value="analog-in-3-4">Analog In 3/4 (Studio 4 PRO OTG)</option>
           </select>
-          <button id="phaseBtn" class="hw-btn" style="padding: 6px 9px;"><span class="btn-led"></span>Ø</button>
-          <button id="limiterBtn" class="hw-btn active-amber" style="padding: 6px 9px;"><span class="btn-led"></span>Lim</button>
+          <select id="channelMode">
+            <option value="stereo">Stereo (L + R)</option>
+            <option value="mono">Mono Sum</option>
+          </select>
+        </div>
+
+        <div class="panel-bay">
+          <div class="bay-label"><span>Input / Output Master Trim</span></div>
+          <div class="knob-row">
+            <div class="knob-unit">
+              <div class="knob-dial" id="preGainKnob">
+                <div class="knob-cap" id="preGainCap"></div>
+              </div>
+              <div class="knob-title">IN GAIN</div>
+              <div class="knob-val" id="preGainVal">0.0 dB</div>
+            </div>
+            <div class="knob-unit">
+              <div class="knob-dial" id="masterGainKnob">
+                <div class="knob-cap" id="masterGainCap"></div>
+              </div>
+              <div class="knob-title">OUT LEVEL</div>
+              <div class="knob-val" id="masterGainVal">0.0 dB</div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- ANALOG GAIN KNOBS -->
-      <div class="panel-bay">
-        <div class="bay-label"><span>Input / Output Trim</span></div>
-        <div class="knob-row">
-          <div class="knob-unit">
-            <div class="knob-dial" id="preGainKnob">
-              <div class="knob-cap" id="preGainCap"></div>
-            </div>
-            <div class="knob-title">IN GAIN</div>
-            <div class="knob-val" id="preGainVal">0.0 dB</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="masterGainKnob">
-              <div class="knob-cap" id="masterGainCap"></div>
-            </div>
-            <div class="knob-title">OUT LEVEL</div>
-            <div class="knob-val" id="masterGainVal">0.0 dB</div>
-          </div>
-        </div>
+      <!-- KOLOM TENGAH: BINGKAI LOGO BINTORO DIPERBESAR & PRESISI DI TENGAH -->
+      <div class="bintoro-hero-center">
+        <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO - Cawet PRO" />
       </div>
 
-      <!-- HARDWARE SWITCHES -->
-      <div class="panel-bay">
-        <div class="bay-label"><span>Processor Switches</span></div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-          <button id="fbqBtn" class="hw-btn active-red"><span class="btn-led"></span>FBQ Detect</button>
-          <button id="rangeBtn" class="hw-btn"><span class="btn-led"></span>±6 / ±12dB</button>
-          <button id="rtaBtn" class="hw-btn active-green"><span class="btn-led"></span>RTA Display</button>
-          <button id="peakHoldBtn" class="hw-btn"><span class="btn-led"></span>Peak Hold</button>
+      <!-- KOLOM KANAN: OUTPUT ROUTING + PROCESSOR SWITCHES -->
+      <div class="side-feature-col">
+        <div class="panel-bay">
+          <div class="bay-label">
+            <span>Output Routing (Audio Out)</span>
+            <button id="testToneBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Test Out</button>
+          </div>
+          <select id="outputSelect" style="margin-bottom: 6px;">
+            <option value="default">Default System Out (Speaker / Jack)</option>
+            <option value="playback-1-2">PLAYBACK 1/2 (Studio 4 PRO OTG)</option>
+            <option value="playback-3-4">PLAYBACK 3/4 (Studio 4 PRO OTG)</option>
+            <option value="playback-5-6">PLAYBACK 5/6 (Studio 4 PRO OTG)</option>
+            <option value="playback-7-8">PLAYBACK 7/8 (Studio 4 PRO OTG)</option>
+            <option value="playback-9-10">PLAYBACK 9/10 (Studio 4 PRO OTG)</option>
+            <option value="playback-11-12">PLAYBACK 11/12 (Studio 4 PRO OTG)</option>
+            <option value="analog-out-1-2">Analog Out 1/2 (Studio 4 PRO OTG)</option>
+            <option value="analog-out-3-4">Analog Out 3/4 (Studio 4 PRO OTG)</option>
+          </select>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <select id="outChannelMode" style="flex: 1;">
+              <option value="stereo">Stereo Out (L + R)</option>
+              <option value="mono">Mono Sum Out</option>
+              <option value="left">Left Only (Ch 1)</option>
+              <option value="right">Right Only (Ch 2)</option>
+            </select>
+            <button id="phaseBtn" class="hw-btn" style="padding: 6px 9px;"><span class="btn-led"></span>Ø</button>
+            <button id="limiterBtn" class="hw-btn active-amber" style="padding: 6px 9px;"><span class="btn-led"></span>Lim</button>
+          </div>
+        </div>
+
+        <div class="panel-bay">
+          <div class="bay-label"><span>Processor Switches</span></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <button id="fbqBtn" class="hw-btn active-red"><span class="btn-led"></span>FBQ Detect</button>
+            <button id="rangeBtn" class="hw-btn"><span class="btn-led"></span>±6 / ±12dB</button>
+            <button id="rtaBtn" class="hw-btn active-green"><span class="btn-led"></span>RTA Display</button>
+            <button id="peakHoldBtn" class="hw-btn"><span class="btn-led"></span>Peak Hold</button>
+          </div>
         </div>
       </div>
     </div>
