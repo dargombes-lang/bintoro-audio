@@ -74,7 +74,6 @@
   let compMakeupDb = 0;
   let masterGainDb = 0;
 
-  // Setiap band kini menyimpan gain (fader), trimGain (knob per channel), dan q
   const createDefaultBands = () =>
     ISO_FREQS.map((freq) => ({ freq, gain: 0, trimGain: 0, q: 4.32 }));
 
