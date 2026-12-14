@@ -74,6 +74,10 @@
   let compMakeupDb = 0;
   let masterGainDb = 0;
 
+  // Logo LED Rhythm Mode: 0 = SPECTRUM, 1 = STROBE PULSE, 2 = OFF
+  let logoLedMode = 0;
+  const LOGO_LED_MODES = ["LED: SPECTRUM", "LED: PULSE", "LED: OFF"];
+
   const createDefaultBands = () =>
     ISO_FREQS.map((freq) => ({
       freq,
@@ -204,6 +208,117 @@
         box.appendChild(seg);
       }
     });
+
+    // Bangun 24 LED atas & 24 LED bawah serta 12 LED samping kiri/kanan pada bingkai Logo
+    ["logoLedTop", "logoLedBottom"].forEach((id) => {
+      const strip = el(id);
+      if (!strip) return;
+      strip.innerHTML = "";
+      for (let i = 0; i < 24; i++) {
+        const dot = document.createElement("div");
+        dot.className = "logo-led-dot";
+        strip.appendChild(dot);
+      }
+    });
+
+    ["logoLedLeft", "logoLedRight"].forEach((id) => {
+      const vu = el(id);
+      if (!vu) return;
+      vu.innerHTML = "";
+      for (let i = 0; i < 12; i++) {
+        const seg = document.createElement("div");
+        seg.className = "logo-side-seg";
+        vu.appendChild(seg);
+      }
+    });
+  }
+
+  function updateLogoRhythmLeds(outDb) {
+    const frame = el("logoLedFrame");
+    const topStrip = el("logoLedTop");
+    const botStrip = el("logoLedBottom");
+    const leftVu = el("logoLedLeft");
+    const rightVu = el("logoLedRight");
+    if (!frame || !topStrip || !botStrip || !leftVu || !rightVu) return;
+
+    if (logoLedMode === 2 || !engineRunning) {
+      frame.style.setProperty("--beat-glow", "0");
+      frame.style.borderColor = "#d4af37";
+      for (let i = 0; i < 24; i++) {
+        topStrip.children[i].className = "logo-led-dot";
+        botStrip.children[i].className = "logo-led-dot";
+      }
+      for (let i = 0; i < 12; i++) {
+        leftVu.children[i].className = "logo-side-seg";
+        rightVu.children[i].className = "logo-side-seg";
+      }
+      return;
+    }
+
+    // Hitung energi bass (band 0..6: 16Hz - 63Hz) & mid-high untuk irama beat
+    let bassEnergy = 0;
+    for (let i = 0; i < 7; i++) {
+      bassEnergy += clamp((smoothRtaBins[i] + 82) / 68, 0, 1);
+    }
+    bassEnergy /= 7;
+    const levelNorm = clamp((outDb + 54) / 50, 0, 1);
+    const beatIntensity = clamp(Math.pow(bassEnergy, 1.35) * 0.75 + levelNorm * 0.45, 0, 1);
+
+    frame.style.setProperty("--beat-glow", beatIntensity.toFixed(3));
+    frame.style.borderColor =
+      beatIntensity > 0.78 ? "#ff4d2e" : beatIntensity > 0.45 ? "#ffae19" : "#d4af37";
+
+    // Side VU (12 segmen kiri & kanan) mengikuti level output + hentakan bass
+    const activeSide = Math.round(beatIntensity * 12);
+    for (let i = 0; i < 12; i++) {
+      const cls =
+        i < activeSide
+          ? i >= 9
+            ? "logo-side-seg lit-red"
+            : "logo-side-seg lit-gold"
+          : "logo-side-seg";
+      leftVu.children[i].className = cls;
+      rightVu.children[i].className = cls;
+    }
+
+    if (logoLedMode === 0) {
+      // MODE 0: SPECTRUM CROWN (24 LED menyebar simetris dari tengah ke pinggir mengikuti 12 pita frekuensi)
+      for (let half = 0; half < 12; half++) {
+        const bandIdx = Math.min(31, Math.floor((half / 12) * 32));
+        const bNorm = clamp((smoothRtaBins[bandIdx] + 84) / 70, 0, 1);
+        const lit = bNorm > 0.22;
+        let colorCls = "logo-led-dot";
+        if (lit) {
+          if (bNorm > 0.82) colorCls += " lit-red";
+          else if (bNorm > 0.6) colorCls += " lit-amber";
+          else if (bNorm > 0.4) colorCls += " lit-green";
+          else colorCls += " lit-cyan";
+        }
+        const leftIdx = 11 - half;
+        const rightIdx = 12 + half;
+        topStrip.children[leftIdx].className = colorCls;
+        topStrip.children[rightIdx].className = colorCls;
+        botStrip.children[leftIdx].className = colorCls;
+        botStrip.children[rightIdx].className = colorCls;
+      }
+    } else {
+      // MODE 1: PULSE WAVE (Gelombang simetris dari tengah ke tepi sesuai beat bass)
+      const spread = Math.round(beatIntensity * 12);
+      for (let half = 0; half < 12; half++) {
+        let colorCls = "logo-led-dot";
+        if (half < spread) {
+          if (half >= 9) colorCls += " lit-red";
+          else if (half >= 6) colorCls += " lit-amber";
+          else colorCls += " lit-cyan";
+        }
+        const leftIdx = 11 - half;
+        const rightIdx = 12 + half;
+        topStrip.children[leftIdx].className = colorCls;
+        topStrip.children[rightIdx].className = colorCls;
+        botStrip.children[leftIdx].className = colorCls;
+        botStrip.children[rightIdx].className = colorCls;
+      }
+    }
   }
 
   function updateLedBar(containerId, dbVal) {
@@ -547,7 +662,6 @@
     bindRotaryKnob("compAttackKnob", () => compAttackMs, setCompAttack, 1, 100, 1, 10);
     makeValueEditable("compAttackVal", () => compAttackMs, setCompAttack);
 
-    // MAKEUP COMPRESSOR: -18 dB s/d +18 dB (0.0 dB tepat di arah jarum jam 12)
     const setCompMakeup = (v) => {
       compMakeupDb = clamp(Number(v.toFixed(1)), -18, 18);
       if (el("compMakeupVal"))
@@ -558,7 +672,6 @@
     bindRotaryKnob("compMakeupKnob", () => compMakeupDb, setCompMakeup, -18, 18, 0.5, 0);
     makeValueEditable("compMakeupVal", () => compMakeupDb, setCompMakeup);
 
-    // OUT LEVEL: -18 dB s/d +18 dB (0.0 dB tepat di arah jarum jam 12)
     const setMasterGain = (v) => {
       masterGainDb = clamp(Number(v.toFixed(1)), -18, 18);
       if (el("masterGainVal"))
@@ -951,6 +1064,7 @@
   const inTimeData = new Float32Array(2048);
   const outTimeData = new Float32Array(2048);
   let rtaFreqData = null;
+  let lastOutDb = -100;
 
   function computeRmsDb(buf) {
     let sum = 0;
@@ -967,6 +1081,7 @@
       outAnalyser.getFloatTimeDomainData(outTimeData);
       const inDb = computeRmsDb(inTimeData);
       const outDb = computeRmsDb(outTimeData);
+      lastOutDb = outDb;
       updateLedBar("inLedSegments", inDb);
       updateLedBar("outLedSegments", outDb);
 
@@ -1006,6 +1121,7 @@
       }
     }
     drawEqAndRta();
+    updateLogoRhythmLeds(lastOutDb);
     requestAnimationFrame(processMeterAndGate);
   }
 
@@ -1650,6 +1766,15 @@
   });
 
   // Main Button Event Bindings
+  if (el("logoLedModeBtn")) {
+    el("logoLedModeBtn").onclick = (e) => {
+      e.stopPropagation();
+      logoLedMode = (logoLedMode + 1) % LOGO_LED_MODES.length;
+      e.currentTarget.textContent = LOGO_LED_MODES[logoLedMode];
+      updateLogoRhythmLeds(lastOutDb);
+    };
+  }
+
   if (el("engineBtn")) {
     el("engineBtn").onclick = async () => {
       await ensureAudioEngine();
