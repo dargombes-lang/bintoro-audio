@@ -75,13 +75,7 @@
   let masterGainDb = 0;
 
   const createDefaultBands = () =>
-    ISO_FREQS.map((freq) => ({
-      freq,
-      gain: 0,
-      trimGain: 0,
-      muted: false,
-      q: 4.32,
-    }));
+    ISO_FREQS.map((freq) => ({ freq, gain: 0, trimGain: 0, q: 4.32 }));
 
   let bands = createDefaultBands();
   let slotABands = createDefaultBands();
@@ -211,10 +205,10 @@
       plate.className = "freq-plate";
       plate.textContent = FREQ_LABELS[idx];
 
-      // Knob Gain Trim + Tombol Mute di bawah tiap channel 32-Band Equalizer
+      // Pengatur Gain Trim (-12 dB s/d +12 dB) di setiap channel frekuensi
       const gainWrap = document.createElement("div");
       gainWrap.className = "band-gain-wrap";
-      gainWrap.title = `Channel ${FREQ_LABELS[idx]} Gain Trim (Double-click reset 0 dB)`;
+      gainWrap.title = `Channel ${FREQ_LABELS[idx]} Gain Trim (Double-click reset)`;
 
       const gainKnob = document.createElement("div");
       gainKnob.className = "band-gain-knob";
@@ -225,24 +219,8 @@
       gainVal.id = `bandGainVal_${idx}`;
       gainVal.textContent = "0.0";
 
-      const muteBtn = document.createElement("button");
-      muteBtn.type = "button";
-      muteBtn.className = "band-mute-btn";
-      muteBtn.id = `bandMuteBtn_${idx}`;
-      muteBtn.textContent = "MUTE";
-      muteBtn.title = `Mute Channel ${FREQ_LABELS[idx]}`;
-      muteBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        bands[idx].muted = !bands[idx].muted;
-        selectBand(idx);
-        syncSingleFaderUI(idx);
-        applySingleBandDSP(idx);
-        drawEqAndRta();
-      });
-
       gainWrap.appendChild(gainKnob);
       gainWrap.appendChild(gainVal);
-      gainWrap.appendChild(muteBtn);
 
       trackBox.appendChild(slider);
       strip.appendChild(readout);
@@ -266,28 +244,19 @@
         0.1,
         0
       );
-
-      syncSingleFaderUI(idx);
     });
   }
 
   function syncSingleFaderUI(idx) {
     const g = bands[idx].gain;
     const trim = bands[idx].trimGain || 0;
-    const isMuted = Boolean(bands[idx].muted);
-    const strip = el(`faderStrip_${idx}`);
     const readout = el(`gainVal_${idx}`);
     const input = el(`faderInput_${idx}`);
     const gainKnob = el(`bandGainKnob_${idx}`);
     const gainVal = el(`bandGainVal_${idx}`);
-    const muteBtn = el(`bandMuteBtn_${idx}`);
 
-    if (strip) {
-      strip.classList.toggle("band-muted", isMuted);
-    }
     if (readout) {
-      readout.textContent = isMuted ? "MUTE" : (g > 0 ? "+" : "") + g.toFixed(1);
-      readout.style.color = isMuted ? "var(--fbq-red, #ef4444)" : "";
+      readout.textContent = (g > 0 ? "+" : "") + g.toFixed(1);
     }
     if (input) {
       input.min = String(-eqRange);
@@ -301,9 +270,6 @@
       gainVal.textContent = (trim > 0 ? "+" : "") + trim.toFixed(1);
       gainVal.style.color =
         trim !== 0 ? "var(--behringer-amber, #f59e0b)" : "var(--silkscreen, #9ca3af)";
-    }
-    if (muteBtn) {
-      muteBtn.classList.toggle("active", isMuted);
     }
   }
 
@@ -468,7 +434,6 @@
       },
       1, 100, 1, 10
     );
-    // MAKEUP COMPRESSOR: -18 dB s/d +18 dB (0.0 dB tepat di arah jarum jam 12)
     bindRotaryKnob(
       "compMakeupKnob",
       () => compMakeupDb,
@@ -476,12 +441,11 @@
         compMakeupDb = v;
         if (el("compMakeupVal"))
           el("compMakeupVal").textContent = `${v >= 0 ? "+" : ""}${v.toFixed(1)} dB`;
-        updateKnobAngle("compMakeupCap", v, -18, 18);
+        updateKnobAngle("compMakeupCap", v, -12, 24);
         applyAllFiltersToDSP();
       },
-      -18, 18, 0.5, 0
+      -12, 24, 0.5, 0
     );
-    // OUT LEVEL: -18 dB s/d +18 dB (0.0 dB tepat di arah jarum jam 12)
     bindRotaryKnob(
       "masterGainKnob",
       () => masterGainDb,
@@ -489,10 +453,10 @@
         masterGainDb = v;
         if (el("masterGainVal"))
           el("masterGainVal").textContent = `${v >= 0 ? "+" : ""}${v.toFixed(1)} dB`;
-        updateKnobAngle("masterGainCap", v, -18, 18);
+        updateKnobAngle("masterGainCap", v, -24, 12);
         applyAllFiltersToDSP();
       },
-      -18, 18, 0.5, 0
+      -24, 12, 0.5, 0
     );
     bindRotaryKnob(
       "hpfKnob",
@@ -552,8 +516,8 @@
     updateKnobAngle("compThreshCap", compThreshDb, -50, 0);
     updateKnobAngle("compRatioCap", compRatioVal, 1, 20);
     updateKnobAngle("compAttackCap", compAttackMs, 1, 100);
-    updateKnobAngle("compMakeupCap", compMakeupDb, -18, 18);
-    updateKnobAngle("masterGainCap", masterGainDb, -18, 18);
+    updateKnobAngle("compMakeupCap", compMakeupDb, -12, 24);
+    updateKnobAngle("masterGainCap", masterGainDb, -24, 12);
     updateKnobAngle("hpfCap", hpfFreq, 20, 400);
     updateKnobAngle("lpfCap", lpfFreq, 2000, 20000);
     updateKnobAngle("qCap", bands[selectedBand].q, 0.7, 12.0);
@@ -673,7 +637,6 @@
     const band = bands[idx];
     const fineFactor = 1 + fineTrimPct / 100;
     const totalBandGain = band.gain + (band.trimGain || 0);
-    const active = !eqBypassed && !band.muted;
 
     eqFilters[idx].frequency.setTargetAtTime(
       clamp(band.freq * fineFactor, 12, 22000),
@@ -681,7 +644,7 @@
       0.015
     );
     eqFilters[idx].Q.setTargetAtTime(band.q, now, 0.015);
-    eqFilters[idx].gain.setTargetAtTime(active ? totalBandGain : 0, now, 0.015);
+    eqFilters[idx].gain.setTargetAtTime(eqBypassed ? 0 : totalBandGain, now, 0.015);
   }
 
   function applyAllFiltersToDSP() {
@@ -1051,6 +1014,7 @@
       }
     }
 
+    // Gambar kurva respons EQ (menggabungkan fader gain + trimGain per channel)
     ctx.beginPath();
     const steps = 280;
     for (let i = 0; i <= steps; i++) {
@@ -1060,7 +1024,6 @@
       if (!eqBypassed) {
         for (let b = 0; b < bands.length; b++) {
           const band = bands[b];
-          if (band.muted) continue;
           const combinedBandGain = band.gain + (band.trimGain || 0);
           if (Math.abs(combinedBandGain) < 0.05) continue;
           const octDiff = Math.log2(f / band.freq);
@@ -1121,7 +1084,6 @@
           freq: b.freq ?? ISO_FREQS[idx],
           gain: b.gain ?? 0,
           trimGain: b.trimGain ?? 0,
-          muted: Boolean(b.muted),
           q: b.q ?? 4.32,
         }));
         hpfFreq = saved[name].hpf ?? 20;
@@ -1171,7 +1133,7 @@
   }
 
   // =========================================================
-  // DUAL MONO MIC PREAMP (ULTRA-LOW LATENCY) + FADER & POTENSIO EQ -> OUT LEVEL
+  // DUAL MONO MIC PREAMP (ULTRA-LOW LATENCY) + ROTARY POTENTIO EQ -> OUT LEVEL
   // =========================================================
   const micState = {
     1: {
@@ -1232,7 +1194,7 @@
     const st = micState[ch];
     const valEl = el(`mic${ch}GainVal`);
     const effectiveDb = st.gainDb - (st.pad ? 20 : 0);
-    updateKnobAngle(`mic${ch}GainCap`, st.gainDb, -24, 24);
+    updateKnobAngle(`mic${ch}GainCap`, st.gainDb, -12, 36);
     if (valEl) {
       valEl.textContent = `${effectiveDb >= 0 ? "+" : ""}${effectiveDb.toFixed(1)} dB`;
     }
@@ -1274,12 +1236,10 @@
       const f = st[`${lower}Freq`];
       const q = st[`${lower}Q`];
 
-      const faderEl = el(`mic${ch}${bandKey}GainFader`);
-      if (faderEl) faderEl.value = String(g);
-
       if (el(`mic${ch}${bandKey}GainVal`)) {
         el(`mic${ch}${bandKey}GainVal`).textContent = `${g > 0 ? "+" : ""}${g.toFixed(1)} dB`;
       }
+      updateKnobAngle(`mic${ch}${bandKey}GainCap`, g, -15, 15);
 
       if (el(`mic${ch}${bandKey}FreqVal`)) {
         el(`mic${ch}${bandKey}FreqVal`).textContent =
@@ -1436,7 +1396,7 @@
         st.gainDb = v;
         updateMicPreampGain(ch);
       },
-      -24, 24, 0.5, 0
+      -12, 36, 0.5, 0
     );
 
     if (padBtn) {
@@ -1483,24 +1443,17 @@
       20, 300, 1, 80
     );
 
-    ["Low", "Mid", "High"].forEach((bandKey) => {
-      const lower = bandKey.toLowerCase();
-      const faderEl = el(`mic${ch}${bandKey}GainFader`);
-      if (faderEl) {
-        faderEl.addEventListener("input", (e) => {
-          st[`${lower}Gain`] = parseFloat(e.target.value);
-          syncMicPotentiometersUI(ch);
-          updateMicParametricDSP(ch);
-        });
-        faderEl.addEventListener("dblclick", () => {
-          st[`${lower}Gain`] = 0;
-          faderEl.value = "0";
-          syncMicPotentiometersUI(ch);
-          updateMicParametricDSP(ch);
-        });
-      }
-    });
-
+    // LOW POTENSIO
+    bindRotaryKnob(
+      `mic${ch}LowGainKnob`,
+      () => st.lowGain,
+      (v) => {
+        st.lowGain = v;
+        syncMicPotentiometersUI(ch);
+        updateMicParametricDSP(ch);
+      },
+      -15, 15, 0.5, 0
+    );
     bindRotaryKnob(
       `mic${ch}LowFreqKnob`,
       () => st.lowFreq,
@@ -1522,6 +1475,17 @@
       0.5, 6.0, 0.1, 1.2
     );
 
+    // MID POTENSIO
+    bindRotaryKnob(
+      `mic${ch}MidGainKnob`,
+      () => st.midGain,
+      (v) => {
+        st.midGain = v;
+        syncMicPotentiometersUI(ch);
+        updateMicParametricDSP(ch);
+      },
+      -15, 15, 0.5, 0
+    );
     bindRotaryKnob(
       `mic${ch}MidFreqKnob`,
       () => st.midFreq,
@@ -1543,6 +1507,17 @@
       0.5, 8.0, 0.1, 1.8
     );
 
+    // HIGH POTENSIO
+    bindRotaryKnob(
+      `mic${ch}HighGainKnob`,
+      () => st.highGain,
+      (v) => {
+        st.highGain = v;
+        syncMicPotentiometersUI(ch);
+        updateMicParametricDSP(ch);
+      },
+      -15, 15, 0.5, 0
+    );
     bindRotaryKnob(
       `mic${ch}HighFreqKnob`,
       () => st.highFreq,
@@ -1598,181 +1573,149 @@
   });
 
   // Main Button Event Bindings
-  if (el("engineBtn")) {
-    el("engineBtn").onclick = async () => {
-      await ensureAudioEngine();
-    };
-  }
-  if (el("captureTabBtn")) {
-    el("captureTabBtn").onclick = async () => {
-      el("inputSelect").value = "browser-audio";
-      await connectInputSource();
-    };
-  }
-  if (el("refreshDevicesBtn")) {
-    el("refreshDevicesBtn").onclick = async () => {
-      await refreshAudioDevices();
-      await populateMicDevices();
-    };
-  }
-  if (el("testToneBtn")) {
-    el("testToneBtn").onclick = async (e) => {
-      await ensureAudioEngine();
-      if (!testRunning) {
-        testOsc = audioCtx.createOscillator();
-        testGain = audioCtx.createGain();
-        testOsc.type = "sine";
-        testOsc.frequency.value = 1000;
-        testGain.gain.value = 0.08;
-        testOsc.connect(testGain);
-        testGain.connect(preGainNode);
-        testOsc.start();
-        testRunning = true;
-        e.currentTarget.classList.add("active-amber");
-      } else {
-        testOsc?.stop();
-        testOsc?.disconnect();
-        testRunning = false;
-        e.currentTarget.classList.remove("active-amber");
-      }
-    };
-  }
+  el("engineBtn").onclick = async () => {
+    await ensureAudioEngine();
+  };
+  el("captureTabBtn").onclick = async () => {
+    el("inputSelect").value = "browser-audio";
+    await connectInputSource();
+  };
+  el("refreshDevicesBtn").onclick = async () => {
+    await refreshAudioDevices();
+    await populateMicDevices();
+  };
+  el("testToneBtn").onclick = async (e) => {
+    await ensureAudioEngine();
+    if (!testRunning) {
+      testOsc = audioCtx.createOscillator();
+      testGain = audioCtx.createGain();
+      testOsc.type = "sine";
+      testOsc.frequency.value = 1000;
+      testGain.gain.value = 0.08;
+      testOsc.connect(testGain);
+      testGain.connect(preGainNode);
+      testOsc.start();
+      testRunning = true;
+      e.currentTarget.classList.add("active-amber");
+    } else {
+      testOsc?.stop();
+      testOsc?.disconnect();
+      testRunning = false;
+      e.currentTarget.classList.remove("active-amber");
+    }
+  };
 
-  if (el("inputSelect")) el("inputSelect").onchange = async () => await connectInputSource();
-  if (el("outputSelect")) el("outputSelect").onchange = async () => await updateOutputRouting();
-  if (el("outChannelMode")) el("outChannelMode").onchange = () => applyOutputChannelMode();
+  el("inputSelect").onchange = async () => await connectInputSource();
+  el("outputSelect").onchange = async () => await updateOutputRouting();
+  el("outChannelMode").onchange = () => applyOutputChannelMode();
 
-  if (el("gateBypassBtn")) {
-    el("gateBypassBtn").onclick = (e) => {
-      gateEnabled = !gateEnabled;
-      e.currentTarget.classList.toggle("active-green", gateEnabled);
-      e.currentTarget.innerHTML = `<span class="btn-led"></span>${
-        gateEnabled ? "Gate ON" : "Gate OFF"
-      }`;
+  el("gateBypassBtn").onclick = (e) => {
+    gateEnabled = !gateEnabled;
+    e.currentTarget.classList.toggle("active-green", gateEnabled);
+    e.currentTarget.innerHTML = `<span class="btn-led"></span>${
+      gateEnabled ? "Gate ON" : "Gate OFF"
+    }`;
+  };
+
+  el("compBypassBtn").onclick = (e) => {
+    compEnabled = !compEnabled;
+    e.currentTarget.classList.toggle("active-amber", compEnabled);
+    e.currentTarget.innerHTML = `<span class="btn-led"></span>${
+      compEnabled ? "Comp ON" : "Comp OFF"
+    }`;
+    applyAllFiltersToDSP();
+  };
+
+  el("limiterBtn").onclick = (e) => {
+    limiterEnabled = !limiterEnabled;
+    e.currentTarget.classList.toggle("active-amber", limiterEnabled);
+    applyAllFiltersToDSP();
+  };
+
+  el("phaseBtn").onclick = (e) => {
+    phaseInverted = !phaseInverted;
+    e.currentTarget.classList.toggle("active-amber", phaseInverted);
+    applyAllFiltersToDSP();
+  };
+
+  el("fbqBtn").onclick = (e) => {
+    fbqEnabled = !fbqEnabled;
+    e.currentTarget.classList.toggle("active-red", fbqEnabled);
+    if (!fbqEnabled) {
+      document
+        .querySelectorAll(".fader-strip")
+        .forEach((s) => s.classList.remove("fbq-hot"));
+    }
+  };
+
+  el("rangeBtn").onclick = (e) => {
+    eqRange = eqRange === 12 ? 6 : 12;
+    e.currentTarget.classList.toggle("active-amber", eqRange === 6);
+    bands.forEach((b) => {
+      b.gain = clamp(b.gain, -eqRange, eqRange);
+    });
+    syncAllUI();
+    applyAllFiltersToDSP();
+  };
+
+  el("rtaBtn").onclick = (e) => {
+    rtaEnabled = !rtaEnabled;
+    e.currentTarget.classList.toggle("active-green", rtaEnabled);
+  };
+
+  el("peakHoldBtn").onclick = (e) => {
+    peakHoldEnabled = !peakHoldEnabled;
+    e.currentTarget.classList.toggle("active-green", peakHoldEnabled);
+    if (!peakHoldEnabled) peakHoldBins.fill(-100);
+  };
+
+  el("abBtn").onclick = (e) => {
+    if (activeSlot === "A") {
+      slotABands = JSON.parse(JSON.stringify(bands));
+      bands = JSON.parse(JSON.stringify(slotBBands));
+      activeSlot = "B";
+    } else {
+      slotBBands = JSON.parse(JSON.stringify(bands));
+      bands = JSON.parse(JSON.stringify(slotABands));
+      activeSlot = "A";
+    }
+    e.currentTarget.classList.toggle("active-amber", activeSlot === "B");
+    syncAllUI();
+    applyAllFiltersToDSP();
+  };
+
+  el("globalBypassBtn").onclick = (e) => {
+    eqBypassed = !eqBypassed;
+    e.currentTarget.classList.toggle("active-amber", !eqBypassed);
+    e.currentTarget.innerHTML = `<span class="btn-led"></span>${
+      eqBypassed ? "EQ BYPASS" : "EQ Active"
+    }`;
+    applyAllFiltersToDSP();
+    drawEqAndRta();
+  };
+
+  el("resetEqBtn").onclick = () => {
+    bands = createDefaultBands();
+    syncAllUI();
+    applyAllFiltersToDSP();
+  };
+
+  el("presetSelect").onchange = (e) => applyPreset(e.target.value);
+
+  el("savePresetBtn").onclick = () => {
+    const name = el("customPresetName").value.trim();
+    if (!name) return;
+    const saved = getAllSavedPresets();
+    saved[name] = {
+      bands: JSON.parse(JSON.stringify(bands)),
+      hpf: hpfFreq,
+      lpf: lpfFreq,
     };
-  }
-
-  if (el("compBypassBtn")) {
-    el("compBypassBtn").onclick = (e) => {
-      compEnabled = !compEnabled;
-      e.currentTarget.classList.toggle("active-amber", compEnabled);
-      e.currentTarget.innerHTML = `<span class="btn-led"></span>${
-        compEnabled ? "Comp ON" : "Comp OFF"
-      }`;
-      applyAllFiltersToDSP();
-    };
-  }
-
-  if (el("limiterBtn")) {
-    el("limiterBtn").onclick = (e) => {
-      limiterEnabled = !limiterEnabled;
-      e.currentTarget.classList.toggle("active-amber", limiterEnabled);
-      applyAllFiltersToDSP();
-    };
-  }
-
-  if (el("phaseBtn")) {
-    el("phaseBtn").onclick = (e) => {
-      phaseInverted = !phaseInverted;
-      e.currentTarget.classList.toggle("active-amber", phaseInverted);
-      applyAllFiltersToDSP();
-    };
-  }
-
-  if (el("fbqBtn")) {
-    el("fbqBtn").onclick = (e) => {
-      fbqEnabled = !fbqEnabled;
-      e.currentTarget.classList.toggle("active-red", fbqEnabled);
-      if (!fbqEnabled) {
-        document
-          .querySelectorAll(".fader-strip")
-          .forEach((s) => s.classList.remove("fbq-hot"));
-      }
-    };
-  }
-
-  if (el("rangeBtn")) {
-    el("rangeBtn").onclick = (e) => {
-      eqRange = eqRange === 12 ? 6 : 12;
-      e.currentTarget.classList.toggle("active-amber", eqRange === 6);
-      bands.forEach((b) => {
-        b.gain = clamp(b.gain, -eqRange, eqRange);
-      });
-      syncAllUI();
-      applyAllFiltersToDSP();
-    };
-  }
-
-  if (el("rtaBtn")) {
-    el("rtaBtn").onclick = (e) => {
-      rtaEnabled = !rtaEnabled;
-      e.currentTarget.classList.toggle("active-green", rtaEnabled);
-    };
-  }
-
-  if (el("peakHoldBtn")) {
-    el("peakHoldBtn").onclick = (e) => {
-      peakHoldEnabled = !peakHoldEnabled;
-      e.currentTarget.classList.toggle("active-green", peakHoldEnabled);
-      if (!peakHoldEnabled) peakHoldBins.fill(-100);
-    };
-  }
-
-  if (el("abBtn")) {
-    el("abBtn").onclick = (e) => {
-      if (activeSlot === "A") {
-        slotABands = JSON.parse(JSON.stringify(bands));
-        bands = JSON.parse(JSON.stringify(slotBBands));
-        activeSlot = "B";
-      } else {
-        slotBBands = JSON.parse(JSON.stringify(bands));
-        bands = JSON.parse(JSON.stringify(slotABands));
-        activeSlot = "A";
-      }
-      e.currentTarget.classList.toggle("active-amber", activeSlot === "B");
-      syncAllUI();
-      applyAllFiltersToDSP();
-    };
-  }
-
-  if (el("globalBypassBtn")) {
-    el("globalBypassBtn").onclick = (e) => {
-      eqBypassed = !eqBypassed;
-      e.currentTarget.classList.toggle("active-amber", !eqBypassed);
-      e.currentTarget.innerHTML = `<span class="btn-led"></span>${
-        eqBypassed ? "EQ BYPASS" : "EQ Active"
-      }`;
-      applyAllFiltersToDSP();
-      drawEqAndRta();
-    };
-  }
-
-  if (el("resetEqBtn")) {
-    el("resetEqBtn").onclick = () => {
-      bands = createDefaultBands();
-      syncAllUI();
-      applyAllFiltersToDSP();
-    };
-  }
-
-  if (el("presetSelect")) el("presetSelect").onchange = (e) => applyPreset(e.target.value);
-
-  if (el("savePresetBtn")) {
-    el("savePresetBtn").onclick = () => {
-      const name = el("customPresetName").value.trim();
-      if (!name) return;
-      const saved = getAllSavedPresets();
-      saved[name] = {
-        bands: JSON.parse(JSON.stringify(bands)),
-        hpf: hpfFreq,
-        lpf: lpfFreq,
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      el("customPresetName").value = "";
-      loadCustomPresetsDropdown();
-      el("presetSelect").value = `custom:${name}`;
-    };
-  }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    el("customPresetName").value = "";
+    loadCustomPresetsDropdown();
+    el("presetSelect").value = `custom:${name}`;
+  };
 
   navigator.mediaDevices?.addEventListener("devicechange", () => {
     refreshAudioDevices();
@@ -1780,21 +1723,13 @@
   });
 
   // Inisialisasi
-  function initApp() {
-    buildLedMeters();
-    build32FaderUI();
-    initAllKnobs();
-    loadCustomPresetsDropdown();
-    selectBand(15);
-    drawEqAndRta();
-    refreshAudioDevices();
-    populateMicDevices();
-    requestAnimationFrame(processMeterAndGate);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initApp);
-  } else {
-    initApp();
-  }
+  buildLedMeters();
+  build32FaderUI();
+  initAllKnobs();
+  loadCustomPresetsDropdown();
+  selectBand(15);
+  drawEqAndRta();
+  refreshAudioDevices();
+  populateMicDevices();
+  requestAnimationFrame(processMeterAndGate);
 })();
