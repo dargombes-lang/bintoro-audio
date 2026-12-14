@@ -259,7 +259,7 @@
       gap: 6px;
     }
 
-    /* AREA ATAS 3 KOLOM: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR PRESISI) | KANAN (OUTPUT & PRESET MEMORY) */
+    /* AREA ATAS 3 KOLOM: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR + LED IRAMA AUDIO) | KANAN (OUTPUT & PRESET MEMORY) */
     .hero-deck-grid {
       display: grid;
       grid-template-columns: 1fr minmax(290px, 370px) 1fr;
@@ -274,22 +274,24 @@
       gap: 8px;
     }
 
-    /* KOTAK LOGO BESAR PRESISI DI TENGAH */
+    /* KOTAK LOGO BESAR PRESISI + VARIASI LED INDIKATOR IRAMA AUDIO */
     .bintoro-hero-center {
+      --beat-glow: 0;
       position: relative;
       width: 100%;
-      min-height: 195px;
+      min-height: 205px;
       border-radius: 7px;
       overflow: hidden;
       border: 2px solid #d4af37;
       box-shadow:
         0 6px 18px rgba(0, 0, 0, 0.9),
         inset 0 0 0 1.5px #3b2d12,
-        0 0 14px rgba(212, 175, 55, 0.18);
+        0 0 calc(14px + var(--beat-glow) * 26px) rgba(255, 175, 25, calc(0.2 + var(--beat-glow) * 0.65));
       background: #090a0c;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: border-color 0.08s ease-out;
     }
 
     .bintoro-hero-center img {
@@ -300,8 +302,130 @@
       height: 100%;
       object-fit: cover;
       object-position: 50% 50%;
-      transform: translate(-50%, -50%) scale(1.88);
+      transform: translate(-50%, -50%) scale(calc(1.88 + var(--beat-glow) * 0.04));
+      filter: brightness(calc(1 + var(--beat-glow) * 0.25)) saturate(calc(1 + var(--beat-glow) * 0.3));
       display: block;
+      z-index: 1;
+    }
+
+    /* Overlay Ambient Aura & Ring LED di sekeliling Logo */
+    .logo-led-aura {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(255, 195, 40, calc(var(--beat-glow) * 0.18)) 0%,
+        rgba(255, 90, 20, calc(var(--beat-glow) * 0.14)) 55%,
+        rgba(0, 0, 0, 0.45) 100%
+      );
+      box-shadow: inset 0 0 calc(12px + var(--beat-glow) * 24px) rgba(255, 165, 0, calc(0.15 + var(--beat-glow) * 0.6));
+    }
+
+    /* Deretan LED Atas & Bawah Bingkai Logo */
+    .logo-led-strip {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 7px;
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      gap: 2.5px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .logo-led-strip.top {
+      top: 6px;
+    }
+
+    .logo-led-strip.bottom {
+      bottom: 6px;
+    }
+
+    .logo-led-dot {
+      border-radius: 2px;
+      background: rgba(15, 18, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background 0.05s, box-shadow 0.05s;
+    }
+
+    .logo-led-dot.lit-cyan {
+      background: #1ce8ff;
+      box-shadow: 0 0 7px #1ce8ff;
+    }
+
+    .logo-led-dot.lit-green {
+      background: #18e65a;
+      box-shadow: 0 0 7px #18e65a;
+    }
+
+    .logo-led-dot.lit-amber {
+      background: #ffb700;
+      box-shadow: 0 0 8px #ffb700;
+    }
+
+    .logo-led-dot.lit-red {
+      background: #ff2438;
+      box-shadow: 0 0 9px #ff2438;
+    }
+
+    /* Bar LED Samping Kiri & Kanan Bingkai Logo */
+    .logo-side-vu {
+      position: absolute;
+      top: 18px;
+      bottom: 18px;
+      width: 5px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 2px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .logo-side-vu.left { left: 6px; }
+    .logo-side-vu.right { right: 6px; }
+
+    .logo-side-seg {
+      flex: 1;
+      border-radius: 1.5px;
+      background: rgba(15, 18, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .logo-side-seg.lit-gold {
+      background: #ffd000;
+      box-shadow: 0 0 6px #ffd000;
+    }
+
+    .logo-side-seg.lit-red {
+      background: #ff2438;
+      box-shadow: 0 0 8px #ff2438;
+    }
+
+    /* Tombol Ganti Variasi Mode LED di sudut logo */
+    .logo-led-mode-btn {
+      position: absolute;
+      top: 16px;
+      right: 15px;
+      z-index: 4;
+      background: rgba(10, 12, 16, 0.82);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      color: #ffd56b;
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      text-transform: uppercase;
+      backdrop-filter: blur(2px);
+    }
+
+    .logo-led-mode-btn:hover {
+      background: rgba(212, 175, 55, 0.25);
+      color: #fff;
     }
 
     .grid-mic-preamp {
@@ -323,7 +447,7 @@
       }
       .bintoro-hero-center {
         max-width: 400px;
-        min-height: 185px;
+        min-height: 195px;
         margin: 0 auto;
         order: -1;
       }
@@ -1096,7 +1220,7 @@
   </style>
 </head>
 <body>
-  <!-- UPPER 19-INCH RACK: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR BINTORO PRESISI) | KANAN (OUTPUT & PRESET MEMORY) -->
+  <!-- UPPER 19-INCH RACK: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR + LED IRAMA AUDIO) | KANAN (OUTPUT & PRESET MEMORY) -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
@@ -1158,9 +1282,15 @@
         </div>
       </div>
 
-      <!-- KOLOM TENGAH: BINGKAI LOGO BINTORO DIPERBESAR & PRESISI DI TENGAH -->
-      <div class="bintoro-hero-center">
+      <!-- KOLOM TENGAH: BINGKAI LOGO BINTORO + VARIASI LED INDIKATOR IRAMA AUDIO -->
+      <div class="bintoro-hero-center" id="logoLedFrame">
         <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO - Cawet PRO" />
+        <div class="logo-led-aura"></div>
+        <div class="logo-led-strip top" id="logoLedTop"></div>
+        <div class="logo-led-strip bottom" id="logoLedBottom"></div>
+        <div class="logo-side-vu left" id="logoLedLeft"></div>
+        <div class="logo-side-vu right" id="logoLedRight"></div>
+        <button type="button" class="logo-led-mode-btn" id="logoLedModeBtn" title="Ganti variasi efek LED Logo">LED: SPECTRUM</button>
       </div>
 
       <!-- KOLOM KANAN: OUTPUT ROUTING + PRESET MEMORY BANK -->
