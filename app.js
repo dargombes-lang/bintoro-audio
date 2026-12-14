@@ -75,7 +75,13 @@
   let masterGainDb = 0;
 
   const createDefaultBands = () =>
-    ISO_FREQS.map((freq) => ({ freq, gain: 0, trimGain: 0, q: 4.32 }));
+    ISO_FREQS.map((freq) => ({
+      freq,
+      gain: 0,
+      trimGain: 0,
+      muted: false,
+      q: 4.32,
+    }));
 
   let bands = createDefaultBands();
   let slotABands = createDefaultBands();
@@ -86,6 +92,70 @@
   const dbToLinear = (db) => Math.pow(10, db / 20);
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
   const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+
+  // Helper: Klik angka nilai di bawah knob/fader untuk mengetik nilai manual
+  function makeValueEditable(valId, getRaw, applyRaw, opts = {}) {
+    const target = el(valId);
+    if (!target || target.dataset.editBound === "1") return;
+    target.dataset.editBound = "1";
+
+    target.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (target.querySelector("input.inline-val-editor")) return;
+
+      const prevText = target.textContent;
+      const rawVal = getRaw();
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "inline-val-editor" + (opts.mini ? " mini" : "");
+      input.value = String(rawVal);
+
+      target.textContent = "";
+      target.appendChild(input);
+      input.focus();
+      input.select();
+
+      let finished = false;
+      const commit = () => {
+        if (finished) return;
+        finished = true;
+        let txt = input.value.trim().toLowerCase();
+        txt = txt
+          .replace(/db|hz|ms|%|:/g, "")
+          .replace(/\s+/g, "")
+          .replace(",", ".");
+        let mult = 1;
+        if (txt.endsWith("k")) {
+          mult = 1000;
+          txt = txt.slice(0, -1);
+        }
+        const num = parseFloat(txt) * mult;
+        target.textContent = prevText;
+        if (!Number.isNaN(num)) {
+          applyRaw(num);
+        }
+      };
+
+      const cancel = () => {
+        if (finished) return;
+        finished = true;
+        target.textContent = prevText;
+      };
+
+      input.addEventListener("keydown", (ke) => {
+        if (ke.key === "Enter") {
+          ke.preventDefault();
+          commit();
+        } else if (ke.key === "Escape") {
+          ke.preventDefault();
+          cancel();
+        }
+      });
+      input.addEventListener("blur", commit);
+      input.addEventListener("click", (ce) => ce.stopPropagation());
+    });
+  }
 
   function getAllSavedPresets() {
     let merged = {};
@@ -163,9 +233,10 @@
       strip.id = `faderStrip_${idx}`;
 
       const readout = document.createElement("div");
-      readout.className = "gain-readout-mini";
+      readout.className = "gain-readout-mini editable-val";
       readout.id = `gainVal_${idx}`;
       readout.textContent = "0.0";
+      readout.title = `Klik untuk edit gain fader ${FREQ_LABELS[idx]}`;
 
       const trackBox = document.createElement("div");
       trackBox.className = "fader-track-box";
@@ -205,22 +276,38 @@
       plate.className = "freq-plate";
       plate.textContent = FREQ_LABELS[idx];
 
-      // Pengatur Gain Trim (-12 dB s/d +12 dB) di setiap channel frekuensi
+      // Knob Gain Trim + Tombol Mute di bawah tiap channel 32-Band Equalizer
       const gainWrap = document.createElement("div");
       gainWrap.className = "band-gain-wrap";
-      gainWrap.title = `Channel ${FREQ_LABELS[idx]} Gain Trim (Double-click reset)`;
+      gainWrap.title = `Channel ${FREQ_LABELS[idx]} Gain Trim (Klik angka untuk ketik manual)`;
 
       const gainKnob = document.createElement("div");
       gainKnob.className = "band-gain-knob";
       gainKnob.id = `bandGainKnob_${idx}`;
 
       const gainVal = document.createElement("span");
-      gainVal.className = "band-gain-val";
+      gainVal.className = "band-gain-val editable-val";
       gainVal.id = `bandGainVal_${idx}`;
       gainVal.textContent = "0.0";
 
+      const muteBtn = document.createElement("button");
+      muteBtn.type = "button";
+      muteBtn.className = "band-mute-btn";
+      muteBtn.id = `bandMuteBtn_${idx}`;
+      muteBtn.textContent = "MUTE";
+      muteBtn.title = `Mute Channel ${FREQ_LABELS[idx]}`;
+      muteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        bands[idx].muted = !bands[idx].muted;
+        selectBand(idx);
+        syncSingleFaderUI(idx);
+        applySingleBandDSP(idx);
+        drawEqAndRta();
+      });
+
       gainWrap.appendChild(gainKnob);
       gainWrap.appendChild(gainVal);
+      gainWrap.appendChild(muteBtn);
 
       trackBox.appendChild(slider);
       strip.appendChild(readout);
@@ -244,19 +331,54 @@
         0.1,
         0
       );
+
+      makeValueEditable(
+        `gainVal_${idx}`,
+        () => bands[idx].gain,
+        (v) => {
+          bands[idx].gain = clamp(Number(v.toFixed(1)), -eqRange, eqRange);
+          selectBand(idx);
+          syncSingleFaderUI(idx);
+          applySingleBandDSP(idx);
+          drawEqAndRta();
+        },
+        { mini: true }
+      );
+
+      makeValueEditable(
+        `bandGainVal_${idx}`,
+        () => bands[idx].trimGain || 0,
+        (v) => {
+          bands[idx].trimGain = clamp(Number(v.toFixed(1)), -12, 12);
+          selectBand(idx);
+          syncSingleFaderUI(idx);
+          applySingleBandDSP(idx);
+          drawEqAndRta();
+        },
+        { mini: true }
+      );
+
+      syncSingleFaderUI(idx);
     });
   }
 
   function syncSingleFaderUI(idx) {
     const g = bands[idx].gain;
     const trim = bands[idx].trimGain || 0;
+    const isMuted = Boolean(bands[idx].muted);
+    const strip = el(`faderStrip_${idx}`);
     const readout = el(`gainVal_${idx}`);
     const input = el(`faderInput_${idx}`);
     const gainKnob = el(`bandGainKnob_${idx}`);
     const gainVal = el(`bandGainVal_${idx}`);
+    const muteBtn = el(`bandMuteBtn_${idx}`);
 
-    if (readout) {
-      readout.textContent = (g > 0 ? "+" : "") + g.toFixed(1);
+    if (strip) {
+      strip.classList.toggle("band-muted", isMuted);
+    }
+    if (readout && !readout.querySelector("input.inline-val-editor")) {
+      readout.textContent = isMuted ? "MUTE" : (g > 0 ? "+" : "") + g.toFixed(1);
+      readout.style.color = isMuted ? "var(--fbq-red, #ef4444)" : "";
     }
     if (input) {
       input.min = String(-eqRange);
@@ -266,10 +388,13 @@
     if (gainKnob) {
       updateKnobAngle(`bandGainKnob_${idx}`, trim, -12, 12);
     }
-    if (gainVal) {
+    if (gainVal && !gainVal.querySelector("input.inline-val-editor")) {
       gainVal.textContent = (trim > 0 ? "+" : "") + trim.toFixed(1);
       gainVal.style.color =
         trim !== 0 ? "var(--behringer-amber, #f59e0b)" : "var(--silkscreen, #9ca3af)";
+    }
+    if (muteBtn) {
+      muteBtn.classList.toggle("active", isMuted);
     }
   }
 
@@ -285,7 +410,9 @@
         : `${band.freq} Hz`;
     if (el("selBandInfo")) el("selBandInfo").textContent = freqText;
     if (el("selBandIdx")) el("selBandIdx").textContent = String(idx + 1);
-    if (el("qVal")) el("qVal").textContent = band.q.toFixed(2);
+    if (el("qVal") && !el("qVal").querySelector("input.inline-val-editor")) {
+      el("qVal").textContent = band.q.toFixed(2);
+    }
     updateKnobAngle("qCap", band.q, 0.7, 12.0);
   }
 
@@ -359,155 +486,130 @@
   }
 
   function initAllKnobs() {
-    bindRotaryKnob(
-      "gateThreshKnob",
-      () => gateThreshDb,
-      (v) => {
-        gateThreshDb = v;
-        if (el("gateThreshVal")) el("gateThreshVal").textContent = `${Math.round(v)} dB`;
-        updateKnobAngle("gateThreshCap", v, -80, 0);
-      },
-      -80, 0, 1, -50
-    );
-    bindRotaryKnob(
-      "gateAttackKnob",
-      () => gateAttackMs,
-      (v) => {
-        gateAttackMs = v;
-        if (el("gateAttackVal")) el("gateAttackVal").textContent = `${Math.round(v)} ms`;
-        updateKnobAngle("gateAttackCap", v, 1, 100);
-      },
-      1, 100, 1, 5
-    );
-    bindRotaryKnob(
-      "gateReleaseKnob",
-      () => gateReleaseMs,
-      (v) => {
-        gateReleaseMs = v;
-        if (el("gateReleaseVal")) el("gateReleaseVal").textContent = `${Math.round(v)} ms`;
-        updateKnobAngle("gateReleaseCap", v, 20, 1000);
-      },
-      20, 1000, 5, 120
-    );
-    bindRotaryKnob(
-      "preGainKnob",
-      () => preGainDb,
-      (v) => {
-        preGainDb = v;
-        if (el("preGainVal"))
-          el("preGainVal").textContent = `${v >= 0 ? "+" : ""}${v.toFixed(1)} dB`;
-        updateKnobAngle("preGainCap", v, -18, 18);
-        applyAllFiltersToDSP();
-      },
-      -18, 18, 0.5, 0
-    );
-    bindRotaryKnob(
-      "compThreshKnob",
-      () => compThreshDb,
-      (v) => {
-        compThreshDb = v;
-        if (el("compThreshVal")) el("compThreshVal").textContent = `${Math.round(v)} dB`;
-        updateKnobAngle("compThreshCap", v, -50, 0);
-        applyAllFiltersToDSP();
-      },
-      -50, 0, 1, -18
-    );
-    bindRotaryKnob(
-      "compRatioKnob",
-      () => compRatioVal,
-      (v) => {
-        compRatioVal = v;
-        if (el("compRatioVal")) el("compRatioVal").textContent = `${v.toFixed(1)} : 1`;
-        updateKnobAngle("compRatioCap", v, 1, 20);
-        applyAllFiltersToDSP();
-      },
-      1, 20, 0.5, 4.0
-    );
-    bindRotaryKnob(
-      "compAttackKnob",
-      () => compAttackMs,
-      (v) => {
-        compAttackMs = v;
-        if (el("compAttackVal")) el("compAttackVal").textContent = `${Math.round(v)} ms`;
-        updateKnobAngle("compAttackCap", v, 1, 100);
-        applyAllFiltersToDSP();
-      },
-      1, 100, 1, 10
-    );
-    bindRotaryKnob(
-      "compMakeupKnob",
-      () => compMakeupDb,
-      (v) => {
-        compMakeupDb = v;
-        if (el("compMakeupVal"))
-          el("compMakeupVal").textContent = `${v >= 0 ? "+" : ""}${v.toFixed(1)} dB`;
-        updateKnobAngle("compMakeupCap", v, -12, 24);
-        applyAllFiltersToDSP();
-      },
-      -12, 24, 0.5, 0
-    );
-    bindRotaryKnob(
-      "masterGainKnob",
-      () => masterGainDb,
-      (v) => {
-        masterGainDb = v;
-        if (el("masterGainVal"))
-          el("masterGainVal").textContent = `${v >= 0 ? "+" : ""}${v.toFixed(1)} dB`;
-        updateKnobAngle("masterGainCap", v, -24, 12);
-        applyAllFiltersToDSP();
-      },
-      -24, 12, 0.5, 0
-    );
-    bindRotaryKnob(
-      "hpfKnob",
-      () => hpfFreq,
-      (v) => {
-        hpfFreq = v;
-        if (el("hpfVal")) el("hpfVal").textContent = `${Math.round(v)} Hz`;
-        updateKnobAngle("hpfCap", v, 20, 400);
-        applyAllFiltersToDSP();
-        drawEqAndRta();
-      },
-      20, 400, 1, 20
-    );
-    bindRotaryKnob(
-      "lpfKnob",
-      () => lpfFreq,
-      (v) => {
-        lpfFreq = v;
-        if (el("lpfVal"))
-          el("lpfVal").textContent =
-            v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${Math.round(v)} Hz`;
-        updateKnobAngle("lpfCap", v, 2000, 20000);
-        applyAllFiltersToDSP();
-        drawEqAndRta();
-      },
-      2000, 20000, 100, 20000
-    );
-    bindRotaryKnob(
-      "qKnob",
-      () => bands[selectedBand].q,
-      (v) => {
-        bands[selectedBand].q = v;
-        if (el("qVal")) el("qVal").textContent = v.toFixed(2);
-        updateKnobAngle("qCap", v, 0.7, 12.0);
-        applySingleBandDSP(selectedBand);
-        drawEqAndRta();
-      },
-      0.7, 12.0, 0.05, 4.32
-    );
-    bindRotaryKnob(
-      "fineKnob",
-      () => fineTrimPct,
-      (v) => {
-        fineTrimPct = v;
-        if (el("fineVal"))
-          el("fineVal").textContent = `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
-        updateKnobAngle("fineCap", v, -10, 10);
-        applyAllFiltersToDSP();
-      },
-      -10, 10, 0.2, 0
-    );
+    const setGateThresh = (v) => {
+      gateThreshDb = clamp(Math.round(v), -80, 0);
+      if (el("gateThreshVal")) el("gateThreshVal").textContent = `${gateThreshDb} dB`;
+      updateKnobAngle("gateThreshCap", gateThreshDb, -80, 0);
+    };
+    bindRotaryKnob("gateThreshKnob", () => gateThreshDb, setGateThresh, -80, 0, 1, -50);
+    makeValueEditable("gateThreshVal", () => gateThreshDb, setGateThresh);
+
+    const setGateAttack = (v) => {
+      gateAttackMs = clamp(Math.round(v), 1, 100);
+      if (el("gateAttackVal")) el("gateAttackVal").textContent = `${gateAttackMs} ms`;
+      updateKnobAngle("gateAttackCap", gateAttackMs, 1, 100);
+    };
+    bindRotaryKnob("gateAttackKnob", () => gateAttackMs, setGateAttack, 1, 100, 1, 5);
+    makeValueEditable("gateAttackVal", () => gateAttackMs, setGateAttack);
+
+    const setGateRelease = (v) => {
+      gateReleaseMs = clamp(Math.round(v), 20, 1000);
+      if (el("gateReleaseVal")) el("gateReleaseVal").textContent = `${gateReleaseMs} ms`;
+      updateKnobAngle("gateReleaseCap", gateReleaseMs, 20, 1000);
+    };
+    bindRotaryKnob("gateReleaseKnob", () => gateReleaseMs, setGateRelease, 20, 1000, 5, 120);
+    makeValueEditable("gateReleaseVal", () => gateReleaseMs, setGateRelease);
+
+    const setPreGain = (v) => {
+      preGainDb = clamp(Number(v.toFixed(1)), -18, 18);
+      if (el("preGainVal"))
+        el("preGainVal").textContent = `${preGainDb >= 0 ? "+" : ""}${preGainDb.toFixed(1)} dB`;
+      updateKnobAngle("preGainCap", preGainDb, -18, 18);
+      applyAllFiltersToDSP();
+    };
+    bindRotaryKnob("preGainKnob", () => preGainDb, setPreGain, -18, 18, 0.5, 0);
+    makeValueEditable("preGainVal", () => preGainDb, setPreGain);
+
+    const setCompThresh = (v) => {
+      compThreshDb = clamp(Math.round(v), -50, 0);
+      if (el("compThreshVal")) el("compThreshVal").textContent = `${compThreshDb} dB`;
+      updateKnobAngle("compThreshCap", compThreshDb, -50, 0);
+      applyAllFiltersToDSP();
+    };
+    bindRotaryKnob("compThreshKnob", () => compThreshDb, setCompThresh, -50, 0, 1, -18);
+    makeValueEditable("compThreshVal", () => compThreshDb, setCompThresh);
+
+    const setCompRatio = (v) => {
+      compRatioVal = clamp(Number(v.toFixed(1)), 1, 20);
+      if (el("compRatioVal")) el("compRatioVal").textContent = `${compRatioVal.toFixed(1)} : 1`;
+      updateKnobAngle("compRatioCap", compRatioVal, 1, 20);
+      applyAllFiltersToDSP();
+    };
+    bindRotaryKnob("compRatioKnob", () => compRatioVal, setCompRatio, 1, 20, 0.5, 4.0);
+    makeValueEditable("compRatioVal", () => compRatioVal, setCompRatio);
+
+    const setCompAttack = (v) => {
+      compAttackMs = clamp(Math.round(v), 1, 100);
+      if (el("compAttackVal")) el("compAttackVal").textContent = `${compAttackMs} ms`;
+      updateKnobAngle("compAttackCap", compAttackMs, 1, 100);
+      applyAllFiltersToDSP();
+    };
+    bindRotaryKnob("compAttackKnob", () => compAttackMs, setCompAttack, 1, 100, 1, 10);
+    makeValueEditable("compAttackVal", () => compAttackMs, setCompAttack);
+
+    // MAKEUP COMPRESSOR: -18 dB s/d +18 dB (0.0 dB tepat di arah jarum jam 12)
+    const setCompMakeup = (v) => {
+      compMakeupDb = clamp(Number(v.toFixed(1)), -18, 18);
+      if (el("compMakeupVal"))
+        el("compMakeupVal").textContent = `${compMakeupDb >= 0 ? "+" : ""}${compMakeupDb.toFixed(1)} dB`;
+      updateKnobAngle("compMakeupCap", compMakeupDb, -18, 18);
+      applyAllFiltersToDSP();
+    };
+    bindRotaryKnob("compMakeupKnob", () => compMakeupDb, setCompMakeup, -18, 18, 0.5, 0);
+    makeValueEditable("compMakeupVal", () => compMakeupDb, setCompMakeup);
+
+    // OUT LEVEL: -18 dB s/d +18 dB (0.0 dB tepat di arah jarum jam 12)
+    const setMasterGain = (v) => {
+      masterGainDb = clamp(Number(v.toFixed(1)), -18, 18);
+      if (el("masterGainVal"))
+        el("masterGainVal").textContent = `${masterGainDb >= 0 ? "+" : ""}${masterGainDb.toFixed(1)} dB`;
+      updateKnobAngle("masterGainCap", masterGainDb, -18, 18);
+      applyAllFiltersToDSP();
+    };
+    bindRotaryKnob("masterGainKnob", () => masterGainDb, setMasterGain, -18, 18, 0.5, 0);
+    makeValueEditable("masterGainVal", () => masterGainDb, setMasterGain);
+
+    const setHpf = (v) => {
+      hpfFreq = clamp(Math.round(v), 20, 400);
+      if (el("hpfVal")) el("hpfVal").textContent = `${hpfFreq} Hz`;
+      updateKnobAngle("hpfCap", hpfFreq, 20, 400);
+      applyAllFiltersToDSP();
+      drawEqAndRta();
+    };
+    bindRotaryKnob("hpfKnob", () => hpfFreq, setHpf, 20, 400, 1, 20);
+    makeValueEditable("hpfVal", () => hpfFreq, setHpf);
+
+    const setLpf = (v) => {
+      lpfFreq = clamp(Math.round(v), 2000, 20000);
+      if (el("lpfVal"))
+        el("lpfVal").textContent =
+          lpfFreq >= 1000 ? `${(lpfFreq / 1000).toFixed(1)} kHz` : `${lpfFreq} Hz`;
+      updateKnobAngle("lpfCap", lpfFreq, 2000, 20000);
+      applyAllFiltersToDSP();
+      drawEqAndRta();
+    };
+    bindRotaryKnob("lpfKnob", () => lpfFreq, setLpf, 2000, 20000, 100, 20000);
+    makeValueEditable("lpfVal", () => lpfFreq, setLpf);
+
+    const setSelectedQ = (v) => {
+      bands[selectedBand].q = clamp(Number(v.toFixed(2)), 0.7, 12.0);
+      if (el("qVal")) el("qVal").textContent = bands[selectedBand].q.toFixed(2);
+      updateKnobAngle("qCap", bands[selectedBand].q, 0.7, 12.0);
+      applySingleBandDSP(selectedBand);
+      drawEqAndRta();
+    };
+    bindRotaryKnob("qKnob", () => bands[selectedBand].q, setSelectedQ, 0.7, 12.0, 0.05, 4.32);
+    makeValueEditable("qVal", () => bands[selectedBand].q, setSelectedQ);
+
+    const setFineTrim = (v) => {
+      fineTrimPct = clamp(Number(v.toFixed(1)), -10, 10);
+      if (el("fineVal"))
+        el("fineVal").textContent = `${fineTrimPct >= 0 ? "+" : ""}${fineTrimPct.toFixed(1)}%`;
+      updateKnobAngle("fineCap", fineTrimPct, -10, 10);
+      applyAllFiltersToDSP();
+    };
+    bindRotaryKnob("fineKnob", () => fineTrimPct, setFineTrim, -10, 10, 0.2, 0);
+    makeValueEditable("fineVal", () => fineTrimPct, setFineTrim);
 
     updateKnobAngle("gateThreshCap", gateThreshDb, -80, 0);
     updateKnobAngle("gateAttackCap", gateAttackMs, 1, 100);
@@ -516,8 +618,8 @@
     updateKnobAngle("compThreshCap", compThreshDb, -50, 0);
     updateKnobAngle("compRatioCap", compRatioVal, 1, 20);
     updateKnobAngle("compAttackCap", compAttackMs, 1, 100);
-    updateKnobAngle("compMakeupCap", compMakeupDb, -12, 24);
-    updateKnobAngle("masterGainCap", masterGainDb, -24, 12);
+    updateKnobAngle("compMakeupCap", compMakeupDb, -18, 18);
+    updateKnobAngle("masterGainCap", masterGainDb, -18, 18);
     updateKnobAngle("hpfCap", hpfFreq, 20, 400);
     updateKnobAngle("lpfCap", lpfFreq, 2000, 20000);
     updateKnobAngle("qCap", bands[selectedBand].q, 0.7, 12.0);
@@ -637,6 +739,7 @@
     const band = bands[idx];
     const fineFactor = 1 + fineTrimPct / 100;
     const totalBandGain = band.gain + (band.trimGain || 0);
+    const active = !eqBypassed && !band.muted;
 
     eqFilters[idx].frequency.setTargetAtTime(
       clamp(band.freq * fineFactor, 12, 22000),
@@ -644,7 +747,7 @@
       0.015
     );
     eqFilters[idx].Q.setTargetAtTime(band.q, now, 0.015);
-    eqFilters[idx].gain.setTargetAtTime(eqBypassed ? 0 : totalBandGain, now, 0.015);
+    eqFilters[idx].gain.setTargetAtTime(active ? totalBandGain : 0, now, 0.015);
   }
 
   function applyAllFiltersToDSP() {
@@ -1014,7 +1117,6 @@
       }
     }
 
-    // Gambar kurva respons EQ (menggabungkan fader gain + trimGain per channel)
     ctx.beginPath();
     const steps = 280;
     for (let i = 0; i <= steps; i++) {
@@ -1024,6 +1126,7 @@
       if (!eqBypassed) {
         for (let b = 0; b < bands.length; b++) {
           const band = bands[b];
+          if (band.muted) continue;
           const combinedBandGain = band.gain + (band.trimGain || 0);
           if (Math.abs(combinedBandGain) < 0.05) continue;
           const octDiff = Math.log2(f / band.freq);
@@ -1084,6 +1187,7 @@
           freq: b.freq ?? ISO_FREQS[idx],
           gain: b.gain ?? 0,
           trimGain: b.trimGain ?? 0,
+          muted: Boolean(b.muted),
           q: b.q ?? 4.32,
         }));
         hpfFreq = saved[name].hpf ?? 20;
@@ -1133,7 +1237,7 @@
   }
 
   // =========================================================
-  // DUAL MONO MIC PREAMP (ULTRA-LOW LATENCY) + ROTARY POTENTIO EQ -> OUT LEVEL
+  // DUAL MONO MIC PREAMP (ULTRA-LOW LATENCY) + FADER & POTENSIO EQ -> OUT LEVEL
   // =========================================================
   const micState = {
     1: {
@@ -1194,8 +1298,8 @@
     const st = micState[ch];
     const valEl = el(`mic${ch}GainVal`);
     const effectiveDb = st.gainDb - (st.pad ? 20 : 0);
-    updateKnobAngle(`mic${ch}GainCap`, st.gainDb, -12, 36);
-    if (valEl) {
+    updateKnobAngle(`mic${ch}GainCap`, st.gainDb, -24, 24);
+    if (valEl && !valEl.querySelector("input.inline-val-editor")) {
       valEl.textContent = `${effectiveDb >= 0 ? "+" : ""}${effectiveDb.toFixed(1)} dB`;
     }
     if (audioCtx && st.preampGain) {
@@ -1227,7 +1331,10 @@
   function syncMicPotentiometersUI(ch) {
     const st = micState[ch];
     updateMicPreampGain(ch);
-    if (el(`mic${ch}HpfVal`)) el(`mic${ch}HpfVal`).textContent = `${Math.round(st.hpfFreq)} Hz`;
+    const hpfEl = el(`mic${ch}HpfVal`);
+    if (hpfEl && !hpfEl.querySelector("input.inline-val-editor")) {
+      hpfEl.textContent = `${Math.round(st.hpfFreq)} Hz`;
+    }
     updateKnobAngle(`mic${ch}HpfCap`, st.hpfFreq, 20, 300);
 
     ["Low", "Mid", "High"].forEach((bandKey) => {
@@ -1236,21 +1343,26 @@
       const f = st[`${lower}Freq`];
       const q = st[`${lower}Q`];
 
-      if (el(`mic${ch}${bandKey}GainVal`)) {
-        el(`mic${ch}${bandKey}GainVal`).textContent = `${g > 0 ? "+" : ""}${g.toFixed(1)} dB`;
-      }
-      updateKnobAngle(`mic${ch}${bandKey}GainCap`, g, -15, 15);
+      const faderEl = el(`mic${ch}${bandKey}GainFader`);
+      if (faderEl) faderEl.value = String(g);
 
-      if (el(`mic${ch}${bandKey}FreqVal`)) {
-        el(`mic${ch}${bandKey}FreqVal`).textContent =
+      const gainEl = el(`mic${ch}${bandKey}GainVal`);
+      if (gainEl && !gainEl.querySelector("input.inline-val-editor")) {
+        gainEl.textContent = `${g > 0 ? "+" : ""}${g.toFixed(1)} dB`;
+      }
+
+      const freqEl = el(`mic${ch}${bandKey}FreqVal`);
+      if (freqEl && !freqEl.querySelector("input.inline-val-editor")) {
+        freqEl.textContent =
           f >= 1000 ? `${(f / 1000).toFixed(1)}k` : `${Math.round(f)}Hz`;
       }
       if (bandKey === "Low") updateKnobAngle(`mic${ch}LowFreqCap`, f, 60, 400);
       if (bandKey === "Mid") updateKnobAngle(`mic${ch}MidFreqCap`, f, 300, 5000);
       if (bandKey === "High") updateKnobAngle(`mic${ch}HighFreqCap`, f, 2500, 16000);
 
-      if (el(`mic${ch}${bandKey}QVal`)) {
-        el(`mic${ch}${bandKey}QVal`).textContent = q.toFixed(1);
+      const qEl = el(`mic${ch}${bandKey}QVal`);
+      if (qEl && !qEl.querySelector("input.inline-val-editor")) {
+        qEl.textContent = q.toFixed(1);
       }
       const maxQ = bandKey === "Mid" ? 8.0 : 6.0;
       updateKnobAngle(`mic${ch}${bandKey}QCap`, q, 0.5, maxQ);
@@ -1389,15 +1501,12 @@
         if (st.active) connectMonoMicChannel(ch);
       };
 
-    bindRotaryKnob(
-      `mic${ch}GainKnob`,
-      () => st.gainDb,
-      (v) => {
-        st.gainDb = v;
-        updateMicPreampGain(ch);
-      },
-      -12, 36, 0.5, 0
-    );
+    const setMicGain = (v) => {
+      st.gainDb = clamp(Number(v.toFixed(1)), -24, 24);
+      updateMicPreampGain(ch);
+    };
+    bindRotaryKnob(`mic${ch}GainKnob`, () => st.gainDb, setMicGain, -24, 24, 0.5, 0);
+    makeValueEditable(`mic${ch}GainVal`, () => st.gainDb, setMicGain);
 
     if (padBtn) {
       padBtn.onclick = () => {
@@ -1432,112 +1541,80 @@
       };
     }
 
-    bindRotaryKnob(
-      `mic${ch}HpfKnob`,
-      () => st.hpfFreq,
-      (v) => {
-        st.hpfFreq = v;
-        syncMicPotentiometersUI(ch);
-        updateMicParametricDSP(ch);
-      },
-      20, 300, 1, 80
-    );
+    const setMicHpf = (v) => {
+      st.hpfFreq = clamp(Math.round(v), 20, 300);
+      syncMicPotentiometersUI(ch);
+      updateMicParametricDSP(ch);
+    };
+    bindRotaryKnob(`mic${ch}HpfKnob`, () => st.hpfFreq, setMicHpf, 20, 300, 1, 80);
+    makeValueEditable(`mic${ch}HpfVal`, () => st.hpfFreq, setMicHpf);
 
-    // LOW POTENSIO
-    bindRotaryKnob(
-      `mic${ch}LowGainKnob`,
-      () => st.lowGain,
-      (v) => {
-        st.lowGain = v;
+    ["Low", "Mid", "High"].forEach((bandKey) => {
+      const lower = bandKey.toLowerCase();
+      const faderEl = el(`mic${ch}${bandKey}GainFader`);
+      const setBandGain = (v) => {
+        st[`${lower}Gain`] = clamp(Number(v.toFixed(1)), -15, 15);
         syncMicPotentiometersUI(ch);
         updateMicParametricDSP(ch);
-      },
-      -15, 15, 0.5, 0
-    );
-    bindRotaryKnob(
-      `mic${ch}LowFreqKnob`,
-      () => st.lowFreq,
-      (v) => {
-        st.lowFreq = v;
-        syncMicPotentiometersUI(ch);
-        updateMicParametricDSP(ch);
-      },
-      60, 400, 5, 120
-    );
-    bindRotaryKnob(
-      `mic${ch}LowQKnob`,
-      () => st.lowQ,
-      (v) => {
-        st.lowQ = v;
-        syncMicPotentiometersUI(ch);
-        updateMicParametricDSP(ch);
-      },
-      0.5, 6.0, 0.1, 1.2
-    );
+      };
+      if (faderEl) {
+        faderEl.addEventListener("input", (e) => {
+          setBandGain(parseFloat(e.target.value));
+        });
+        faderEl.addEventListener("dblclick", () => {
+          setBandGain(0);
+        });
+      }
+      makeValueEditable(`mic${ch}${bandKey}GainVal`, () => st[`${lower}Gain`], setBandGain);
+    });
 
-    // MID POTENSIO
-    bindRotaryKnob(
-      `mic${ch}MidGainKnob`,
-      () => st.midGain,
-      (v) => {
-        st.midGain = v;
-        syncMicPotentiometersUI(ch);
-        updateMicParametricDSP(ch);
-      },
-      -15, 15, 0.5, 0
-    );
-    bindRotaryKnob(
-      `mic${ch}MidFreqKnob`,
-      () => st.midFreq,
-      (v) => {
-        st.midFreq = v;
-        syncMicPotentiometersUI(ch);
-        updateMicParametricDSP(ch);
-      },
-      300, 5000, 20, 1200
-    );
-    bindRotaryKnob(
-      `mic${ch}MidQKnob`,
-      () => st.midQ,
-      (v) => {
-        st.midQ = v;
-        syncMicPotentiometersUI(ch);
-        updateMicParametricDSP(ch);
-      },
-      0.5, 8.0, 0.1, 1.8
-    );
+    const setLowFreq = (v) => {
+      st.lowFreq = clamp(Math.round(v), 60, 400);
+      syncMicPotentiometersUI(ch);
+      updateMicParametricDSP(ch);
+    };
+    bindRotaryKnob(`mic${ch}LowFreqKnob`, () => st.lowFreq, setLowFreq, 60, 400, 5, 120);
+    makeValueEditable(`mic${ch}LowFreqVal`, () => st.lowFreq, setLowFreq, { mini: true });
 
-    // HIGH POTENSIO
-    bindRotaryKnob(
-      `mic${ch}HighGainKnob`,
-      () => st.highGain,
-      (v) => {
-        st.highGain = v;
-        syncMicPotentiometersUI(ch);
-        updateMicParametricDSP(ch);
-      },
-      -15, 15, 0.5, 0
-    );
-    bindRotaryKnob(
-      `mic${ch}HighFreqKnob`,
-      () => st.highFreq,
-      (v) => {
-        st.highFreq = v;
-        syncMicPotentiometersUI(ch);
-        updateMicParametricDSP(ch);
-      },
-      2500, 16000, 100, 6500
-    );
-    bindRotaryKnob(
-      `mic${ch}HighQKnob`,
-      () => st.highQ,
-      (v) => {
-        st.highQ = v;
-        syncMicPotentiometersUI(ch);
-        updateMicParametricDSP(ch);
-      },
-      0.5, 6.0, 0.1, 1.0
-    );
+    const setLowQ = (v) => {
+      st.lowQ = clamp(Number(v.toFixed(1)), 0.5, 6.0);
+      syncMicPotentiometersUI(ch);
+      updateMicParametricDSP(ch);
+    };
+    bindRotaryKnob(`mic${ch}LowQKnob`, () => st.lowQ, setLowQ, 0.5, 6.0, 0.1, 1.2);
+    makeValueEditable(`mic${ch}LowQVal`, () => st.lowQ, setLowQ, { mini: true });
+
+    const setMidFreq = (v) => {
+      st.midFreq = clamp(Math.round(v), 300, 5000);
+      syncMicPotentiometersUI(ch);
+      updateMicParametricDSP(ch);
+    };
+    bindRotaryKnob(`mic${ch}MidFreqKnob`, () => st.midFreq, setMidFreq, 300, 5000, 20, 1200);
+    makeValueEditable(`mic${ch}MidFreqVal`, () => st.midFreq, setMidFreq, { mini: true });
+
+    const setMidQ = (v) => {
+      st.midQ = clamp(Number(v.toFixed(1)), 0.5, 8.0);
+      syncMicPotentiometersUI(ch);
+      updateMicParametricDSP(ch);
+    };
+    bindRotaryKnob(`mic${ch}MidQKnob`, () => st.midQ, setMidQ, 0.5, 8.0, 0.1, 1.8);
+    makeValueEditable(`mic${ch}MidQVal`, () => st.midQ, setMidQ, { mini: true });
+
+    const setHighFreq = (v) => {
+      st.highFreq = clamp(Math.round(v), 2500, 16000);
+      syncMicPotentiometersUI(ch);
+      updateMicParametricDSP(ch);
+    };
+    bindRotaryKnob(`mic${ch}HighFreqKnob`, () => st.highFreq, setHighFreq, 2500, 16000, 100, 6500);
+    makeValueEditable(`mic${ch}HighFreqVal`, () => st.highFreq, setHighFreq, { mini: true });
+
+    const setHighQ = (v) => {
+      st.highQ = clamp(Number(v.toFixed(1)), 0.5, 6.0);
+      syncMicPotentiometersUI(ch);
+      updateMicParametricDSP(ch);
+    };
+    bindRotaryKnob(`mic${ch}HighQKnob`, () => st.highQ, setHighQ, 0.5, 6.0, 0.1, 1.0);
+    makeValueEditable(`mic${ch}HighQVal`, () => st.highQ, setHighQ, { mini: true });
 
     const peqOnBtn = el(`mic${ch}PeqOnBtn`);
     if (peqOnBtn) {
@@ -1573,149 +1650,181 @@
   });
 
   // Main Button Event Bindings
-  el("engineBtn").onclick = async () => {
-    await ensureAudioEngine();
-  };
-  el("captureTabBtn").onclick = async () => {
-    el("inputSelect").value = "browser-audio";
-    await connectInputSource();
-  };
-  el("refreshDevicesBtn").onclick = async () => {
-    await refreshAudioDevices();
-    await populateMicDevices();
-  };
-  el("testToneBtn").onclick = async (e) => {
-    await ensureAudioEngine();
-    if (!testRunning) {
-      testOsc = audioCtx.createOscillator();
-      testGain = audioCtx.createGain();
-      testOsc.type = "sine";
-      testOsc.frequency.value = 1000;
-      testGain.gain.value = 0.08;
-      testOsc.connect(testGain);
-      testGain.connect(preGainNode);
-      testOsc.start();
-      testRunning = true;
-      e.currentTarget.classList.add("active-amber");
-    } else {
-      testOsc?.stop();
-      testOsc?.disconnect();
-      testRunning = false;
-      e.currentTarget.classList.remove("active-amber");
-    }
-  };
-
-  el("inputSelect").onchange = async () => await connectInputSource();
-  el("outputSelect").onchange = async () => await updateOutputRouting();
-  el("outChannelMode").onchange = () => applyOutputChannelMode();
-
-  el("gateBypassBtn").onclick = (e) => {
-    gateEnabled = !gateEnabled;
-    e.currentTarget.classList.toggle("active-green", gateEnabled);
-    e.currentTarget.innerHTML = `<span class="btn-led"></span>${
-      gateEnabled ? "Gate ON" : "Gate OFF"
-    }`;
-  };
-
-  el("compBypassBtn").onclick = (e) => {
-    compEnabled = !compEnabled;
-    e.currentTarget.classList.toggle("active-amber", compEnabled);
-    e.currentTarget.innerHTML = `<span class="btn-led"></span>${
-      compEnabled ? "Comp ON" : "Comp OFF"
-    }`;
-    applyAllFiltersToDSP();
-  };
-
-  el("limiterBtn").onclick = (e) => {
-    limiterEnabled = !limiterEnabled;
-    e.currentTarget.classList.toggle("active-amber", limiterEnabled);
-    applyAllFiltersToDSP();
-  };
-
-  el("phaseBtn").onclick = (e) => {
-    phaseInverted = !phaseInverted;
-    e.currentTarget.classList.toggle("active-amber", phaseInverted);
-    applyAllFiltersToDSP();
-  };
-
-  el("fbqBtn").onclick = (e) => {
-    fbqEnabled = !fbqEnabled;
-    e.currentTarget.classList.toggle("active-red", fbqEnabled);
-    if (!fbqEnabled) {
-      document
-        .querySelectorAll(".fader-strip")
-        .forEach((s) => s.classList.remove("fbq-hot"));
-    }
-  };
-
-  el("rangeBtn").onclick = (e) => {
-    eqRange = eqRange === 12 ? 6 : 12;
-    e.currentTarget.classList.toggle("active-amber", eqRange === 6);
-    bands.forEach((b) => {
-      b.gain = clamp(b.gain, -eqRange, eqRange);
-    });
-    syncAllUI();
-    applyAllFiltersToDSP();
-  };
-
-  el("rtaBtn").onclick = (e) => {
-    rtaEnabled = !rtaEnabled;
-    e.currentTarget.classList.toggle("active-green", rtaEnabled);
-  };
-
-  el("peakHoldBtn").onclick = (e) => {
-    peakHoldEnabled = !peakHoldEnabled;
-    e.currentTarget.classList.toggle("active-green", peakHoldEnabled);
-    if (!peakHoldEnabled) peakHoldBins.fill(-100);
-  };
-
-  el("abBtn").onclick = (e) => {
-    if (activeSlot === "A") {
-      slotABands = JSON.parse(JSON.stringify(bands));
-      bands = JSON.parse(JSON.stringify(slotBBands));
-      activeSlot = "B";
-    } else {
-      slotBBands = JSON.parse(JSON.stringify(bands));
-      bands = JSON.parse(JSON.stringify(slotABands));
-      activeSlot = "A";
-    }
-    e.currentTarget.classList.toggle("active-amber", activeSlot === "B");
-    syncAllUI();
-    applyAllFiltersToDSP();
-  };
-
-  el("globalBypassBtn").onclick = (e) => {
-    eqBypassed = !eqBypassed;
-    e.currentTarget.classList.toggle("active-amber", !eqBypassed);
-    e.currentTarget.innerHTML = `<span class="btn-led"></span>${
-      eqBypassed ? "EQ BYPASS" : "EQ Active"
-    }`;
-    applyAllFiltersToDSP();
-    drawEqAndRta();
-  };
-
-  el("resetEqBtn").onclick = () => {
-    bands = createDefaultBands();
-    syncAllUI();
-    applyAllFiltersToDSP();
-  };
-
-  el("presetSelect").onchange = (e) => applyPreset(e.target.value);
-
-  el("savePresetBtn").onclick = () => {
-    const name = el("customPresetName").value.trim();
-    if (!name) return;
-    const saved = getAllSavedPresets();
-    saved[name] = {
-      bands: JSON.parse(JSON.stringify(bands)),
-      hpf: hpfFreq,
-      lpf: lpfFreq,
+  if (el("engineBtn")) {
+    el("engineBtn").onclick = async () => {
+      await ensureAudioEngine();
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    el("customPresetName").value = "";
-    loadCustomPresetsDropdown();
-    el("presetSelect").value = `custom:${name}`;
-  };
+  }
+  if (el("captureTabBtn")) {
+    el("captureTabBtn").onclick = async () => {
+      el("inputSelect").value = "browser-audio";
+      await connectInputSource();
+    };
+  }
+  if (el("refreshDevicesBtn")) {
+    el("refreshDevicesBtn").onclick = async () => {
+      await refreshAudioDevices();
+      await populateMicDevices();
+    };
+  }
+  if (el("testToneBtn")) {
+    el("testToneBtn").onclick = async (e) => {
+      await ensureAudioEngine();
+      if (!testRunning) {
+        testOsc = audioCtx.createOscillator();
+        testGain = audioCtx.createGain();
+        testOsc.type = "sine";
+        testOsc.frequency.value = 1000;
+        testGain.gain.value = 0.08;
+        testOsc.connect(testGain);
+        testGain.connect(preGainNode);
+        testOsc.start();
+        testRunning = true;
+        e.currentTarget.classList.add("active-amber");
+      } else {
+        testOsc?.stop();
+        testOsc?.disconnect();
+        testRunning = false;
+        e.currentTarget.classList.remove("active-amber");
+      }
+    };
+  }
+
+  if (el("inputSelect")) el("inputSelect").onchange = async () => await connectInputSource();
+  if (el("outputSelect")) el("outputSelect").onchange = async () => await updateOutputRouting();
+  if (el("outChannelMode")) el("outChannelMode").onchange = () => applyOutputChannelMode();
+
+  if (el("gateBypassBtn")) {
+    el("gateBypassBtn").onclick = (e) => {
+      gateEnabled = !gateEnabled;
+      e.currentTarget.classList.toggle("active-green", gateEnabled);
+      e.currentTarget.innerHTML = `<span class="btn-led"></span>${
+        gateEnabled ? "Gate ON" : "Gate OFF"
+      }`;
+    };
+  }
+
+  if (el("compBypassBtn")) {
+    el("compBypassBtn").onclick = (e) => {
+      compEnabled = !compEnabled;
+      e.currentTarget.classList.toggle("active-amber", compEnabled);
+      e.currentTarget.innerHTML = `<span class="btn-led"></span>${
+        compEnabled ? "Comp ON" : "Comp OFF"
+      }`;
+      applyAllFiltersToDSP();
+    };
+  }
+
+  if (el("limiterBtn")) {
+    el("limiterBtn").onclick = (e) => {
+      limiterEnabled = !limiterEnabled;
+      e.currentTarget.classList.toggle("active-amber", limiterEnabled);
+      applyAllFiltersToDSP();
+    };
+  }
+
+  if (el("phaseBtn")) {
+    el("phaseBtn").onclick = (e) => {
+      phaseInverted = !phaseInverted;
+      e.currentTarget.classList.toggle("active-amber", phaseInverted);
+      applyAllFiltersToDSP();
+    };
+  }
+
+  if (el("fbqBtn")) {
+    el("fbqBtn").onclick = (e) => {
+      fbqEnabled = !fbqEnabled;
+      e.currentTarget.classList.toggle("active-red", fbqEnabled);
+      if (!fbqEnabled) {
+        document
+          .querySelectorAll(".fader-strip")
+          .forEach((s) => s.classList.remove("fbq-hot"));
+      }
+    };
+  }
+
+  if (el("rangeBtn")) {
+    el("rangeBtn").onclick = (e) => {
+      eqRange = eqRange === 12 ? 6 : 12;
+      e.currentTarget.classList.toggle("active-amber", eqRange === 6);
+      bands.forEach((b) => {
+        b.gain = clamp(b.gain, -eqRange, eqRange);
+      });
+      syncAllUI();
+      applyAllFiltersToDSP();
+    };
+  }
+
+  if (el("rtaBtn")) {
+    el("rtaBtn").onclick = (e) => {
+      rtaEnabled = !rtaEnabled;
+      e.currentTarget.classList.toggle("active-green", rtaEnabled);
+    };
+  }
+
+  if (el("peakHoldBtn")) {
+    el("peakHoldBtn").onclick = (e) => {
+      peakHoldEnabled = !peakHoldEnabled;
+      e.currentTarget.classList.toggle("active-green", peakHoldEnabled);
+      if (!peakHoldEnabled) peakHoldBins.fill(-100);
+    };
+  }
+
+  if (el("abBtn")) {
+    el("abBtn").onclick = (e) => {
+      if (activeSlot === "A") {
+        slotABands = JSON.parse(JSON.stringify(bands));
+        bands = JSON.parse(JSON.stringify(slotBBands));
+        activeSlot = "B";
+      } else {
+        slotBBands = JSON.parse(JSON.stringify(bands));
+        bands = JSON.parse(JSON.stringify(slotABands));
+        activeSlot = "A";
+      }
+      e.currentTarget.classList.toggle("active-amber", activeSlot === "B");
+      syncAllUI();
+      applyAllFiltersToDSP();
+    };
+  }
+
+  if (el("globalBypassBtn")) {
+    el("globalBypassBtn").onclick = (e) => {
+      eqBypassed = !eqBypassed;
+      e.currentTarget.classList.toggle("active-amber", !eqBypassed);
+      e.currentTarget.innerHTML = `<span class="btn-led"></span>${
+        eqBypassed ? "EQ BYPASS" : "EQ Active"
+      }`;
+      applyAllFiltersToDSP();
+      drawEqAndRta();
+    };
+  }
+
+  if (el("resetEqBtn")) {
+    el("resetEqBtn").onclick = () => {
+      bands = createDefaultBands();
+      syncAllUI();
+      applyAllFiltersToDSP();
+    };
+  }
+
+  if (el("presetSelect")) el("presetSelect").onchange = (e) => applyPreset(e.target.value);
+
+  if (el("savePresetBtn")) {
+    el("savePresetBtn").onclick = () => {
+      const name = el("customPresetName").value.trim();
+      if (!name) return;
+      const saved = getAllSavedPresets();
+      saved[name] = {
+        bands: JSON.parse(JSON.stringify(bands)),
+        hpf: hpfFreq,
+        lpf: lpfFreq,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      el("customPresetName").value = "";
+      loadCustomPresetsDropdown();
+      el("presetSelect").value = `custom:${name}`;
+    };
+  }
 
   navigator.mediaDevices?.addEventListener("devicechange", () => {
     refreshAudioDevices();
@@ -1723,13 +1832,21 @@
   });
 
   // Inisialisasi
-  buildLedMeters();
-  build32FaderUI();
-  initAllKnobs();
-  loadCustomPresetsDropdown();
-  selectBand(15);
-  drawEqAndRta();
-  refreshAudioDevices();
-  populateMicDevices();
-  requestAnimationFrame(processMeterAndGate);
+  function initApp() {
+    buildLedMeters();
+    build32FaderUI();
+    initAllKnobs();
+    loadCustomPresetsDropdown();
+    selectBand(15);
+    drawEqAndRta();
+    refreshAudioDevices();
+    populateMicDevices();
+    requestAnimationFrame(processMeterAndGate);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
 })();
