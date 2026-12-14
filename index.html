@@ -949,7 +949,47 @@
         grid-template-columns: 1fr;
       }
     }
-  </style>
+ /* Mini Rotary Gain Trim di bawah tiap channel frekuensi 32-Band */
+.band-gain-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6px;
+  gap: 2px;
+}
+
+.band-gain-knob {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #444952, #15171b);
+  border: 1.5px solid #555c68;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+  position: relative;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.band-gain-knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 2px;
+  height: 7px;
+  background: var(--behringer-amber, #f59e0b);
+  box-shadow: 0 0 4px var(--behringer-amber, #f59e0b);
+  transform: translateX(-50%);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.band-gain-val {
+  font-size: 8.5px;
+  font-family: monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--silkscreen, #9ca3af);
+} </style>
 </head>
 <body>
   <!-- UPPER 19-INCH RACK: I/O ROUTING, DUAL MIC PREAMP + FADER PER FREKUENSI & POTENSIO, GATE/COMPRESSOR, METER BRIDGE -->
