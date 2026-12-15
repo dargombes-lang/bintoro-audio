@@ -13,6 +13,9 @@
     "2k", "2.5k", "3.15k", "4k", "5k", "6.3k", "8k", "10k", "13k", "16k", "20k",
   ];
 
+  const FINAL_MASTER_MIN_DB = -24;
+  const FINAL_MASTER_MAX_DB = 18;
+
   const STORAGE_KEY = "bintoro_eq_presets_v1";
   const LEGACY_KEYS = [
     "bintoro_cawet_pro_presets_v1",
@@ -125,9 +128,24 @@
   function updateFinalMasterDsp() {
     if (!audioCtx || !finalMasterGainNode) return;
     const now = audioCtx.currentTime;
-    const targetGain = finalMasterMuted ? 0 : dbToLinear(finalMasterDb);
+    const isPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.001;
+    const targetGain =
+      finalMasterMuted || isPolLeft ? 0 : dbToLinear(finalMasterDb);
     finalMasterGainNode.gain.cancelScheduledValues(now);
-    finalMasterGainNode.gain.setTargetAtTime(targetGain, now, 0.005);
+    finalMasterGainNode.gain.setTargetAtTime(targetGain, now, 0.004);
+  }
+
+  function syncFinalMasterLabel() {
+    const valEl = el("finalMasterVal");
+    if (!valEl || valEl.querySelector("input.inline-val-editor")) return;
+    const isPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.001;
+    if (finalMasterMuted) {
+      valEl.textContent = "MUTED";
+    } else if (isPolLeft) {
+      valEl.textContent = "-inf dB (OFF)";
+    } else {
+      valEl.textContent = `${finalMasterDb >= 0 ? "+" : ""}${finalMasterDb.toFixed(1)} dB`;
+    }
   }
 
   function makeValueEditable(valId, getRaw, applyRaw, opts = {}) {
@@ -378,6 +396,15 @@
     }
   }
 
+  function setBandFaderGain(idx, newGain) {
+    const clamped = clamp(Number(newGain.toFixed(1)), -eqRange, eqRange);
+    bands[idx].gain = clamped;
+    selectBand(idx);
+    applySingleBandDSP(idx);
+    syncSingleFaderUI(idx);
+    drawEqAndRta();
+  }
+
   function build32FaderUI() {
     const grid = el("eq32Grid");
     if (!grid) return;
@@ -405,24 +432,28 @@
       slider.max = String(eqRange);
       slider.step = "0.1";
       slider.value = String(band.gain);
+      slider.title = `Band ${FREQ_LABELS[idx]} Hz — Drag atau gulir roda mouse (Shift untuk langkah 0.5 dB, klik ganda reset 0 dB)`;
 
       slider.addEventListener("input", (e) => {
-        const val = parseFloat(e.target.value);
-        bands[idx].gain = val;
-        selectBand(idx);
-        applySingleBandDSP(idx);
-        syncSingleFaderUI(idx);
-        drawEqAndRta();
+        setBandFaderGain(idx, parseFloat(e.target.value));
       });
 
-      slider.addEventListener("dblclick", () => {
-        bands[idx].gain = 0;
-        slider.value = "0";
-        selectBand(idx);
-        applySingleBandDSP(idx);
-        syncSingleFaderUI(idx);
-        drawEqAndRta();
+      slider.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        setBandFaderGain(idx, 0);
       });
+
+      // Gulir roda mouse saat kursor berada di atas fader atau jalur fader 32-band
+      const handleFaderWheel = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const step = e.shiftKey ? 0.5 : 0.1;
+        const dir = e.deltaY < 0 ? 1 : -1;
+        setBandFaderGain(idx, bands[idx].gain + dir * step);
+      };
+
+      slider.addEventListener("wheel", handleFaderWheel, { passive: false });
+      trackBox.addEventListener("wheel", handleFaderWheel, { passive: false });
 
       strip.addEventListener("click", () => {
         selectBand(idx);
@@ -492,11 +523,7 @@
         `gainVal_${idx}`,
         () => bands[idx].gain,
         (v) => {
-          bands[idx].gain = clamp(Number(v.toFixed(1)), -eqRange, eqRange);
-          selectBand(idx);
-          syncSingleFaderUI(idx);
-          applySingleBandDSP(idx);
-          drawEqAndRta();
+          setBandFaderGain(idx, v);
         },
         { mini: true }
       );
@@ -782,16 +809,29 @@
 
     // FINAL MASTER OUT (JALUR PALING BELAKANG UNTUK SEMUA SINYAL)
     const setFinalMaster = (v) => {
-      finalMasterDb = clamp(Number(v.toFixed(1)), -24, 18);
-      if (el("finalMasterVal") && !el("finalMasterVal").querySelector("input.inline-val-editor")) {
-        el("finalMasterVal").textContent = finalMasterMuted
-          ? "MUTED"
-          : `${finalMasterDb >= 0 ? "+" : ""}${finalMasterDb.toFixed(1)} dB`;
-      }
-      updateKnobAngle("finalMasterCap", finalMasterDb, -24, 18);
+      finalMasterDb = clamp(
+        Number(v.toFixed(1)),
+        FINAL_MASTER_MIN_DB,
+        FINAL_MASTER_MAX_DB
+      );
+      syncFinalMasterLabel();
+      updateKnobAngle(
+        "finalMasterCap",
+        finalMasterDb,
+        FINAL_MASTER_MIN_DB,
+        FINAL_MASTER_MAX_DB
+      );
       updateFinalMasterDsp();
     };
-    bindRotaryKnob("finalMasterKnob", () => finalMasterDb, setFinalMaster, -24, 18, 0.5, 0);
+    bindRotaryKnob(
+      "finalMasterKnob",
+      () => finalMasterDb,
+      setFinalMaster,
+      FINAL_MASTER_MIN_DB,
+      FINAL_MASTER_MAX_DB,
+      0.5,
+      0
+    );
     makeValueEditable("finalMasterVal", () => finalMasterDb, setFinalMaster);
 
     const setHpf = (v) => {
@@ -917,12 +957,18 @@
     updateKnobAngle("compAttackCap", compAttackMs, 1, 100);
     updateKnobAngle("compMakeupCap", compMakeupDb, -18, 18);
     updateKnobAngle("masterGainCap", masterGainDb, -18, 18);
-    updateKnobAngle("finalMasterCap", finalMasterDb, -24, 18);
+    updateKnobAngle(
+      "finalMasterCap",
+      finalMasterDb,
+      FINAL_MASTER_MIN_DB,
+      FINAL_MASTER_MAX_DB
+    );
     updateKnobAngle("hpfCap", hpfFreq, 20, 400);
     updateKnobAngle("lpfCap", lpfFreq, 2000, 20000);
     updateKnobAngle("qCap", bands[selectedBand].q, 0.7, 12.0);
     updateKnobAngle("fineCap", fineTrimPct, -10, 10);
     syncSubAndMasterPeqUI();
+    syncFinalMasterLabel();
   }
 
   // Audio Engine Initialization & Ultra-Low Latency DSP Chain
@@ -1020,7 +1066,9 @@
 
     // FINAL MASTER OUT NODE (SUMMING JALUR BELAKANG UNTUK SEMUA SINYAL)
     finalMasterGainNode = audioCtx.createGain();
-    finalMasterGainNode.gain.value = finalMasterMuted ? 0 : dbToLinear(finalMasterDb);
+    const initPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.001;
+    finalMasterGainNode.gain.value =
+      finalMasterMuted || initPolLeft ? 0 : dbToLinear(finalMasterDb);
 
     channelSplitter = audioCtx.createChannelSplitter(2);
     channelMerger = audioCtx.createChannelMerger(2);
@@ -2216,11 +2264,7 @@
       e.currentTarget.innerHTML = `<span class="btn-led"></span>${
         finalMasterMuted ? "MASTER MUTED" : "Master Mute"
       }`;
-      if (el("finalMasterVal")) {
-        el("finalMasterVal").textContent = finalMasterMuted
-          ? "MUTED"
-          : `${finalMasterDb >= 0 ? "+" : ""}${finalMasterDb.toFixed(1)} dB`;
-      }
+      syncFinalMasterLabel();
       updateFinalMasterDsp();
     };
   }
