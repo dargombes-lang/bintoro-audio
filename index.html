@@ -283,7 +283,8 @@
       border-radius: 7px;
       overflow: hidden;
       border: 2px solid #d4af37;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9),
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.9),
         inset 0 0 0 1.5px #3b2d12,
         0 0 calc(14px + var(--beat-glow) * 26px) rgba(255, 175, 25, calc(0.2 + var(--beat-glow) * 0.65));
       background: #090a0c;
@@ -313,7 +314,8 @@
       inset: 0;
       pointer-events: none;
       z-index: 2;
-      background: radial-gradient(circle at 50% 50%,
+      background: radial-gradient(
+        circle at 50% 50%,
         rgba(255, 195, 40, calc(var(--beat-glow) * 0.18)) 0%,
         rgba(255, 90, 20, calc(var(--beat-glow) * 0.14)) 55%,
         rgba(0, 0, 0, 0.45) 100%
@@ -334,8 +336,13 @@
       pointer-events: none;
     }
 
-    .logo-led-strip.top { top: 6px; }
-    .logo-led-strip.bottom { bottom: 6px; }
+    .logo-led-strip.top {
+      top: 6px;
+    }
+
+    .logo-led-strip.bottom {
+      bottom: 6px;
+    }
 
     .logo-led-dot {
       border-radius: 2px;
@@ -344,10 +351,25 @@
       transition: background 0.05s, box-shadow 0.05s;
     }
 
-    .logo-led-dot.lit-cyan { background: #1ce8ff; box-shadow: 0 0 7px #1ce8ff; }
-    .logo-led-dot.lit-green { background: #18e65a; box-shadow: 0 0 7px #18e65a; }
-    .logo-led-dot.lit-amber { background: #ffb700; box-shadow: 0 0 8px #ffb700; }
-    .logo-led-dot.lit-red { background: #ff2438; box-shadow: 0 0 9px #ff2438; }
+    .logo-led-dot.lit-cyan {
+      background: #1ce8ff;
+      box-shadow: 0 0 7px #1ce8ff;
+    }
+
+    .logo-led-dot.lit-green {
+      background: #18e65a;
+      box-shadow: 0 0 7px #18e65a;
+    }
+
+    .logo-led-dot.lit-amber {
+      background: #ffb700;
+      box-shadow: 0 0 8px #ffb700;
+    }
+
+    .logo-led-dot.lit-red {
+      background: #ff2438;
+      box-shadow: 0 0 9px #ff2438;
+    }
 
     /* Bar LED Samping Kiri & Kanan Bingkai Logo */
     .logo-side-vu {
@@ -372,8 +394,15 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .logo-side-seg.lit-gold { background: #ffd000; box-shadow: 0 0 6px #ffd000; }
-    .logo-side-seg.lit-red { background: #ff2438; box-shadow: 0 0 8px #ff2438; }
+    .logo-side-seg.lit-gold {
+      background: #ffd000;
+      box-shadow: 0 0 6px #ffd000;
+    }
+
+    .logo-side-seg.lit-red {
+      background: #ff2438;
+      box-shadow: 0 0 8px #ff2438;
+    }
 
     /* Tombol Ganti Variasi Mode LED di sudut logo */
     .logo-led-mode-btn {
@@ -412,14 +441,10 @@
       margin-top: 10px;
     }
 
-    .grid-sub-peq {
-      display: grid;
-      grid-template-columns: 1fr 1.65fr;
-      gap: 10px;
-    }
-
     @media (max-width: 980px) {
-      .hero-deck-grid { grid-template-columns: 1fr; }
+      .hero-deck-grid {
+        grid-template-columns: 1fr;
+      }
       .bintoro-hero-center {
         max-width: 400px;
         min-height: 195px;
@@ -427,8 +452,7 @@
         order: -1;
       }
       .grid-mic-preamp,
-      .grid-dyn,
-      .grid-sub-peq {
+      .grid-dyn {
         grid-template-columns: 1fr;
       }
     }
@@ -481,7 +505,7 @@
       padding: 0 1px;
     }
 
-    /* DUAL MONO MIC PREAMP + FADER PER FREKUENSI & POTENSIO FREQ/Q */
+    /* DUAL MONO MIC PREAMP + FADER PER FREKUENSI & POTENSIO */
     .mic-row-top {
       display: flex;
       gap: 6px;
@@ -666,8 +690,13 @@
       touch-action: none;
     }
 
-    .pot-dial:hover { border-color: #38bdf8; }
-    .pot-dial.preamp-amber:hover { border-color: var(--behringer-amber); }
+    .pot-dial:hover {
+      border-color: #38bdf8;
+    }
+
+    .pot-dial.preamp-amber:hover {
+      border-color: var(--behringer-amber);
+    }
 
     .pot-cap {
       width: 28px;
@@ -733,7 +762,9 @@
       touch-action: none;
     }
 
-    .pot-dial-sm:hover { border-color: var(--behringer-amber); }
+    .pot-dial-sm:hover {
+      border-color: var(--behringer-amber);
+    }
 
     .pot-cap-sm {
       width: 19px;
@@ -892,7 +923,9 @@
       margin-bottom: 5px;
     }
 
-    .led-strip-row:last-of-type { margin-bottom: 0; }
+    .led-strip-row:last-of-type {
+      margin-bottom: 0;
+    }
 
     .meter-ch-lbl {
       font-size: 9px;
@@ -915,9 +948,20 @@
       border: 1px solid #0c0d10;
     }
 
-    .led-seg.on-green { background: var(--led-green); box-shadow: 0 0 6px var(--led-green); }
-    .led-seg.on-yellow { background: var(--led-yellow); box-shadow: 0 0 6px var(--led-yellow); }
-    .led-seg.on-red { background: var(--led-red); box-shadow: 0 0 8px var(--led-red); }
+    .led-seg.on-green {
+      background: var(--led-green);
+      box-shadow: 0 0 6px var(--led-green);
+    }
+
+    .led-seg.on-yellow {
+      background: var(--led-yellow);
+      box-shadow: 0 0 6px var(--led-yellow);
+    }
+
+    .led-seg.on-red {
+      background: var(--led-red);
+      box-shadow: 0 0 8px var(--led-red);
+    }
 
     /* VFD GLASS DISPLAY FOR RTA & CURVE */
     .vfd-bezel {
@@ -1039,14 +1083,16 @@
       width: 18px;
       height: 24px;
       border-radius: 2px;
-      background: radial-gradient(circle at 50% 50%, #3a0d12 0%, #1c0709 65%, transparent 70%),
+      background:
+        radial-gradient(circle at 50% 50%, #3a0d12 0%, #1c0709 65%, transparent 70%),
         linear-gradient(90deg, #1b1e24 0%, #3a404c 22%, #23272f 50%, #3a404c 78%, #15171c 100%);
       border: 1px solid #090a0c;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
     .fader-strip.fbq-hot input[type="range"].hw-fader::-webkit-slider-thumb {
-      background: radial-gradient(circle at 50% 50%, #ff9aa4 0%, #ff1e32 45%, #8f000d 75%, transparent 80%),
+      background:
+        radial-gradient(circle at 50% 50%, #ff9aa4 0%, #ff1e32 45%, #8f000d 75%, transparent 80%),
         linear-gradient(90deg, #2b1418 0%, #522229 50%, #2b1418 100%);
       box-shadow: 0 0 12px var(--fbq-red), 0 2px 5px #000;
     }
@@ -1160,7 +1206,9 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
     }
 
-    .band-mute-btn:active { transform: translateY(1px); }
+    .band-mute-btn:active {
+      transform: translateY(1px);
+    }
 
     .band-mute-btn.active {
       background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
@@ -1172,7 +1220,6 @@
   </style>
 </head>
 <body>
-
   <!-- UPPER 19-INCH RACK: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR + LED IRAMA AUDIO) | KANAN (OUTPUT & PRESET MEMORY) -->
   <div class="rack-unit">
     <div class="screw tl"></div>
@@ -1400,144 +1447,6 @@
     </div>
   </div>
 
-  <!-- NEW 19-INCH RACK: SUBWOOFER BASS BOOSTER & MASTER PARAMETRIC EQ (PRAMETRIX — PRE-MASTER OUT) -->
-  <div class="rack-unit">
-    <div class="screw tl"></div>
-    <div class="screw tr"></div>
-    <div class="screw bl"></div>
-    <div class="screw br"></div>
-
-    <div class="rack-topbar-flex">
-      <div class="model-title">
-        <h1>SUBWOOFER BASS BOOSTER &amp; MASTER PARAMETRIC EQ (PRAMETRIX)</h1>
-        <span>Sub-Harmonic Crossover &bull; 4-Band Master Parametric Contour &bull; Direct Pre-Master Out</span>
-      </div>
-      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-        <button id="subBoostBypassBtn" class="hw-btn active-amber"><span class="btn-led"></span>Sub Boost ON</button>
-        <button id="subPhaseInvBtn" class="hw-btn"><span class="btn-led"></span>Sub 180°</button>
-        <button id="masterPeqBypassBtn" class="hw-btn active-amber"><span class="btn-led"></span>Prametrix ON</button>
-        <button id="masterPeqFlatBtn" class="hw-btn">Flat Prametrix</button>
-      </div>
-    </div>
-
-    <div class="grid-sub-peq">
-      <!-- KOLOM KIRI: SUBWOOFER & BASS BOOSTER -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <span>Subwoofer &amp; Bass Booster</span>
-          <span style="color:var(--behringer-amber); font-size:8.5px;">LPF + SUB PUNCH</span>
-        </div>
-        <div class="knob-row">
-          <div class="knob-unit">
-            <div class="knob-dial" id="subFreqKnob"><div class="knob-cap" id="subFreqCap"></div></div>
-            <div class="knob-title">SUB FREQ</div>
-            <div class="knob-val editable-val" id="subFreqVal" title="Klik untuk edit angka">65 Hz</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="subBoostKnob"><div class="knob-cap" id="subBoostCap"></div></div>
-            <div class="knob-title">BASS BOOST</div>
-            <div class="knob-val editable-val" id="subBoostVal" title="Klik untuk edit angka">+4.0 dB</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="subLpfKnob"><div class="knob-cap" id="subLpfCap"></div></div>
-            <div class="knob-title">SUB LPF</div>
-            <div class="knob-val editable-val" id="subLpfVal" title="Klik untuk edit angka">95 Hz</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="subPunchKnob"><div class="knob-cap" id="subPunchCap"></div></div>
-            <div class="knob-title">SUB LEVEL</div>
-            <div class="knob-val editable-val" id="subPunchVal" title="Klik untuk edit angka">+2.0 dB</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- KOLOM KANAN: MASTER PARAMETRIC EQ (PRAMETRIX 4-BAND) -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <span>Master Parametric EQ (Prametrix — Pre-Master Out)</span>
-          <span style="color:var(--cyan-vfd); font-size:8.5px;">4-BAND MASTER CONTOUR</span>
-        </div>
-        <div class="mic-peq-grid">
-          <!-- BAND 1: LOW -->
-          <div class="mic-peq-band">
-            <span class="mic-peq-band-lbl">B1 LOW</span>
-            <div class="pot-dial preamp-amber" id="mpeq1GainKnob"><div class="pot-cap amber-line" id="mpeq1GainCap"></div></div>
-            <span class="peq-readout editable-val" id="mpeq1GainVal">+1.5 dB</span>
-            <div class="pot-mini-row">
-              <div class="pot-mini-unit">
-                <div class="pot-dial-sm" id="mpeq1FreqKnob"><div class="pot-cap-sm" id="mpeq1FreqCap"></div></div>
-                <span class="pot-sub-lbl">FREQ</span>
-                <span class="pot-sub-val editable-val" id="mpeq1FreqVal">75 Hz</span>
-              </div>
-              <div class="pot-mini-unit">
-                <div class="pot-dial-sm" id="mpeq1QKnob"><div class="pot-cap-sm" id="mpeq1QCap"></div></div>
-                <span class="pot-sub-lbl">Q</span>
-                <span class="pot-sub-val editable-val" id="mpeq1QVal">0.8</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- BAND 2: LOW-MID -->
-          <div class="mic-peq-band">
-            <span class="mic-peq-band-lbl">B2 L-MID</span>
-            <div class="pot-dial preamp-amber" id="mpeq2GainKnob"><div class="pot-cap amber-line" id="mpeq2GainCap"></div></div>
-            <span class="peq-readout editable-val" id="mpeq2GainVal">-1.0 dB</span>
-            <div class="pot-mini-row">
-              <div class="pot-mini-unit">
-                <div class="pot-dial-sm" id="mpeq2FreqKnob"><div class="pot-cap-sm" id="mpeq2FreqCap"></div></div>
-                <span class="pot-sub-lbl">FREQ</span>
-                <span class="pot-sub-val editable-val" id="mpeq2FreqVal">260 Hz</span>
-              </div>
-              <div class="pot-mini-unit">
-                <div class="pot-dial-sm" id="mpeq2QKnob"><div class="pot-cap-sm" id="mpeq2QCap"></div></div>
-                <span class="pot-sub-lbl">Q</span>
-                <span class="pot-sub-val editable-val" id="mpeq2QVal">1.4</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- BAND 3: HI-MID -->
-          <div class="mic-peq-band">
-            <span class="mic-peq-band-lbl">B3 H-MID</span>
-            <div class="pot-dial preamp-amber" id="mpeq3GainKnob"><div class="pot-cap amber-line" id="mpeq3GainCap"></div></div>
-            <span class="peq-readout editable-val" id="mpeq3GainVal">+1.5 dB</span>
-            <div class="pot-mini-row">
-              <div class="pot-mini-unit">
-                <div class="pot-dial-sm" id="mpeq3FreqKnob"><div class="pot-cap-sm" id="mpeq3FreqCap"></div></div>
-                <span class="pot-sub-lbl">FREQ</span>
-                <span class="pot-sub-val editable-val" id="mpeq3FreqVal">3.2k</span>
-              </div>
-              <div class="pot-mini-unit">
-                <div class="pot-dial-sm" id="mpeq3QKnob"><div class="pot-cap-sm" id="mpeq3QCap"></div></div>
-                <span class="pot-sub-lbl">Q</span>
-                <span class="pot-sub-val editable-val" id="mpeq3QVal">1.2</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- BAND 4: HIGH AIR -->
-          <div class="mic-peq-band">
-            <span class="mic-peq-band-lbl">B4 AIR</span>
-            <div class="pot-dial preamp-amber" id="mpeq4GainKnob"><div class="pot-cap amber-line" id="mpeq4GainCap"></div></div>
-            <span class="peq-readout editable-val" id="mpeq4GainVal">+2.0 dB</span>
-            <div class="pot-mini-row">
-              <div class="pot-mini-unit">
-                <div class="pot-dial-sm" id="mpeq4FreqKnob"><div class="pot-cap-sm" id="mpeq4FreqCap"></div></div>
-                <span class="pot-sub-lbl">FREQ</span>
-                <span class="pot-sub-val editable-val" id="mpeq4FreqVal">11.5k</span>
-              </div>
-              <div class="pot-mini-unit">
-                <div class="pot-dial-sm" id="mpeq4QKnob"><div class="pot-cap-sm" id="mpeq4QCap"></div></div>
-                <span class="pot-sub-lbl">Q</span>
-                <span class="pot-sub-val editable-val" id="mpeq4QVal">0.9</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- BOTTOM 19-INCH RACK: DUAL MONO MIC PREAMP 1 & 2 + NOISE GATE & DYNAMIC COMPRESSOR -->
   <div class="rack-unit">
     <div class="screw tl"></div>
@@ -1563,7 +1472,6 @@
             <option value="sum">L + R Sum</option>
           </select>
         </div>
-
         <div class="mic-row-controls">
           <div class="mic-preamp-pot-wrap">
             <div class="pot-dial preamp-amber" id="mic1GainKnob" title="Potensio Preamp Gain (-24 dB s/d +24 dB, 0 dB di jam 12)">
@@ -1579,7 +1487,6 @@
             <button id="mic1PhantomBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>+48V</button>
           </div>
         </div>
-
         <!-- MIC 1 PARAMETRIC EQ (FADER GAIN + POTENSIO FREQ/Q) -->
         <div class="mic-peq-box">
           <div class="mic-peq-header">
@@ -1604,7 +1511,6 @@
                 </div>
               </div>
             </div>
-
             <!-- LOW -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">LOW</span>
@@ -1625,7 +1531,6 @@
                 </div>
               </div>
             </div>
-
             <!-- MID -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">MID</span>
@@ -1646,7 +1551,6 @@
                 </div>
               </div>
             </div>
-
             <!-- HIGH -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HIGH</span>
@@ -1687,7 +1591,6 @@
             <option value="sum">L + R Sum</option>
           </select>
         </div>
-
         <div class="mic-row-controls">
           <div class="mic-preamp-pot-wrap">
             <div class="pot-dial preamp-amber" id="mic2GainKnob" title="Potensio Preamp Gain (-24 dB s/d +24 dB, 0 dB di jam 12)">
@@ -1703,7 +1606,6 @@
             <button id="mic2PhantomBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>+48V</button>
           </div>
         </div>
-
         <!-- MIC 2 PARAMETRIC EQ (FADER GAIN + POTENSIO FREQ/Q) -->
         <div class="mic-peq-box">
           <div class="mic-peq-header">
@@ -1728,7 +1630,6 @@
                 </div>
               </div>
             </div>
-
             <!-- LOW -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">LOW</span>
@@ -1749,7 +1650,6 @@
                 </div>
               </div>
             </div>
-
             <!-- MID -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">MID</span>
@@ -1770,7 +1670,6 @@
                 </div>
               </div>
             </div>
-
             <!-- HIGH -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HIGH</span>
