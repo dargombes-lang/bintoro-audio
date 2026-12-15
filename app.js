@@ -150,6 +150,29 @@
     }
   }
 
+  // 0.0 dB tepat di arah jarum jam 12 (0 deg); -60 dB = -135 deg; +18 dB = +135 deg
+  function updateFinalMasterKnobAngle() {
+    const cap = el("finalMasterCap");
+    if (!cap) return;
+    let deg = 0;
+    if (finalMasterDb <= 0) {
+      const normLeft = clamp(
+        (finalMasterDb - FINAL_MASTER_MIN_DB) / (0 - FINAL_MASTER_MIN_DB),
+        0,
+        1
+      );
+      deg = -135 + normLeft * 135;
+    } else {
+      const normRight = clamp(
+        finalMasterDb / (FINAL_MASTER_MAX_DB - 0),
+        0,
+        1
+      );
+      deg = normRight * 135;
+    }
+    cap.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+  }
+
   function makeValueEditable(valId, getRaw, applyRaw, opts = {}) {
     const target = el(valId);
     if (!target || target.dataset.editBound === "1") return;
@@ -816,12 +839,7 @@
         FINAL_MASTER_MAX_DB
       );
       syncFinalMasterLabel();
-      updateKnobAngle(
-        "finalMasterCap",
-        finalMasterDb,
-        FINAL_MASTER_MIN_DB,
-        FINAL_MASTER_MAX_DB
-      );
+      updateFinalMasterKnobAngle();
       updateFinalMasterDsp();
     };
     bindRotaryKnob(
@@ -958,12 +976,7 @@
     updateKnobAngle("compAttackCap", compAttackMs, 1, 100);
     updateKnobAngle("compMakeupCap", compMakeupDb, -18, 18);
     updateKnobAngle("masterGainCap", masterGainDb, -18, 18);
-    updateKnobAngle(
-      "finalMasterCap",
-      finalMasterDb,
-      FINAL_MASTER_MIN_DB,
-      FINAL_MASTER_MAX_DB
-    );
+    updateFinalMasterKnobAngle();
     updateKnobAngle("hpfCap", hpfFreq, 20, 400);
     updateKnobAngle("lpfCap", lpfFreq, 2000, 20000);
     updateKnobAngle("qCap", bands[selectedBand].q, 0.7, 12.0);
@@ -2218,7 +2231,7 @@
 
   if (el("captureTabBtn")) {
     el("captureTabBtn").onclick = async () => {
-      el("inputSelect").value = "browser-audio";
+      if (el("inputSelect")) el("inputSelect").value = "browser-audio";
       await connectInputSource();
     };
   }
@@ -2431,7 +2444,8 @@
 
   if (el("savePresetBtn")) {
     el("savePresetBtn").onclick = () => {
-      const name = el("customPresetName").value.trim();
+      const nameInput = el("customPresetName");
+      const name = nameInput ? nameInput.value.trim() : "";
       if (!name) return;
       const saved = getAllSavedPresets();
       saved[name] = {
@@ -2449,9 +2463,9 @@
         masterPeq: JSON.parse(JSON.stringify(masterPeqBands)),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      el("customPresetName").value = "";
+      if (nameInput) nameInput.value = "";
       loadCustomPresetsDropdown();
-      el("presetSelect").value = `custom:${name}`;
+      if (el("presetSelect")) el("presetSelect").value = `custom:${name}`;
     };
   }
 
