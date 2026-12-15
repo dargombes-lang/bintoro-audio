@@ -122,6 +122,14 @@
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
   const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
 
+  function updateFinalMasterDsp() {
+    if (!audioCtx || !finalMasterGainNode) return;
+    const now = audioCtx.currentTime;
+    const targetGain = finalMasterMuted ? 0 : dbToLinear(finalMasterDb);
+    finalMasterGainNode.gain.cancelScheduledValues(now);
+    finalMasterGainNode.gain.setTargetAtTime(targetGain, now, 0.005);
+  }
+
   function makeValueEditable(valId, getRaw, applyRaw, opts = {}) {
     const target = el(valId);
     if (!target || target.dataset.editBound === "1") return;
@@ -781,7 +789,7 @@
           : `${finalMasterDb >= 0 ? "+" : ""}${finalMasterDb.toFixed(1)} dB`;
       }
       updateKnobAngle("finalMasterCap", finalMasterDb, -24, 18);
-      applyAllFiltersToDSP();
+      updateFinalMasterDsp();
     };
     bindRotaryKnob("finalMasterKnob", () => finalMasterDb, setFinalMaster, -24, 18, 0.5, 0);
     makeValueEditable("finalMasterVal", () => finalMasterDb, setFinalMaster);
@@ -1012,6 +1020,7 @@
 
     // FINAL MASTER OUT NODE (SUMMING JALUR BELAKANG UNTUK SEMUA SINYAL)
     finalMasterGainNode = audioCtx.createGain();
+    finalMasterGainNode.gain.value = finalMasterMuted ? 0 : dbToLinear(finalMasterDb);
 
     channelSplitter = audioCtx.createChannelSplitter(2);
     channelMerger = audioCtx.createChannelMerger(2);
@@ -1150,14 +1159,7 @@
 
     phaseNode?.gain.setTargetAtTime(phaseInverted ? -1 : 1, now, 0.015);
     masterGainNode?.gain.setTargetAtTime(dbToLinear(masterGainDb), now, 0.015);
-
-    if (finalMasterGainNode) {
-      finalMasterGainNode.gain.setTargetAtTime(
-        finalMasterMuted ? 0 : dbToLinear(finalMasterDb),
-        now,
-        0.015
-      );
-    }
+    updateFinalMasterDsp();
   }
 
   function applyOutputChannelMode() {
@@ -1966,6 +1968,7 @@
 
       // Mic Preamp masuk ke Final Master Out (jalur paling belakang bersama semua sinyal)
       st.monoMerger.connect(finalMasterGainNode);
+      updateFinalMasterDsp();
 
       st.active = true;
       updateMicPreampGain(ch);
@@ -2160,6 +2163,7 @@
   if (el("engineBtn")) {
     el("engineBtn").onclick = async () => {
       await ensureAudioEngine();
+      updateFinalMasterDsp();
     };
   }
 
@@ -2217,7 +2221,7 @@
           ? "MUTED"
           : `${finalMasterDb >= 0 ? "+" : ""}${finalMasterDb.toFixed(1)} dB`;
       }
-      applyAllFiltersToDSP();
+      updateFinalMasterDsp();
     };
   }
 
