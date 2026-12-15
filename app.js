@@ -36,11 +36,6 @@
   let hpfNode = null;
   let lpfNode = null;
   let eqFilters = [];
-  let subLowShelfNode = null;
-  let subLpfNode = null;
-  let subSubGainNode = null;
-  let subSumNode = null;
-  let masterPeqNodes = [];
   let compNode = null;
   let makeupGainNode = null;
   let limiterNode = null;
@@ -78,23 +73,6 @@
   let compAttackMs = 10;
   let compMakeupDb = 0;
   let masterGainDb = 0;
-
-  // State Subwoofer Bass Booster & Master Parametric EQ (Prametrix)
-  let subBoostOn = true;
-  let subPhaseInverted = false;
-  let subFreq = 65;
-  let subBoostDb = 4.0;
-  let subLpfFreq = 95;
-  let subPunchDb = 2.0;
-
-  let masterPeqOn = true;
-  const createDefaultMasterPeq = () => [
-    { type: "lowshelf", freq: 75, gain: 1.5, q: 0.8 },
-    { type: "peaking", freq: 260, gain: -1.0, q: 1.4 },
-    { type: "peaking", freq: 3200, gain: 1.5, q: 1.2 },
-    { type: "highshelf", freq: 11500, gain: 2.0, q: 0.9 },
-  ];
-  let masterPeqBands = createDefaultMasterPeq();
 
   // Logo LED Rhythm Mode: 0 = SPECTRUM, 1 = STROBE PULSE, 2 = OFF
   let logoLedMode = 0;
@@ -143,7 +121,6 @@
       input.select();
 
       let finished = false;
-
       const commit = () => {
         if (finished) return;
         finished = true;
@@ -179,7 +156,6 @@
           cancel();
         }
       });
-
       input.addEventListener("blur", commit);
       input.addEventListener("click", (ce) => ce.stopPropagation());
     });
@@ -193,7 +169,6 @@
         const parsed = JSON.parse(currentRaw);
         if (parsed && typeof parsed === "object") Object.assign(merged, parsed);
       }
-
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k || k === STORAGE_KEY) continue;
@@ -215,7 +190,6 @@
           } catch (_) {}
         }
       }
-
       if (Object.keys(merged).length > 0) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       }
@@ -235,6 +209,7 @@
       }
     });
 
+    // Bangun 24 LED atas & 24 LED bawah serta 12 LED samping kiri/kanan pada bingkai Logo
     ["logoLedTop", "logoLedBottom"].forEach((id) => {
       const strip = el(id);
       if (!strip) return;
@@ -280,27 +255,20 @@
       return;
     }
 
+    // Hitung energi bass (band 0..6: 16Hz - 63Hz) & mid-high untuk irama beat
     let bassEnergy = 0;
     for (let i = 0; i < 7; i++) {
       bassEnergy += clamp((smoothRtaBins[i] + 82) / 68, 0, 1);
     }
     bassEnergy /= 7;
-
     const levelNorm = clamp((outDb + 54) / 50, 0, 1);
-    const beatIntensity = clamp(
-      Math.pow(bassEnergy, 1.35) * 0.75 + levelNorm * 0.45,
-      0,
-      1
-    );
+    const beatIntensity = clamp(Math.pow(bassEnergy, 1.35) * 0.75 + levelNorm * 0.45, 0, 1);
 
     frame.style.setProperty("--beat-glow", beatIntensity.toFixed(3));
     frame.style.borderColor =
-      beatIntensity > 0.78
-        ? "#ff4d2e"
-        : beatIntensity > 0.45
-        ? "#ffae19"
-        : "#d4af37";
+      beatIntensity > 0.78 ? "#ff4d2e" : beatIntensity > 0.45 ? "#ffae19" : "#d4af37";
 
+    // Side VU (12 segmen kiri & kanan) mengikuti level output + hentakan bass
     const activeSide = Math.round(beatIntensity * 12);
     for (let i = 0; i < 12; i++) {
       const cls =
@@ -314,6 +282,7 @@
     }
 
     if (logoLedMode === 0) {
+      // MODE 0: SPECTRUM CROWN (24 LED menyebar simetris dari tengah ke pinggir mengikuti 12 pita frekuensi)
       for (let half = 0; half < 12; half++) {
         const bandIdx = Math.min(31, Math.floor((half / 12) * 32));
         const bNorm = clamp((smoothRtaBins[bandIdx] + 84) / 70, 0, 1);
@@ -333,6 +302,7 @@
         botStrip.children[rightIdx].className = colorCls;
       }
     } else {
+      // MODE 1: PULSE WAVE (Gelombang simetris dari tengah ke tepi sesuai beat bass)
       const spread = Math.round(beatIntensity * 12);
       for (let half = 0; half < 12; half++) {
         let colorCls = "logo-led-dot";
@@ -357,7 +327,6 @@
     const segs = box.children;
     const norm = clamp((dbVal + 60) / 60, 0, 1);
     const activeCount = Math.round(norm * segs.length);
-
     for (let i = 0; i < segs.length; i++) {
       segs[i].className = "led-seg";
       if (i < activeCount) {
@@ -422,6 +391,7 @@
       plate.className = "freq-plate";
       plate.textContent = FREQ_LABELS[idx];
 
+      // Knob Gain Trim + Tombol Mute di bawah tiap channel 32-Band Equalizer
       const gainWrap = document.createElement("div");
       gainWrap.className = "band-gain-wrap";
       gainWrap.title = `Channel ${FREQ_LABELS[idx]} Gain Trim (Klik angka untuk ketik manual)`;
@@ -441,7 +411,6 @@
       muteBtn.id = `bandMuteBtn_${idx}`;
       muteBtn.textContent = "MUTE";
       muteBtn.title = `Mute Channel ${FREQ_LABELS[idx]}`;
-
       muteBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         bands[idx].muted = !bands[idx].muted;
@@ -537,9 +506,7 @@
     if (gainVal && !gainVal.querySelector("input.inline-val-editor")) {
       gainVal.textContent = (trim > 0 ? "+" : "") + trim.toFixed(1);
       gainVal.style.color =
-        trim !== 0
-          ? "var(--behringer-amber, #f59e0b)"
-          : "var(--silkscreen, #9ca3af)";
+        trim !== 0 ? "var(--behringer-amber, #f59e0b)" : "var(--silkscreen, #9ca3af)";
     }
     if (muteBtn) {
       muteBtn.classList.toggle("active", isMuted);
@@ -572,18 +539,9 @@
     cap.style.transform = `rotate(${deg}deg)`;
   }
 
-  function bindRotaryKnob(
-    dialId,
-    getVal,
-    setVal,
-    min,
-    max,
-    step = 0.1,
-    defaultVal = null
-  ) {
+  function bindRotaryKnob(dialId, getVal, setVal, min, max, step = 0.1, defaultVal = null) {
     const dial = el(dialId);
     if (!dial) return;
-
     let dragging = false;
     let startY = 0;
     let startVal = 0;
@@ -621,7 +579,6 @@
 
     dial.addEventListener("pointerdown", onStart);
     dial.addEventListener("mousedown", onStart);
-
     dial.addEventListener(
       "wheel",
       (e) => {
@@ -641,54 +598,6 @@
         setVal(defaultVal);
       });
     }
-  }
-
-  function syncSubAndMasterPeqUI() {
-    if (el("subFreqVal") && !el("subFreqVal").querySelector("input.inline-val-editor")) {
-      el("subFreqVal").textContent = `${subFreq} Hz`;
-    }
-    updateKnobAngle("subFreqCap", subFreq, 35, 110);
-
-    if (el("subBoostVal") && !el("subBoostVal").querySelector("input.inline-val-editor")) {
-      el("subBoostVal").textContent = `+${subBoostDb.toFixed(1)} dB`;
-    }
-    updateKnobAngle("subBoostCap", subBoostDb, 0, 15);
-
-    if (el("subLpfVal") && !el("subLpfVal").querySelector("input.inline-val-editor")) {
-      el("subLpfVal").textContent = `${subLpfFreq} Hz`;
-    }
-    updateKnobAngle("subLpfCap", subLpfFreq, 50, 160);
-
-    if (el("subPunchVal") && !el("subPunchVal").querySelector("input.inline-val-editor")) {
-      el("subPunchVal").textContent = `${subPunchDb >= 0 ? "+" : ""}${subPunchDb.toFixed(1)} dB`;
-    }
-    updateKnobAngle("subPunchCap", subPunchDb, -12, 12);
-
-    const mpeqRanges = [
-      { minF: 25, maxF: 250 },
-      { minF: 120, maxF: 1200 },
-      { minF: 800, maxF: 7500 },
-      { minF: 4000, maxF: 18000 },
-    ];
-
-    masterPeqBands.forEach((b, idx) => {
-      const n = idx + 1;
-      const cfg = mpeqRanges[idx];
-      if (el(`mpeq${n}GainVal`) && !el(`mpeq${n}GainVal`).querySelector("input.inline-val-editor")) {
-        el(`mpeq${n}GainVal`).textContent = `${b.gain >= 0 ? "+" : ""}${b.gain.toFixed(1)} dB`;
-      }
-      updateKnobAngle(`mpeq${n}GainCap`, b.gain, -15, 15);
-
-      if (el(`mpeq${n}FreqVal`) && !el(`mpeq${n}FreqVal`).querySelector("input.inline-val-editor")) {
-        el(`mpeq${n}FreqVal`).textContent = b.freq >= 1000 ? `${(b.freq / 1000).toFixed(1)}k` : `${b.freq} Hz`;
-      }
-      updateKnobAngle(`mpeq${n}FreqCap`, b.freq, cfg.minF, cfg.maxF);
-
-      if (el(`mpeq${n}QVal`) && !el(`mpeq${n}QVal`).querySelector("input.inline-val-editor")) {
-        el(`mpeq${n}QVal`).textContent = b.q.toFixed(1);
-      }
-      updateKnobAngle(`mpeq${n}QCap`, b.q, 0.3, 8.0);
-    });
   }
 
   function initAllKnobs() {
@@ -718,7 +627,8 @@
 
     const setPreGain = (v) => {
       preGainDb = clamp(Number(v.toFixed(1)), -18, 18);
-      if (el("preGainVal")) el("preGainVal").textContent = `${preGainDb >= 0 ? "+" : ""}${preGainDb.toFixed(1)} dB`;
+      if (el("preGainVal"))
+        el("preGainVal").textContent = `${preGainDb >= 0 ? "+" : ""}${preGainDb.toFixed(1)} dB`;
       updateKnobAngle("preGainCap", preGainDb, -18, 18);
       applyAllFiltersToDSP();
     };
@@ -754,7 +664,8 @@
 
     const setCompMakeup = (v) => {
       compMakeupDb = clamp(Number(v.toFixed(1)), -18, 18);
-      if (el("compMakeupVal")) el("compMakeupVal").textContent = `${compMakeupDb >= 0 ? "+" : ""}${compMakeupDb.toFixed(1)} dB`;
+      if (el("compMakeupVal"))
+        el("compMakeupVal").textContent = `${compMakeupDb >= 0 ? "+" : ""}${compMakeupDb.toFixed(1)} dB`;
       updateKnobAngle("compMakeupCap", compMakeupDb, -18, 18);
       applyAllFiltersToDSP();
     };
@@ -763,7 +674,8 @@
 
     const setMasterGain = (v) => {
       masterGainDb = clamp(Number(v.toFixed(1)), -18, 18);
-      if (el("masterGainVal")) el("masterGainVal").textContent = `${masterGainDb >= 0 ? "+" : ""}${masterGainDb.toFixed(1)} dB`;
+      if (el("masterGainVal"))
+        el("masterGainVal").textContent = `${masterGainDb >= 0 ? "+" : ""}${masterGainDb.toFixed(1)} dB`;
       updateKnobAngle("masterGainCap", masterGainDb, -18, 18);
       applyAllFiltersToDSP();
     };
@@ -782,7 +694,9 @@
 
     const setLpf = (v) => {
       lpfFreq = clamp(Math.round(v), 2000, 20000);
-      if (el("lpfVal")) el("lpfVal").textContent = lpfFreq >= 1000 ? `${(lpfFreq / 1000).toFixed(1)} kHz` : `${lpfFreq} Hz`;
+      if (el("lpfVal"))
+        el("lpfVal").textContent =
+          lpfFreq >= 1000 ? `${(lpfFreq / 1000).toFixed(1)} kHz` : `${lpfFreq} Hz`;
       updateKnobAngle("lpfCap", lpfFreq, 2000, 20000);
       applyAllFiltersToDSP();
       drawEqAndRta();
@@ -802,87 +716,13 @@
 
     const setFineTrim = (v) => {
       fineTrimPct = clamp(Number(v.toFixed(1)), -10, 10);
-      if (el("fineVal")) el("fineVal").textContent = `${fineTrimPct >= 0 ? "+" : ""}${fineTrimPct.toFixed(1)}%`;
+      if (el("fineVal"))
+        el("fineVal").textContent = `${fineTrimPct >= 0 ? "+" : ""}${fineTrimPct.toFixed(1)}%`;
       updateKnobAngle("fineCap", fineTrimPct, -10, 10);
       applyAllFiltersToDSP();
     };
     bindRotaryKnob("fineKnob", () => fineTrimPct, setFineTrim, -10, 10, 0.2, 0);
     makeValueEditable("fineVal", () => fineTrimPct, setFineTrim);
-
-    // --- SUBWOOFER & BASS BOOSTER KNOBS ---
-    const setSubFreq = (v) => {
-      subFreq = clamp(Math.round(v), 35, 110);
-      syncSubAndMasterPeqUI();
-      applyAllFiltersToDSP();
-      drawEqAndRta();
-    };
-    bindRotaryKnob("subFreqKnob", () => subFreq, setSubFreq, 35, 110, 1, 65);
-    makeValueEditable("subFreqVal", () => subFreq, setSubFreq);
-
-    const setSubBoost = (v) => {
-      subBoostDb = clamp(Number(v.toFixed(1)), 0, 15);
-      syncSubAndMasterPeqUI();
-      applyAllFiltersToDSP();
-      drawEqAndRta();
-    };
-    bindRotaryKnob("subBoostKnob", () => subBoostDb, setSubBoost, 0, 15, 0.5, 4.0);
-    makeValueEditable("subBoostVal", () => subBoostDb, setSubBoost);
-
-    const setSubLpf = (v) => {
-      subLpfFreq = clamp(Math.round(v), 50, 160);
-      syncSubAndMasterPeqUI();
-      applyAllFiltersToDSP();
-      drawEqAndRta();
-    };
-    bindRotaryKnob("subLpfKnob", () => subLpfFreq, setSubLpf, 50, 160, 1, 95);
-    makeValueEditable("subLpfVal", () => subLpfFreq, setSubLpf);
-
-    const setSubPunch = (v) => {
-      subPunchDb = clamp(Number(v.toFixed(1)), -12, 12);
-      syncSubAndMasterPeqUI();
-      applyAllFiltersToDSP();
-      drawEqAndRta();
-    };
-    bindRotaryKnob("subPunchKnob", () => subPunchDb, setSubPunch, -12, 12, 0.5, 2.0);
-    makeValueEditable("subPunchVal", () => subPunchDb, setSubPunch);
-
-    // --- MASTER PARAMETRIC EQ (PRAMETRIX 4-BAND) KNOBS ---
-    const mpeqRanges = [
-      { minF: 25, maxF: 250, defF: 75, defG: 1.5, defQ: 0.8 },
-      { minF: 120, maxF: 1200, defF: 260, defG: -1.0, defQ: 1.4 },
-      { minF: 800, maxF: 7500, defF: 3200, defG: 1.5, defQ: 1.2 },
-      { minF: 4000, maxF: 18000, defF: 11500, defG: 2.0, defQ: 0.9 },
-    ];
-
-    mpeqRanges.forEach((cfg, idx) => {
-      const n = idx + 1;
-      const setG = (v) => {
-        masterPeqBands[idx].gain = clamp(Number(v.toFixed(1)), -15, 15);
-        syncSubAndMasterPeqUI();
-        applyAllFiltersToDSP();
-        drawEqAndRta();
-      };
-      bindRotaryKnob(`mpeq${n}GainKnob`, () => masterPeqBands[idx].gain, setG, -15, 15, 0.5, cfg.defG);
-      makeValueEditable(`mpeq${n}GainVal`, () => masterPeqBands[idx].gain, setG);
-
-      const setF = (v) => {
-        masterPeqBands[idx].freq = clamp(Math.round(v), cfg.minF, cfg.maxF);
-        syncSubAndMasterPeqUI();
-        applyAllFiltersToDSP();
-        drawEqAndRta();
-      };
-      bindRotaryKnob(`mpeq${n}FreqKnob`, () => masterPeqBands[idx].freq, setF, cfg.minF, cfg.maxF, 5, cfg.defF);
-      makeValueEditable(`mpeq${n}FreqVal`, () => masterPeqBands[idx].freq, setF, { mini: true });
-
-      const setQ = (v) => {
-        masterPeqBands[idx].q = clamp(Number(v.toFixed(2)), 0.3, 8.0);
-        syncSubAndMasterPeqUI();
-        applyAllFiltersToDSP();
-        drawEqAndRta();
-      };
-      bindRotaryKnob(`mpeq${n}QKnob`, () => masterPeqBands[idx].q, setQ, 0.3, 8.0, 0.05, cfg.defQ);
-      makeValueEditable(`mpeq${n}QVal`, () => masterPeqBands[idx].q, setQ, { mini: true });
-    });
 
     updateKnobAngle("gateThreshCap", gateThreshDb, -80, 0);
     updateKnobAngle("gateAttackCap", gateAttackMs, 1, 100);
@@ -897,7 +737,6 @@
     updateKnobAngle("lpfCap", lpfFreq, 2000, 20000);
     updateKnobAngle("qCap", bands[selectedBand].q, 0.7, 12.0);
     updateKnobAngle("fineCap", fineTrimPct, -10, 10);
-    syncSubAndMasterPeqUI();
   }
 
   // Audio Engine Initialization & Ultra-Low Latency DSP Chain
@@ -908,21 +747,17 @@
         sampleRate: 48000,
         latencyHint: 0.005,
       });
-
       if (el("srBadge")) {
         const latMs = audioCtx.baseLatency
           ? ` | ${(audioCtx.baseLatency * 1000).toFixed(1)}ms`
           : "";
         el("srBadge").textContent = `${(audioCtx.sampleRate / 1000).toFixed(1)} kHz${latMs}`;
       }
-
       buildDspGraph();
     }
-
     if (audioCtx.state === "suspended") {
       await audioCtx.resume();
     }
-
     engineRunning = true;
     el("engineBtn")?.classList.add("on");
   }
@@ -930,11 +765,9 @@
   function buildDspGraph() {
     preGainNode = audioCtx.createGain();
     gateGainNode = audioCtx.createGain();
-
     hpfNode = audioCtx.createBiquadFilter();
     hpfNode.type = "highpass";
     hpfNode.Q.value = 0.707;
-
     lpfNode = audioCtx.createBiquadFilter();
     lpfNode.type = "lowpass";
     lpfNode.Q.value = 0.707;
@@ -948,39 +781,9 @@
       return f;
     });
 
-    // Subwoofer Bass Booster Nodes
-    subLowShelfNode = audioCtx.createBiquadFilter();
-    subLowShelfNode.type = "lowshelf";
-    subLowShelfNode.frequency.value = subFreq;
-    subLowShelfNode.gain.value = subBoostOn ? subBoostDb : 0;
-
-    subLpfNode = audioCtx.createBiquadFilter();
-    subLpfNode.type = "lowpass";
-    subLpfNode.frequency.value = subLpfFreq;
-    subLpfNode.Q.value = 0.85;
-
-    subSubGainNode = audioCtx.createGain();
-    subSubGainNode.gain.value = subBoostOn
-      ? dbToLinear(subPunchDb) * (subPhaseInverted ? -1 : 1)
-      : 0;
-
-    subSumNode = audioCtx.createGain();
-    subSumNode.gain.value = 1;
-
-    // Master Parametric EQ (Prametrix 4-Band) Nodes
-    masterPeqNodes = masterPeqBands.map((b) => {
-      const f = audioCtx.createBiquadFilter();
-      f.type = b.type;
-      f.frequency.value = b.freq;
-      f.Q.value = b.q;
-      f.gain.value = masterPeqOn ? b.gain : 0;
-      return f;
-    });
-
     compNode = audioCtx.createDynamicsCompressor();
     compNode.knee.value = 6;
     compNode.release.value = 0.15;
-
     makeupGainNode = audioCtx.createGain();
 
     limiterNode = audioCtx.createDynamicsCompressor();
@@ -992,23 +795,19 @@
 
     phaseNode = audioCtx.createGain();
     masterGainNode = audioCtx.createGain();
-
     channelSplitter = audioCtx.createChannelSplitter(2);
     channelMerger = audioCtx.createChannelMerger(2);
 
     inAnalyser = audioCtx.createAnalyser();
     inAnalyser.fftSize = 2048;
-
     outAnalyser = audioCtx.createAnalyser();
     outAnalyser.fftSize = 2048;
-
     rtaAnalyser = audioCtx.createAnalyser();
     rtaAnalyser.fftSize = 8192;
     rtaAnalyser.smoothingTimeConstant = 0.72;
     rtaAnalyser.minDecibels = -95;
     rtaAnalyser.maxDecibels = -5;
 
-    // Signal Chain: PreGain -> Gate -> HPF -> LPF -> 32-Band GEQ -> Sub Bass Booster -> Prametrix 4-Band -> Comp -> Makeup -> Limiter -> Phase -> Master Out
     preGainNode.connect(inAnalyser);
     preGainNode.connect(gateGainNode);
     gateGainNode.connect(hpfNode);
@@ -1020,27 +819,11 @@
       prev = f;
     });
 
-    // Jalur Utama Bass Boost + Jalur Paralel Subwoofer LPF
-    prev.connect(subLowShelfNode);
-    subLowShelfNode.connect(subSumNode);
-
-    prev.connect(subLpfNode);
-    subLpfNode.connect(subSubGainNode);
-    subSubGainNode.connect(subSumNode);
-
-    // Master Parametric EQ (Prametrix) sebelum Compressor & Master Out
-    let peqChain = subSumNode;
-    masterPeqNodes.forEach((node) => {
-      peqChain.connect(node);
-      peqChain = node;
-    });
-
-    peqChain.connect(compNode);
+    prev.connect(compNode);
     compNode.connect(makeupGainNode);
     makeupGainNode.connect(limiterNode);
     limiterNode.connect(phaseNode);
     phaseNode.connect(masterGainNode);
-
     masterGainNode.connect(rtaAnalyser);
     masterGainNode.connect(outAnalyser);
     masterGainNode.connect(channelSplitter);
@@ -1083,53 +866,25 @@
   function applyAllFiltersToDSP() {
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
-
     preGainNode?.gain.setTargetAtTime(dbToLinear(preGainDb), now, 0.015);
     hpfNode?.frequency.setTargetAtTime(hpfFreq, now, 0.015);
     lpfNode?.frequency.setTargetAtTime(lpfFreq, now, 0.015);
-
     bands.forEach((_, idx) => applySingleBandDSP(idx));
-
-    // Update Subwoofer & Bass Booster
-    if (subLowShelfNode && subLpfNode && subSubGainNode) {
-      subLowShelfNode.frequency.setTargetAtTime(subFreq, now, 0.015);
-      subLowShelfNode.gain.setTargetAtTime(subBoostOn ? subBoostDb : 0, now, 0.015);
-      subLpfNode.frequency.setTargetAtTime(subLpfFreq, now, 0.015);
-      const subPol = subPhaseInverted ? -1 : 1;
-      subSubGainNode.gain.setTargetAtTime(
-        subBoostOn ? dbToLinear(subPunchDb) * subPol : 0,
-        now,
-        0.015
-      );
-    }
-
-    // Update Master Parametric EQ (Prametrix)
-    if (masterPeqNodes.length === 4) {
-      masterPeqNodes.forEach((node, idx) => {
-        const b = masterPeqBands[idx];
-        node.frequency.setTargetAtTime(b.freq, now, 0.015);
-        node.Q.setTargetAtTime(b.q, now, 0.015);
-        node.gain.setTargetAtTime(masterPeqOn ? b.gain : 0, now, 0.015);
-      });
-    }
 
     if (compNode) {
       compNode.threshold.setTargetAtTime(compEnabled ? compThreshDb : 0, now, 0.015);
       compNode.ratio.setTargetAtTime(compEnabled ? compRatioVal : 1, now, 0.015);
       compNode.attack.setTargetAtTime(compAttackMs / 1000, now, 0.015);
     }
-
     makeupGainNode?.gain.setTargetAtTime(
       compEnabled ? dbToLinear(compMakeupDb) : 1,
       now,
       0.015
     );
-
     if (limiterNode) {
       limiterNode.threshold.setTargetAtTime(limiterEnabled ? -1.0 : 0, now, 0.015);
       limiterNode.ratio.setTargetAtTime(limiterEnabled ? 20 : 1, now, 0.015);
     }
-
     phaseNode?.gain.setTargetAtTime(phaseInverted ? -1 : 1, now, 0.015);
     masterGainNode?.gain.setTargetAtTime(dbToLinear(masterGainDb), now, 0.015);
   }
@@ -1138,7 +893,6 @@
     if (!audioCtx || !channelSplitter || !channelMerger) return;
     const mode = el("outChannelMode")?.value || "stereo";
     channelSplitter.disconnect();
-
     if (mode === "stereo") {
       channelSplitter.connect(channelMerger, 0, 0);
       channelSplitter.connect(channelMerger, 1, 1);
@@ -1184,14 +938,12 @@
         outSel.innerHTML = "";
         const audioOutputs = devices.filter((d) => d.kind === "audiooutput");
         const detectedLabels = audioOutputs.map((d) => d.label.toUpperCase());
-
         audioOutputs.forEach((d, idx) => {
           const opt = document.createElement("option");
           opt.value = d.deviceId;
           opt.textContent = d.label || `Audio Output ${idx + 1}`;
           outSel.appendChild(opt);
         });
-
         const virtualPairs = ["PLAYBACK 7/8", "PLAYBACK 9/10", "PLAYBACK 11/12"];
         virtualPairs.forEach((pair) => {
           const exists = detectedLabels.some((lbl) => lbl.includes(pair));
@@ -1202,7 +954,6 @@
             outSel.appendChild(opt);
           }
         });
-
         if (prevOut && [...outSel.options].some((o) => o.value === prevOut)) {
           outSel.value = prevOut;
         }
@@ -1219,7 +970,6 @@
     const outSel = el("outputSelect");
     const statusEl = el("routingStatus");
     if (!outSel || !statusEl) return;
-
     const val = outSel.value;
     const label = outSel.options[outSel.selectedIndex]?.textContent || "Default Output";
 
@@ -1261,7 +1011,6 @@
   async function connectInputSource() {
     await ensureAudioEngine();
     const inVal = el("inputSelect")?.value || "browser-audio";
-
     if (currentStream) {
       currentStream.getTracks().forEach((t) => t.stop());
       currentStream = null;
@@ -1270,7 +1019,6 @@
       sourceNode.disconnect();
       sourceNode = null;
     }
-
     try {
       if (inVal === "browser-audio") {
         const displayStream = await navigator.mediaDevices.getDisplayMedia({
@@ -1301,10 +1049,8 @@
           },
         });
       }
-
       sourceNode = audioCtx.createMediaStreamSource(currentStream);
       sourceNode.connect(preGainNode);
-
       await refreshAudioDevices();
       await populateMicDevices();
       await updateOutputRouting();
@@ -1333,11 +1079,9 @@
     if (audioCtx && engineRunning && inAnalyser && outAnalyser) {
       inAnalyser.getFloatTimeDomainData(inTimeData);
       outAnalyser.getFloatTimeDomainData(outTimeData);
-
       const inDb = computeRmsDb(inTimeData);
       const outDb = computeRmsDb(outTimeData);
       lastOutDb = outDb;
-
       updateLedBar("inLedSegments", inDb);
       updateLedBar("outLedSegments", outDb);
 
@@ -1376,7 +1120,6 @@
           gr < -0.2 ? "dyn-status-pill comp-active" : "dyn-status-pill";
       }
     }
-
     drawEqAndRta();
     updateLogoRhythmLeds(lastOutDb);
     requestAnimationFrame(processMeterAndGate);
@@ -1388,7 +1131,6 @@
     const ctx = canvas.getContext("2d");
     const w = canvas.width;
     const h = canvas.height;
-
     ctx.clearRect(0, 0, w, h);
 
     ctx.strokeStyle = "#1c222b";
@@ -1413,7 +1155,6 @@
       rtaAnalyser.getFloatFrequencyData(rtaFreqData);
       const nyquist = audioCtx.sampleRate / 2;
       const binSize = nyquist / rtaFreqData.length;
-
       let avgEnergy = 0;
       const bandEnergies = new Float32Array(32);
 
@@ -1439,7 +1180,6 @@
       });
 
       avgEnergy /= 32;
-
       ISO_FREQS.forEach((_, idx) => {
         const strip = el(`faderStrip_${idx}`);
         if (!strip) return;
@@ -1460,7 +1200,6 @@
         grad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
         grad.addColorStop(0.7, "rgba(56, 189, 248, 0.12)");
         grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
-
         ctx.beginPath();
         ctx.moveTo(points[0].x, h);
         points.forEach((pt) => ctx.lineTo(pt.x, pt.y));
@@ -1494,14 +1233,12 @@
       }
     }
 
-    // Response Curve Preview (GEQ + Sub Boost + Master Prametrix)
     ctx.beginPath();
     const steps = 280;
     for (let i = 0; i <= steps; i++) {
       const logF = minLog + (i / steps) * (maxLog - minLog);
       const f = Math.pow(10, logF);
       let totalGain = 0;
-
       if (!eqBypassed) {
         for (let b = 0; b < bands.length; b++) {
           const band = bands[b];
@@ -1513,49 +1250,17 @@
           totalGain += combinedBandGain * Math.exp(-(octDiff * octDiff) / (2 * bw * bw));
         }
       }
-
-      if (subBoostOn) {
-        if (f <= subFreq) {
-          totalGain += subBoostDb;
-        } else if (f < subFreq * 2) {
-          const t = 1 - Math.log2(f / subFreq);
-          totalGain += subBoostDb * t;
-        }
-        if (f <= subLpfFreq && subPunchDb > 0) {
-          totalGain += subPunchDb * 0.45;
-        }
-      }
-
-      if (masterPeqOn) {
-        masterPeqBands.forEach((pb) => {
-          if (Math.abs(pb.gain) < 0.05) return;
-          if (pb.type === "lowshelf") {
-            if (f <= pb.freq) totalGain += pb.gain;
-            else if (f < pb.freq * 2) totalGain += pb.gain * (1 - Math.log2(f / pb.freq));
-          } else if (pb.type === "highshelf") {
-            if (f >= pb.freq) totalGain += pb.gain;
-            else if (f > pb.freq * 0.5) totalGain += pb.gain * (1 - Math.log2(pb.freq / f));
-          } else {
-            const octDiff = Math.log2(f / pb.freq);
-            const bw = 1 / pb.q;
-            totalGain += pb.gain * Math.exp(-(octDiff * octDiff) / (2 * bw * bw));
-          }
-        });
-      }
-
       if (f < hpfFreq) {
         totalGain -= 18 * Math.log2(hpfFreq / Math.max(f, 10));
       }
       if (f > lpfFreq) {
         totalGain -= 18 * Math.log2(f / lpfFreq);
       }
-
       const x = (i / steps) * w;
       const y = clamp(h / 2 - (totalGain / eqRange) * (h * 0.4), 6, h - 6);
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
-
     ctx.strokeStyle = eqBypassed ? "#68707e" : "#7dd3fc";
     ctx.lineWidth = 2.4;
     ctx.stroke();
@@ -1565,13 +1270,11 @@
     bands.forEach((_, idx) => syncSingleFaderUI(idx));
     selectBand(selectedBand);
     if (el("hpfVal")) el("hpfVal").textContent = `${Math.round(hpfFreq)} Hz`;
-    if (el("lpfVal")) {
+    if (el("lpfVal"))
       el("lpfVal").textContent =
         lpfFreq >= 1000 ? `${(lpfFreq / 1000).toFixed(1)} kHz` : `${Math.round(lpfFreq)} Hz`;
-    }
     updateKnobAngle("hpfCap", hpfFreq, 20, 400);
     updateKnobAngle("lpfCap", lpfFreq, 2000, 20000);
-    syncSubAndMasterPeqUI();
     drawEqAndRta();
   }
 
@@ -1605,25 +1308,11 @@
         }));
         hpfFreq = saved[name].hpf ?? 20;
         lpfFreq = saved[name].lpf ?? 20000;
-        if (saved[name].sub) {
-          subBoostOn = saved[name].sub.on ?? true;
-          subPhaseInverted = saved[name].sub.phaseInv ?? false;
-          subFreq = saved[name].sub.freq ?? 65;
-          subBoostDb = saved[name].sub.boost ?? 4.0;
-          subLpfFreq = saved[name].sub.lpf ?? 95;
-          subPunchDb = saved[name].sub.punch ?? 2.0;
-        }
-        if (Array.isArray(saved[name].masterPeq) && saved[name].masterPeq.length === 4) {
-          masterPeqBands = JSON.parse(JSON.stringify(saved[name].masterPeq));
-        }
       }
     } else if (val === "flat") {
       bands = createDefaultBands();
       hpfFreq = 20;
       lpfFreq = 20000;
-      subBoostDb = 0;
-      subPunchDb = 0;
-      masterPeqBands = createDefaultMasterPeq().map((b) => ({ ...b, gain: 0 }));
     } else if (val === "vocal") {
       bands = createDefaultBands();
       hpfFreq = 90;
@@ -1633,16 +1322,6 @@
       bands[22].gain = 2.5;
       bands[25].gain = 3.5;
       bands[28].gain = 2.0;
-      subFreq = 65;
-      subBoostDb = 2.5;
-      subLpfFreq = 85;
-      subPunchDb = 0.0;
-      masterPeqBands = [
-        { type: "lowshelf", freq: 85, gain: -1.0, q: 0.8 },
-        { type: "peaking", freq: 240, gain: -2.0, q: 1.5 },
-        { type: "peaking", freq: 3100, gain: 2.5, q: 1.2 },
-        { type: "highshelf", freq: 11000, gain: 2.5, q: 0.9 },
-      ];
     } else if (val === "foh") {
       bands = createDefaultBands();
       hpfFreq = 35;
@@ -1652,16 +1331,6 @@
       bands[13].gain = -3.0;
       bands[24].gain = 2.0;
       bands[29].gain = 3.0;
-      subFreq = 60;
-      subBoostDb = 5.5;
-      subLpfFreq = 95;
-      subPunchDb = 3.0;
-      masterPeqBands = [
-        { type: "lowshelf", freq: 70, gain: 2.5, q: 0.8 },
-        { type: "peaking", freq: 280, gain: -2.0, q: 1.5 },
-        { type: "peaking", freq: 2900, gain: 2.0, q: 1.3 },
-        { type: "highshelf", freq: 11500, gain: 2.5, q: 0.9 },
-      ];
     } else if (val === "bass") {
       bands = createDefaultBands();
       hpfFreq = 25;
@@ -1670,16 +1339,6 @@
       bands[5].gain = 5.5;
       bands[7].gain = 3.0;
       bands[14].gain = -2.5;
-      subFreq = 58;
-      subBoostDb = 8.5;
-      subLpfFreq = 105;
-      subPunchDb = 4.5;
-      masterPeqBands = [
-        { type: "lowshelf", freq: 65, gain: 4.0, q: 0.75 },
-        { type: "peaking", freq: 250, gain: -2.5, q: 1.5 },
-        { type: "peaking", freq: 3500, gain: 2.0, q: 1.2 },
-        { type: "highshelf", freq: 12000, gain: 3.0, q: 0.85 },
-      ];
     } else if (val === "feedback") {
       bands = createDefaultBands();
       hpfFreq = 80;
@@ -1689,11 +1348,6 @@
         bands[i].q = 8.5;
       });
     }
-
-    el("subBoostBypassBtn")?.classList.toggle("active-amber", subBoostOn);
-    el("subPhaseInvBtn")?.classList.toggle("active-red", subPhaseInverted);
-    el("masterPeqBypassBtn")?.classList.toggle("active-amber", masterPeqOn);
-
     syncAllUI();
     applyAllFiltersToDSP();
   }
@@ -1778,17 +1432,13 @@
     if (!audioCtx || !st.hpfNode) return;
     const now = audioCtx.currentTime;
     const active = st.peqEnabled;
-
     st.hpfNode.frequency.setTargetAtTime(active ? st.hpfFreq : 10, now, 0.005);
-
     st.lowNode.frequency.setTargetAtTime(st.lowFreq, now, 0.005);
     st.lowNode.Q.setTargetAtTime(st.lowQ, now, 0.005);
     st.lowNode.gain.setTargetAtTime(active ? st.lowGain : 0, now, 0.005);
-
     st.midNode.frequency.setTargetAtTime(st.midFreq, now, 0.005);
     st.midNode.Q.setTargetAtTime(st.midQ, now, 0.005);
     st.midNode.gain.setTargetAtTime(active ? st.midGain : 0, now, 0.005);
-
     st.highNode.frequency.setTargetAtTime(st.highFreq, now, 0.005);
     st.highNode.Q.setTargetAtTime(st.highQ, now, 0.005);
     st.highNode.gain.setTargetAtTime(active ? st.highGain : 0, now, 0.005);
@@ -1797,7 +1447,6 @@
   function syncMicPotentiometersUI(ch) {
     const st = micState[ch];
     updateMicPreampGain(ch);
-
     const hpfEl = el(`mic${ch}HpfVal`);
     if (hpfEl && !hpfEl.querySelector("input.inline-val-editor")) {
       hpfEl.textContent = `${Math.round(st.hpfFreq)} Hz`;
@@ -1820,7 +1469,8 @@
 
       const freqEl = el(`mic${ch}${bandKey}FreqVal`);
       if (freqEl && !freqEl.querySelector("input.inline-val-editor")) {
-        freqEl.textContent = f >= 1000 ? `${(f / 1000).toFixed(1)}k` : `${Math.round(f)}Hz`;
+        freqEl.textContent =
+          f >= 1000 ? `${(f / 1000).toFixed(1)}k` : `${Math.round(f)}Hz`;
       }
       if (bandKey === "Low") updateKnobAngle(`mic${ch}LowFreqCap`, f, 60, 400);
       if (bandKey === "Mid") updateKnobAngle(`mic${ch}MidFreqCap`, f, 300, 5000);
@@ -1840,7 +1490,6 @@
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
       const audioInputs = devices.filter((d) => d.kind === "audioinput");
-
       [1, 2].forEach((ch) => {
         const sel = el(`mic${ch}DeviceSelect`);
         if (!sel) return;
@@ -1877,7 +1526,6 @@
       } catch (_) {}
       st.source = null;
     }
-
     if (!deviceId) {
       st.active = false;
       if (btn) {
@@ -1903,7 +1551,6 @@
           latency: 0.005,
         },
       });
-
       await populateMicDevices();
       if (devSel) devSel.value = deviceId;
 
@@ -1913,14 +1560,12 @@
       st.hpfNode = audioCtx.createBiquadFilter();
       st.hpfNode.type = "highpass";
       st.hpfNode.Q.value = 0.707;
-
       st.lowNode = audioCtx.createBiquadFilter();
       st.lowNode.type = "peaking";
       st.midNode = audioCtx.createBiquadFilter();
       st.midNode.type = "peaking";
       st.highNode = audioCtx.createBiquadFilter();
       st.highNode.type = "peaking";
-
       st.monoMerger = audioCtx.createChannelMerger(2);
 
       st.source.connect(st.splitter);
@@ -2028,7 +1673,6 @@
         syncMicPotentiometersUI(ch);
         updateMicParametricDSP(ch);
       };
-
       if (faderEl) {
         faderEl.addEventListener("input", (e) => {
           setBandGain(parseFloat(e.target.value));
@@ -2037,7 +1681,6 @@
           setBandGain(0);
         });
       }
-
       makeValueEditable(`mic${ch}${bandKey}GainVal`, () => st[`${lower}Gain`], setBandGain);
     });
 
@@ -2137,21 +1780,18 @@
       await ensureAudioEngine();
     };
   }
-
   if (el("captureTabBtn")) {
     el("captureTabBtn").onclick = async () => {
       el("inputSelect").value = "browser-audio";
       await connectInputSource();
     };
   }
-
   if (el("refreshDevicesBtn")) {
     el("refreshDevicesBtn").onclick = async () => {
       await refreshAudioDevices();
       await populateMicDevices();
     };
   }
-
   if (el("testToneBtn")) {
     el("testToneBtn").onclick = async (e) => {
       await ensureAudioEngine();
@@ -2178,50 +1818,6 @@
   if (el("inputSelect")) el("inputSelect").onchange = async () => await connectInputSource();
   if (el("outputSelect")) el("outputSelect").onchange = async () => await updateOutputRouting();
   if (el("outChannelMode")) el("outChannelMode").onchange = () => applyOutputChannelMode();
-
-  // Subwoofer & Master Parametric EQ (Prametrix) Button Bindings
-  if (el("subBoostBypassBtn")) {
-    el("subBoostBypassBtn").onclick = (e) => {
-      subBoostOn = !subBoostOn;
-      e.currentTarget.classList.toggle("active-amber", subBoostOn);
-      e.currentTarget.innerHTML = `<span class="btn-led"></span>${
-        subBoostOn ? "Sub Boost ON" : "Sub BYPASS"
-      }`;
-      applyAllFiltersToDSP();
-      drawEqAndRta();
-    };
-  }
-
-  if (el("subPhaseInvBtn")) {
-    el("subPhaseInvBtn").onclick = (e) => {
-      subPhaseInverted = !subPhaseInverted;
-      e.currentTarget.classList.toggle("active-red", subPhaseInverted);
-      applyAllFiltersToDSP();
-    };
-  }
-
-  if (el("masterPeqBypassBtn")) {
-    el("masterPeqBypassBtn").onclick = (e) => {
-      masterPeqOn = !masterPeqOn;
-      e.currentTarget.classList.toggle("active-amber", masterPeqOn);
-      e.currentTarget.innerHTML = `<span class="btn-led"></span>${
-        masterPeqOn ? "Prametrix ON" : "Prametrix BYP"
-      }`;
-      applyAllFiltersToDSP();
-      drawEqAndRta();
-    };
-  }
-
-  if (el("masterPeqFlatBtn")) {
-    el("masterPeqFlatBtn").onclick = () => {
-      masterPeqBands.forEach((b) => {
-        b.gain = 0;
-      });
-      syncSubAndMasterPeqUI();
-      applyAllFiltersToDSP();
-      drawEqAndRta();
-    };
-  }
 
   if (el("gateBypassBtn")) {
     el("gateBypassBtn").onclick = (e) => {
@@ -2347,15 +1943,6 @@
         bands: JSON.parse(JSON.stringify(bands)),
         hpf: hpfFreq,
         lpf: lpfFreq,
-        sub: {
-          on: subBoostOn,
-          phaseInv: subPhaseInverted,
-          freq: subFreq,
-          boost: subBoostDb,
-          lpf: subLpfFreq,
-          punch: subPunchDb,
-        },
-        masterPeq: JSON.parse(JSON.stringify(masterPeqBands)),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
       el("customPresetName").value = "";
