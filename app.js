@@ -13,7 +13,7 @@
     "2k", "2.5k", "3.15k", "4k", "5k", "6.3k", "8k", "10k", "13k", "16k", "20k",
   ];
 
-  const FINAL_MASTER_MIN_DB = -24;
+const FINAL_MASTER_MIN_DB = -60;
   const FINAL_MASTER_MAX_DB = 18;
 
   const STORAGE_KEY = "bintoro_eq_presets_v1";
@@ -125,20 +125,22 @@
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
   const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
 
-  function updateFinalMasterDsp() {
+function updateFinalMasterDsp() {
     if (!audioCtx || !finalMasterGainNode) return;
     const now = audioCtx.currentTime;
-    const isPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.001;
-    const targetGain =
-      finalMasterMuted || isPolLeft ? 0 : dbToLinear(finalMasterDb);
+    const isPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
     finalMasterGainNode.gain.cancelScheduledValues(now);
-    finalMasterGainNode.gain.setTargetAtTime(targetGain, now, 0.004);
+    if (finalMasterMuted || isPolLeft) {
+      finalMasterGainNode.gain.setValueAtTime(0, now);
+    } else {
+      finalMasterGainNode.gain.setTargetAtTime(dbToLinear(finalMasterDb), now, 0.004);
+    }
   }
 
-  function syncFinalMasterLabel() {
+function syncFinalMasterLabel() {
     const valEl = el("finalMasterVal");
     if (!valEl || valEl.querySelector("input.inline-val-editor")) return;
-    const isPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.001;
+    const isPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
     if (finalMasterMuted) {
       valEl.textContent = "MUTED";
     } else if (isPolLeft) {
@@ -809,11 +811,10 @@
 
     // FINAL MASTER OUT (JALUR PALING BELAKANG UNTUK SEMUA SINYAL)
     const setFinalMaster = (v) => {
-      finalMasterDb = clamp(
-        Number(v.toFixed(1)),
-        FINAL_MASTER_MIN_DB,
-        FINAL_MASTER_MAX_DB
-      );
+finalMasterGainNode = audioCtx.createGain();
+    const initPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
+    finalMasterGainNode.gain.value =
+      finalMasterMuted || initPolLeft ? 0 : dbToLinear(finalMasterDb);
       syncFinalMasterLabel();
       updateKnobAngle(
         "finalMasterCap",
@@ -821,17 +822,17 @@
         FINAL_MASTER_MIN_DB,
         FINAL_MASTER_MAX_DB
       );
-      updateFinalMasterDsp();
-    };
-    bindRotaryKnob(
-      "finalMasterKnob",
-      () => finalMasterDb,
-      setFinalMaster,
-      FINAL_MASTER_MIN_DB,
-      FINAL_MASTER_MAX_DB,
-      0.5,
-      0
-    );
+function updateFinalMasterDsp() {
+  if (!audioCtx || !finalMasterGainNode) return;
+  const now = audioCtx.currentTime;
+  const isPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
+  finalMasterGainNode.gain.cancelScheduledValues(now);
+  if (finalMasterMuted || isPolLeft) {
+    finalMasterGainNode.gain.setValueAtTime(0, now);
+  } else {
+    finalMasterGainNode.gain.setTargetAtTime(dbToLinear(finalMasterDb), now, 0.004);
+  }
+}
     makeValueEditable("finalMasterVal", () => finalMasterDb, setFinalMaster);
 
     const setHpf = (v) => {
