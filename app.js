@@ -822,17 +822,17 @@ finalMasterGainNode = audioCtx.createGain();
         FINAL_MASTER_MIN_DB,
         FINAL_MASTER_MAX_DB
       );
-function updateFinalMasterDsp() {
-  if (!audioCtx || !finalMasterGainNode) return;
-  const now = audioCtx.currentTime;
-  const isPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
-  finalMasterGainNode.gain.cancelScheduledValues(now);
-  if (finalMasterMuted || isPolLeft) {
-    finalMasterGainNode.gain.setValueAtTime(0, now);
-  } else {
-    finalMasterGainNode.gain.setTargetAtTime(dbToLinear(finalMasterDb), now, 0.004);
-  }
-}
+      updateFinalMasterDsp();
+    };
+    bindRotaryKnob(
+      "finalMasterKnob",
+      () => finalMasterDb,
+      setFinalMaster,
+      FINAL_MASTER_MIN_DB,
+      FINAL_MASTER_MAX_DB,
+      0.5,
+      0
+    );
     makeValueEditable("finalMasterVal", () => finalMasterDb, setFinalMaster);
 
     const setHpf = (v) => {
