@@ -116,18 +116,6 @@
       margin-bottom: 12px;
     }
 
-    .rack-topbar-right {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      border-bottom: 1px solid #101215;
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
-      padding-bottom: 9px;
-      margin-bottom: 12px;
-    }
-
     .model-title h1 {
       font-size: 14px;
       font-weight: 800;
@@ -211,7 +199,7 @@
       padding: 8px 14px;
       border-radius: 4px;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
@@ -259,7 +247,7 @@
       gap: 6px;
     }
 
-    /* AREA ATAS 3 KOLOM: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR + LED IRAMA AUDIO) | KANAN (OUTPUT & PRESET MEMORY) */
+    /* AREA ATAS 3 KOLOM */
     .hero-deck-grid {
       display: grid;
       grid-template-columns: 1fr minmax(290px, 370px) 1fr;
@@ -283,8 +271,7 @@
       border-radius: 7px;
       overflow: hidden;
       border: 2px solid #d4af37;
-      box-shadow:
-        0 6px 18px rgba(0, 0, 0, 0.9),
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9),
         inset 0 0 0 1.5px #3b2d12,
         0 0 calc(14px + var(--beat-glow) * 26px) rgba(255, 175, 25, calc(0.2 + var(--beat-glow) * 0.65));
       background: #090a0c;
@@ -308,14 +295,12 @@
       z-index: 1;
     }
 
-    /* Overlay Ambient Aura & Ring LED di sekeliling Logo */
     .logo-led-aura {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 2;
-      background: radial-gradient(
-        circle at 50% 50%,
+      background: radial-gradient(circle at 50% 50%,
         rgba(255, 195, 40, calc(var(--beat-glow) * 0.18)) 0%,
         rgba(255, 90, 20, calc(var(--beat-glow) * 0.14)) 55%,
         rgba(0, 0, 0, 0.45) 100%
@@ -323,7 +308,6 @@
       box-shadow: inset 0 0 calc(12px + var(--beat-glow) * 24px) rgba(255, 165, 0, calc(0.15 + var(--beat-glow) * 0.6));
     }
 
-    /* Deretan LED Atas & Bawah Bingkai Logo */
     .logo-led-strip {
       position: absolute;
       left: 8px;
@@ -336,13 +320,8 @@
       pointer-events: none;
     }
 
-    .logo-led-strip.top {
-      top: 6px;
-    }
-
-    .logo-led-strip.bottom {
-      bottom: 6px;
-    }
+    .logo-led-strip.top { top: 6px; }
+    .logo-led-strip.bottom { bottom: 6px; }
 
     .logo-led-dot {
       border-radius: 2px;
@@ -351,27 +330,11 @@
       transition: background 0.05s, box-shadow 0.05s;
     }
 
-    .logo-led-dot.lit-cyan {
-      background: #1ce8ff;
-      box-shadow: 0 0 7px #1ce8ff;
-    }
+    .logo-led-dot.lit-cyan { background: #1ce8ff; box-shadow: 0 0 7px #1ce8ff; }
+    .logo-led-dot.lit-green { background: #18e65a; box-shadow: 0 0 7px #18e65a; }
+    .logo-led-dot.lit-amber { background: #ffb700; box-shadow: 0 0 8px #ffb700; }
+    .logo-led-dot.lit-red { background: #ff2438; box-shadow: 0 0 9px #ff2438; }
 
-    .logo-led-dot.lit-green {
-      background: #18e65a;
-      box-shadow: 0 0 7px #18e65a;
-    }
-
-    .logo-led-dot.lit-amber {
-      background: #ffb700;
-      box-shadow: 0 0 8px #ffb700;
-    }
-
-    .logo-led-dot.lit-red {
-      background: #ff2438;
-      box-shadow: 0 0 9px #ff2438;
-    }
-
-    /* Bar LED Samping Kiri & Kanan Bingkai Logo */
     .logo-side-vu {
       position: absolute;
       top: 18px;
@@ -394,17 +357,9 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .logo-side-seg.lit-gold {
-      background: #ffd000;
-      box-shadow: 0 0 6px #ffd000;
-    }
+    .logo-side-seg.lit-gold { background: #ffd000; box-shadow: 0 0 6px #ffd000; }
+    .logo-side-seg.lit-red { background: #ff2438; box-shadow: 0 0 8px #ff2438; }
 
-    .logo-side-seg.lit-red {
-      background: #ff2438;
-      box-shadow: 0 0 8px #ff2438;
-    }
-
-    /* Tombol Ganti Variasi Mode LED di sudut logo */
     .logo-led-mode-btn {
       position: absolute;
       top: 16px;
@@ -441,10 +396,14 @@
       margin-top: 10px;
     }
 
+    .grid-sub-peq {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 10px;
+    }
+
     @media (max-width: 980px) {
-      .hero-deck-grid {
-        grid-template-columns: 1fr;
-      }
+      .hero-deck-grid { grid-template-columns: 1fr; }
       .bintoro-hero-center {
         max-width: 400px;
         min-height: 195px;
@@ -452,7 +411,8 @@
         order: -1;
       }
       .grid-mic-preamp,
-      .grid-dyn {
+      .grid-dyn,
+      .grid-sub-peq {
         grid-template-columns: 1fr;
       }
     }
@@ -505,7 +465,7 @@
       padding: 0 1px;
     }
 
-    /* DUAL MONO MIC PREAMP + FADER PER FREKUENSI & POTENSIO */
+    /* DUAL MONO MIC PREAMP */
     .mic-row-top {
       display: flex;
       gap: 6px;
@@ -599,7 +559,7 @@
       letter-spacing: 0.5px;
     }
 
-    /* FADER VERTIKAL KHUSUS EQUALIZER PREAMP (LOW / MID / HIGH) */
+    /* FADER VERTIKAL KHUSUS EQUALIZER PREAMP */
     .mic-fader-track {
       position: relative;
       height: 94px;
@@ -674,7 +634,7 @@
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
     }
 
-    /* POTENSIO PUTAR KHUSUS PREAMP MIC (GAIN, HPF, FREQ & Q) */
+    /* POTENSIO PUTAR */
     .pot-dial {
       position: relative;
       width: 40px;
@@ -690,13 +650,8 @@
       touch-action: none;
     }
 
-    .pot-dial:hover {
-      border-color: #38bdf8;
-    }
-
-    .pot-dial.preamp-amber:hover {
-      border-color: var(--behringer-amber);
-    }
+    .pot-dial:hover { border-color: #38bdf8; }
+    .pot-dial.preamp-amber:hover { border-color: var(--behringer-amber); }
 
     .pot-cap {
       width: 28px;
@@ -762,9 +717,7 @@
       touch-action: none;
     }
 
-    .pot-dial-sm:hover {
-      border-color: var(--behringer-amber);
-    }
+    .pot-dial-sm:hover { border-color: var(--behringer-amber); }
 
     .pot-cap-sm {
       width: 19px;
@@ -923,9 +876,7 @@
       margin-bottom: 5px;
     }
 
-    .led-strip-row:last-of-type {
-      margin-bottom: 0;
-    }
+    .led-strip-row:last-of-type { margin-bottom: 0; }
 
     .meter-ch-lbl {
       font-size: 9px;
@@ -948,20 +899,9 @@
       border: 1px solid #0c0d10;
     }
 
-    .led-seg.on-green {
-      background: var(--led-green);
-      box-shadow: 0 0 6px var(--led-green);
-    }
-
-    .led-seg.on-yellow {
-      background: var(--led-yellow);
-      box-shadow: 0 0 6px var(--led-yellow);
-    }
-
-    .led-seg.on-red {
-      background: var(--led-red);
-      box-shadow: 0 0 8px var(--led-red);
-    }
+    .led-seg.on-green { background: var(--led-green); box-shadow: 0 0 6px var(--led-green); }
+    .led-seg.on-yellow { background: var(--led-yellow); box-shadow: 0 0 6px var(--led-yellow); }
+    .led-seg.on-red { background: var(--led-red); box-shadow: 0 0 8px var(--led-red); }
 
     /* VFD GLASS DISPLAY FOR RTA & CURVE */
     .vfd-bezel {
@@ -1083,16 +1023,14 @@
       width: 18px;
       height: 24px;
       border-radius: 2px;
-      background:
-        radial-gradient(circle at 50% 50%, #3a0d12 0%, #1c0709 65%, transparent 70%),
+      background: radial-gradient(circle at 50% 50%, #3a0d12 0%, #1c0709 65%, transparent 70%),
         linear-gradient(90deg, #1b1e24 0%, #3a404c 22%, #23272f 50%, #3a404c 78%, #15171c 100%);
       border: 1px solid #090a0c;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
     .fader-strip.fbq-hot input[type="range"].hw-fader::-webkit-slider-thumb {
-      background:
-        radial-gradient(circle at 50% 50%, #ff9aa4 0%, #ff1e32 45%, #8f000d 75%, transparent 80%),
+      background: radial-gradient(circle at 50% 50%, #ff9aa4 0%, #ff1e32 45%, #8f000d 75%, transparent 80%),
         linear-gradient(90deg, #2b1418 0%, #522229 50%, #2b1418 100%);
       box-shadow: 0 0 12px var(--fbq-red), 0 2px 5px #000;
     }
@@ -1143,7 +1081,6 @@
       }
     }
 
-    /* Mini Rotary Gain Trim + Tombol Mute di bawah tiap channel frekuensi 32-Band */
     .band-gain-wrap {
       display: flex;
       flex-direction: column;
@@ -1206,9 +1143,7 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
     }
 
-    .band-mute-btn:active {
-      transform: translateY(1px);
-    }
+    .band-mute-btn:active { transform: translateY(1px); }
 
     .band-mute-btn.active {
       background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
@@ -1220,25 +1155,22 @@
   </style>
 </head>
 <body>
-  <!-- UPPER 19-INCH RACK: KIRI (INPUT & TRIM) | TENGAH (LOGO BESAR + LED IRAMA AUDIO) | KANAN (OUTPUT & PRESET MEMORY) -->
+
+  <!-- UPPER 19-INCH RACK: KIRI (INPUT + 48kHz & TRIM) | TENGAH (LOGO NAIK KE ATAS) | KANAN (OUTPUT + POWER/DSP & PRESET) -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
     <div class="screw bl"></div>
     <div class="screw br"></div>
 
-    <div class="rack-topbar-right">
-      <span id="srBadge" style="background:#080a0c; border:1px solid #2e3440; color:var(--cyan-vfd); font-size:11px; font-weight:800; padding:6px 10px; border-radius:4px;">48.0 kHz</span>
-      <button id="engineBtn" class="power-switch"><span class="jewel"></span>POWER / DSP</button>
-    </div>
-
     <div class="hero-deck-grid">
-      <!-- KOLOM KIRI: INPUT ROUTING + INPUT/OUTPUT TRIM -->
+      <!-- KOLOM KIRI: INPUT ROUTING + 48.0 kHz + INPUT/OUTPUT TRIM -->
       <div class="side-feature-col">
         <div class="panel-bay">
           <div class="bay-label">
             <span>Input Routing (Audio In)</span>
-            <div style="display:flex; gap:4px;">
+            <div style="display:flex; gap:4px; align-items:center;">
+              <span id="srBadge" style="background:#080a0c; border:1px solid #2e3440; color:var(--cyan-vfd); font-size:9.5px; font-weight:800; padding:3px 7px; border-radius:4px;">48.0 kHz</span>
               <button id="captureTabBtn" class="hw-btn active-amber" style="padding: 3px 7px; font-size: 9px;">Capture Tab</button>
               <button id="refreshDevicesBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Scan I/O</button>
             </div>
@@ -1282,7 +1214,7 @@
         </div>
       </div>
 
-      <!-- KOLOM TENGAH: BINGKAI LOGO BINTORO + VARIASI LED INDIKATOR IRAMA AUDIO -->
+      <!-- KOLOM TENGAH: BINGKAI LOGO BINTORO (NAIK LEBIH ATAS SEJAJAR BARIS ATAS) -->
       <div class="bintoro-hero-center" id="logoLedFrame">
         <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO - Cawet PRO" />
         <div class="logo-led-aura"></div>
@@ -1293,12 +1225,15 @@
         <button type="button" class="logo-led-mode-btn" id="logoLedModeBtn" title="Ganti variasi efek LED Logo">LED: SPECTRUM</button>
       </div>
 
-      <!-- KOLOM KANAN: OUTPUT ROUTING + PRESET MEMORY BANK -->
+      <!-- KOLOM KANAN: OUTPUT ROUTING + POWER / DSP & PRESET MEMORY BANK -->
       <div class="side-feature-col">
         <div class="panel-bay">
           <div class="bay-label">
             <span>Output Routing (Audio Out)</span>
-            <button id="testToneBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Test Out</button>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button id="testToneBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Test Out</button>
+              <button id="engineBtn" class="power-switch" style="padding: 4px 9px; font-size: 9.5px;"><span class="jewel"></span>POWER / DSP</button>
+            </div>
           </div>
           <select id="outputSelect" style="margin-bottom: 6px;">
             <option value="default">Default System Out (Speaker / Jack)</option>
@@ -1389,7 +1324,6 @@
 
     <!-- ANALOG CROSSOVER FILTERS, PARAMETRIC FINE-TUNE & PROCESSOR SWITCHES -->
     <div class="bottom-rack-controls">
-      <!-- SWEEPABLE LOW & HIGH CUT KNOBS -->
       <div class="panel-bay">
         <div class="bay-label"><span>Sweepable Crossover Filters</span></div>
         <div class="knob-row">
@@ -1410,7 +1344,6 @@
         </div>
       </div>
 
-      <!-- PARAMETRIC Q & FINE FREQ KNOBS FOR SELECTED FADER -->
       <div class="panel-bay">
         <div class="bay-label">
           <span>Parametric Edit: Band <b id="selBandIdx" style="color:var(--behringer-amber);">16</b></span>
@@ -1434,7 +1367,6 @@
         </div>
       </div>
 
-      <!-- PROCESSOR SWITCHES -->
       <div class="panel-bay">
         <div class="bay-label"><span>Processor Switches</span></div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
@@ -1447,14 +1379,223 @@
     </div>
   </div>
 
-  <!-- BOTTOM 19-INCH RACK: DUAL MONO MIC PREAMP 1 & 2 + NOISE GATE & DYNAMIC COMPRESSOR -->
+  <!-- RACK TAMBAHAN: SUBWOOFER BASS BOOSTER & MASTER PARAMETRIC EQ (PRAMETRIX) + NOISE GATE & DYNAMIC COMPRESSOR -->
   <div class="rack-unit">
     <div class="screw tl"></div>
     <div class="screw tr"></div>
     <div class="screw bl"></div>
     <div class="screw br"></div>
 
-    <!-- DUAL MONO MIC PREAMP + FADER PER FREKUENSI & POTENSIO FREQ/Q (DIRECT TO OUT LEVEL) -->
+    <div class="rack-topbar-flex">
+      <div class="model-title">
+        <h1>SUBWOOFER BASS BOOSTER &amp; MASTER PARAMETRIC EQ (PRAMETRIX)</h1>
+        <span>Sub-Harmonic Crossover &bull; 4-Band Master Parametric Contour &bull; Gate &amp; Dynamics Compressor</span>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button id="subBoostBypassBtn" class="hw-btn active-amber"><span class="btn-led"></span>Sub Boost ON</button>
+        <button id="subPhaseInvBtn" class="hw-btn"><span class="btn-led"></span>Sub 180°</button>
+        <button id="masterPeqBypassBtn" class="hw-btn active-amber"><span class="btn-led"></span>Prametrix ON</button>
+        <button id="masterPeqFlatBtn" class="hw-btn">Flat Prametrix</button>
+      </div>
+    </div>
+
+    <div class="grid-sub-peq">
+      <!-- KOLOM KIRI: SUBWOOFER & BASS BOOSTER -->
+      <div class="panel-bay">
+        <div class="bay-label">
+          <span>Subwoofer &amp; Bass Booster</span>
+          <span style="color:var(--behringer-amber); font-size:8.5px;">LPF + SUB PUNCH</span>
+        </div>
+        <div class="knob-row">
+          <div class="knob-unit">
+            <div class="knob-dial" id="subFreqKnob"><div class="knob-cap" id="subFreqCap"></div></div>
+            <div class="knob-title">SUB FREQ</div>
+            <div class="knob-val editable-val" id="subFreqVal" title="Klik untuk edit angka">65 Hz</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="subBoostKnob"><div class="knob-cap" id="subBoostCap"></div></div>
+            <div class="knob-title">BASS BOOST</div>
+            <div class="knob-val editable-val" id="subBoostVal" title="Klik untuk edit angka">+4.0 dB</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="subLpfKnob"><div class="knob-cap" id="subLpfCap"></div></div>
+            <div class="knob-title">SUB LPF</div>
+            <div class="knob-val editable-val" id="subLpfVal" title="Klik untuk edit angka">95 Hz</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="subPunchKnob"><div class="knob-cap" id="subPunchCap"></div></div>
+            <div class="knob-title">SUB LEVEL</div>
+            <div class="knob-val editable-val" id="subPunchVal" title="Klik untuk edit angka">+2.0 dB</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN: MASTER PARAMETRIC EQ (PRAMETRIX 4-BAND) -->
+      <div class="panel-bay">
+        <div class="bay-label">
+          <span>Master Parametric EQ (Prametrix — Pre-Master Out)</span>
+          <span style="color:var(--cyan-vfd); font-size:8.5px;">4-BAND MASTER CONTOUR</span>
+        </div>
+        <div class="mic-peq-grid">
+          <div class="mic-peq-band">
+            <span class="mic-peq-band-lbl">B1 LOW</span>
+            <div class="pot-dial preamp-amber" id="mpeq1GainKnob"><div class="pot-cap amber-line" id="mpeq1GainCap"></div></div>
+            <span class="peq-readout editable-val" id="mpeq1GainVal">+1.5 dB</span>
+            <div class="pot-mini-row">
+              <div class="pot-mini-unit">
+                <div class="pot-dial-sm" id="mpeq1FreqKnob"><div class="pot-cap-sm" id="mpeq1FreqCap"></div></div>
+                <span class="pot-sub-lbl">FREQ</span>
+                <span class="pot-sub-val editable-val" id="mpeq1FreqVal">75 Hz</span>
+              </div>
+              <div class="pot-mini-unit">
+                <div class="pot-dial-sm" id="mpeq1QKnob"><div class="pot-cap-sm" id="mpeq1QCap"></div></div>
+                <span class="pot-sub-lbl">Q</span>
+                <span class="pot-sub-val editable-val" id="mpeq1QVal">0.8</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mic-peq-band">
+            <span class="mic-peq-band-lbl">B2 L-MID</span>
+            <div class="pot-dial preamp-amber" id="mpeq2GainKnob"><div class="pot-cap amber-line" id="mpeq2GainCap"></div></div>
+            <span class="peq-readout editable-val" id="mpeq2GainVal">-1.0 dB</span>
+            <div class="pot-mini-row">
+              <div class="pot-mini-unit">
+                <div class="pot-dial-sm" id="mpeq2FreqKnob"><div class="pot-cap-sm" id="mpeq2FreqCap"></div></div>
+                <span class="pot-sub-lbl">FREQ</span>
+                <span class="pot-sub-val editable-val" id="mpeq2FreqVal">260 Hz</span>
+              </div>
+              <div class="pot-mini-unit">
+                <div class="pot-dial-sm" id="mpeq2QKnob"><div class="pot-cap-sm" id="mpeq2QCap"></div></div>
+                <span class="pot-sub-lbl">Q</span>
+                <span class="pot-sub-val editable-val" id="mpeq2QVal">1.4</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mic-peq-band">
+            <span class="mic-peq-band-lbl">B3 H-MID</span>
+            <div class="pot-dial preamp-amber" id="mpeq3GainKnob"><div class="pot-cap amber-line" id="mpeq3GainCap"></div></div>
+            <span class="peq-readout editable-val" id="mpeq3GainVal">+1.5 dB</span>
+            <div class="pot-mini-row">
+              <div class="pot-mini-unit">
+                <div class="pot-dial-sm" id="mpeq3FreqKnob"><div class="pot-cap-sm" id="mpeq3FreqCap"></div></div>
+                <span class="pot-sub-lbl">FREQ</span>
+                <span class="pot-sub-val editable-val" id="mpeq3FreqVal">3.2k</span>
+              </div>
+              <div class="pot-mini-unit">
+                <div class="pot-dial-sm" id="mpeq3QKnob"><div class="pot-cap-sm" id="mpeq3QCap"></div></div>
+                <span class="pot-sub-lbl">Q</span>
+                <span class="pot-sub-val editable-val" id="mpeq3QVal">1.2</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mic-peq-band">
+            <span class="mic-peq-band-lbl">B4 AIR</span>
+            <div class="pot-dial preamp-amber" id="mpeq4GainKnob"><div class="pot-cap amber-line" id="mpeq4GainCap"></div></div>
+            <span class="peq-readout editable-val" id="mpeq4GainVal">+2.0 dB</span>
+            <div class="pot-mini-row">
+              <div class="pot-mini-unit">
+                <div class="pot-dial-sm" id="mpeq4FreqKnob"><div class="pot-cap-sm" id="mpeq4FreqCap"></div></div>
+                <span class="pot-sub-lbl">FREQ</span>
+                <span class="pot-sub-val editable-val" id="mpeq4FreqVal">11.5k</span>
+              </div>
+              <div class="pot-mini-unit">
+                <div class="pot-dial-sm" id="mpeq4QKnob"><div class="pot-cap-sm" id="mpeq4QCap"></div></div>
+                <span class="pot-sub-lbl">Q</span>
+                <span class="pot-sub-val editable-val" id="mpeq4QVal">0.9</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOISE GATE & DYNAMIC COMPRESSOR NAIK MASUK KE RACK SUBWOOFER & PARAMETRIK -->
+    <div class="grid-dyn">
+      <div class="panel-bay">
+        <div class="bay-label">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button id="gateBypassBtn" class="hw-btn active-green" style="padding:2px 7px; font-size:8.5px;"><span class="btn-led"></span>Gate ON</button>
+            <span>Noise Gate</span>
+          </div>
+          <span id="gateStateBadge" class="dyn-status-pill">GATE CLOSED</span>
+        </div>
+        <div class="knob-row">
+          <div class="knob-unit">
+            <div class="knob-dial" id="gateThreshKnob">
+              <div class="knob-cap" id="gateThreshCap"></div>
+            </div>
+            <div class="knob-title">THRESHOLD</div>
+            <div class="knob-val editable-val" id="gateThreshVal" title="Klik untuk edit angka">-50 dB</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="gateAttackKnob">
+              <div class="knob-cap" id="gateAttackCap"></div>
+            </div>
+            <div class="knob-title">ATTACK</div>
+            <div class="knob-val editable-val" id="gateAttackVal" title="Klik untuk edit angka">5 ms</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="gateReleaseKnob">
+              <div class="knob-cap" id="gateReleaseCap"></div>
+            </div>
+            <div class="knob-title">RELEASE</div>
+            <div class="knob-val editable-val" id="gateReleaseVal" title="Klik untuk edit angka">120 ms</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-bay">
+        <div class="bay-label">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button id="compBypassBtn" class="hw-btn active-amber" style="padding:2px 7px; font-size:8.5px;"><span class="btn-led"></span>Comp ON</button>
+            <span>Dynamics Compressor</span>
+          </div>
+          <span id="compGrBadge" class="dyn-status-pill">GR: 0.0 dB</span>
+        </div>
+        <div class="knob-row">
+          <div class="knob-unit">
+            <div class="knob-dial" id="compThreshKnob">
+              <div class="knob-cap" id="compThreshCap"></div>
+            </div>
+            <div class="knob-title">THRESHOLD</div>
+            <div class="knob-val editable-val" id="compThreshVal" title="Klik untuk edit angka">-18 dB</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="compRatioKnob">
+              <div class="knob-cap" id="compRatioCap"></div>
+            </div>
+            <div class="knob-title">RATIO</div>
+            <div class="knob-val editable-val" id="compRatioVal" title="Klik untuk edit angka">4.0 : 1</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="compAttackKnob">
+              <div class="knob-cap" id="compAttackCap"></div>
+            </div>
+            <div class="knob-title">ATTACK</div>
+            <div class="knob-val editable-val" id="compAttackVal" title="Klik untuk edit angka">10 ms</div>
+          </div>
+          <div class="knob-unit">
+            <div class="knob-dial" id="compMakeupKnob">
+              <div class="knob-cap" id="compMakeupCap"></div>
+            </div>
+            <div class="knob-title">MAKEUP</div>
+            <div class="knob-val editable-val" id="compMakeupVal" title="Klik untuk edit angka">0.0 dB</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RACK PALING BAWAH: DUAL MONO MIC PREAMP 1 & 2 -->
+  <div class="rack-unit">
+    <div class="screw tl"></div>
+    <div class="screw tr"></div>
+    <div class="screw bl"></div>
+    <div class="screw br"></div>
+
     <div class="grid-mic-preamp">
       <!-- MIC PREAMP 1 -->
       <div class="panel-bay">
@@ -1472,6 +1613,7 @@
             <option value="sum">L + R Sum</option>
           </select>
         </div>
+
         <div class="mic-row-controls">
           <div class="mic-preamp-pot-wrap">
             <div class="pot-dial preamp-amber" id="mic1GainKnob" title="Potensio Preamp Gain (-24 dB s/d +24 dB, 0 dB di jam 12)">
@@ -1487,7 +1629,7 @@
             <button id="mic1PhantomBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>+48V</button>
           </div>
         </div>
-        <!-- MIC 1 PARAMETRIC EQ (FADER GAIN + POTENSIO FREQ/Q) -->
+
         <div class="mic-peq-box">
           <div class="mic-peq-header">
             <span>MIC 1 EQUALIZER (FADER GAIN + POTENSIO FREQ / Q)</span>
@@ -1497,7 +1639,6 @@
             </div>
           </div>
           <div class="mic-peq-grid">
-            <!-- HPF -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HPF CUT</span>
               <div class="pot-dial" id="mic1HpfKnob" title="Geser atas/bawah atau scroll untuk memutar HPF">
@@ -1511,7 +1652,7 @@
                 </div>
               </div>
             </div>
-            <!-- LOW -->
+
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">LOW</span>
               <div class="mic-fader-track">
@@ -1531,7 +1672,7 @@
                 </div>
               </div>
             </div>
-            <!-- MID -->
+
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">MID</span>
               <div class="mic-fader-track">
@@ -1551,7 +1692,7 @@
                 </div>
               </div>
             </div>
-            <!-- HIGH -->
+
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HIGH</span>
               <div class="mic-fader-track">
@@ -1591,6 +1732,7 @@
             <option value="sum">L + R Sum</option>
           </select>
         </div>
+
         <div class="mic-row-controls">
           <div class="mic-preamp-pot-wrap">
             <div class="pot-dial preamp-amber" id="mic2GainKnob" title="Potensio Preamp Gain (-24 dB s/d +24 dB, 0 dB di jam 12)">
@@ -1606,7 +1748,7 @@
             <button id="mic2PhantomBtn" class="hw-btn" style="padding: 6px 8px; font-size: 9px;"><span class="btn-led"></span>+48V</button>
           </div>
         </div>
-        <!-- MIC 2 PARAMETRIC EQ (FADER GAIN + POTENSIO FREQ/Q) -->
+
         <div class="mic-peq-box">
           <div class="mic-peq-header">
             <span>MIC 2 EQUALIZER (FADER GAIN + POTENSIO FREQ / Q)</span>
@@ -1616,7 +1758,6 @@
             </div>
           </div>
           <div class="mic-peq-grid">
-            <!-- HPF -->
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HPF CUT</span>
               <div class="pot-dial" id="mic2HpfKnob" title="Geser atas/bawah atau scroll untuk memutar HPF">
@@ -1630,7 +1771,7 @@
                 </div>
               </div>
             </div>
-            <!-- LOW -->
+
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">LOW</span>
               <div class="mic-fader-track">
@@ -1650,7 +1791,7 @@
                 </div>
               </div>
             </div>
-            <!-- MID -->
+
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">MID</span>
               <div class="mic-fader-track">
@@ -1670,7 +1811,7 @@
                 </div>
               </div>
             </div>
-            <!-- HIGH -->
+
             <div class="mic-peq-band">
               <span class="mic-peq-band-lbl">HIGH</span>
               <div class="mic-fader-track">
@@ -1690,84 +1831,6 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- NOISE GATE & DYNAMIC COMPRESSOR MODULE -->
-    <div class="grid-dyn">
-      <!-- NOISE GATE -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button id="gateBypassBtn" class="hw-btn active-green" style="padding:2px 7px; font-size:8.5px;"><span class="btn-led"></span>Gate ON</button>
-            <span>Noise Gate</span>
-          </div>
-          <span id="gateStateBadge" class="dyn-status-pill">GATE CLOSED</span>
-        </div>
-        <div class="knob-row">
-          <div class="knob-unit">
-            <div class="knob-dial" id="gateThreshKnob">
-              <div class="knob-cap" id="gateThreshCap"></div>
-            </div>
-            <div class="knob-title">THRESHOLD</div>
-            <div class="knob-val editable-val" id="gateThreshVal" title="Klik untuk edit angka">-50 dB</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="gateAttackKnob">
-              <div class="knob-cap" id="gateAttackCap"></div>
-            </div>
-            <div class="knob-title">ATTACK</div>
-            <div class="knob-val editable-val" id="gateAttackVal" title="Klik untuk edit angka">5 ms</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="gateReleaseKnob">
-              <div class="knob-cap" id="gateReleaseCap"></div>
-            </div>
-            <div class="knob-title">RELEASE</div>
-            <div class="knob-val editable-val" id="gateReleaseVal" title="Klik untuk edit angka">120 ms</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- DYNAMIC COMPRESSOR -->
-      <div class="panel-bay">
-        <div class="bay-label">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button id="compBypassBtn" class="hw-btn active-amber" style="padding:2px 7px; font-size:8.5px;"><span class="btn-led"></span>Comp ON</button>
-            <span>Dynamics Compressor</span>
-          </div>
-          <span id="compGrBadge" class="dyn-status-pill">GR: 0.0 dB</span>
-        </div>
-        <div class="knob-row">
-          <div class="knob-unit">
-            <div class="knob-dial" id="compThreshKnob">
-              <div class="knob-cap" id="compThreshCap"></div>
-            </div>
-            <div class="knob-title">THRESHOLD</div>
-            <div class="knob-val editable-val" id="compThreshVal" title="Klik untuk edit angka">-18 dB</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="compRatioKnob">
-              <div class="knob-cap" id="compRatioCap"></div>
-            </div>
-            <div class="knob-title">RATIO</div>
-            <div class="knob-val editable-val" id="compRatioVal" title="Klik untuk edit angka">4.0 : 1</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="compAttackKnob">
-              <div class="knob-cap" id="compAttackCap"></div>
-            </div>
-            <div class="knob-title">ATTACK</div>
-            <div class="knob-val editable-val" id="compAttackVal" title="Klik untuk edit angka">10 ms</div>
-          </div>
-          <div class="knob-unit">
-            <div class="knob-dial" id="compMakeupKnob">
-              <div class="knob-cap" id="compMakeupCap"></div>
-            </div>
-            <div class="knob-title">MAKEUP</div>
-            <div class="knob-val editable-val" id="compMakeupVal" title="Klik untuk edit angka">0.0 dB</div>
           </div>
         </div>
       </div>
