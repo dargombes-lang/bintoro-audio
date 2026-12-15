@@ -13,7 +13,7 @@
     "2k", "2.5k", "3.15k", "4k", "5k", "6.3k", "8k", "10k", "13k", "16k", "20k",
   ];
 
-const FINAL_MASTER_MIN_DB = -60;
+  const FINAL_MASTER_MIN_DB = -60;
   const FINAL_MASTER_MAX_DB = 18;
 
   const STORAGE_KEY = "bintoro_eq_presets_v1";
@@ -125,7 +125,7 @@ const FINAL_MASTER_MIN_DB = -60;
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
   const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
 
-function updateFinalMasterDsp() {
+  function updateFinalMasterDsp() {
     if (!audioCtx || !finalMasterGainNode) return;
     const now = audioCtx.currentTime;
     const isPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
@@ -137,7 +137,7 @@ function updateFinalMasterDsp() {
     }
   }
 
-function syncFinalMasterLabel() {
+  function syncFinalMasterLabel() {
     const valEl = el("finalMasterVal");
     if (!valEl || valEl.querySelector("input.inline-val-editor")) return;
     const isPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
@@ -445,7 +445,6 @@ function syncFinalMasterLabel() {
         setBandFaderGain(idx, 0);
       });
 
-      // Gulir roda mouse saat kursor berada di atas fader atau jalur fader 32-band
       const handleFaderWheel = (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -811,10 +810,11 @@ function syncFinalMasterLabel() {
 
     // FINAL MASTER OUT (JALUR PALING BELAKANG UNTUK SEMUA SINYAL)
     const setFinalMaster = (v) => {
-finalMasterGainNode = audioCtx.createGain();
-    const initPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
-    finalMasterGainNode.gain.value =
-      finalMasterMuted || initPolLeft ? 0 : dbToLinear(finalMasterDb);
+      finalMasterDb = clamp(
+        Number(v.toFixed(1)),
+        FINAL_MASTER_MIN_DB,
+        FINAL_MASTER_MAX_DB
+      );
       syncFinalMasterLabel();
       updateKnobAngle(
         "finalMasterCap",
@@ -1067,7 +1067,7 @@ finalMasterGainNode = audioCtx.createGain();
 
     // FINAL MASTER OUT NODE (SUMMING JALUR BELAKANG UNTUK SEMUA SINYAL)
     finalMasterGainNode = audioCtx.createGain();
-    const initPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.001;
+    const initPolLeft = finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
     finalMasterGainNode.gain.value =
       finalMasterMuted || initPolLeft ? 0 : dbToLinear(finalMasterDb);
 
