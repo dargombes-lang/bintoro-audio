@@ -46,6 +46,7 @@
   let limiterNode = null;
   let phaseNode = null;
   let masterGainNode = null;
+  let finalMasterGainNode = null;
   let channelSplitter = null;
   let channelMerger = null;
   let inAnalyser = null;
@@ -78,6 +79,8 @@
   let compAttackMs = 10;
   let compMakeupDb = 0;
   let masterGainDb = 0;
+  let finalMasterDb = 0;
+  let finalMasterMuted = false;
 
   // State Subwoofer Bass Booster & Master Parametric EQ (Prametrix)
   let subBoostOn = true;
@@ -769,6 +772,20 @@
     bindRotaryKnob("masterGainKnob", () => masterGainDb, setMasterGain, -18, 18, 0.5, 0);
     makeValueEditable("masterGainVal", () => masterGainDb, setMasterGain);
 
+    // FINAL MASTER OUT (JALUR PALING BELAKANG UNTUK SEMUA SINYAL)
+    const setFinalMaster = (v) => {
+      finalMasterDb = clamp(Number(v.toFixed(1)), -24, 18);
+      if (el("finalMasterVal") && !el("finalMasterVal").querySelector("input.inline-val-editor")) {
+        el("finalMasterVal").textContent = finalMasterMuted
+          ? "MUTED"
+          : `${finalMasterDb >= 0 ? "+" : ""}${finalMasterDb.toFixed(1)} dB`;
+      }
+      updateKnobAngle("finalMasterCap", finalMasterDb, -24, 18);
+      applyAllFiltersToDSP();
+    };
+    bindRotaryKnob("finalMasterKnob", () => finalMasterDb, setFinalMaster, -24, 18, 0.5, 0);
+    makeValueEditable("finalMasterVal", () => finalMasterDb, setFinalMaster);
+
     const setHpf = (v) => {
       hpfFreq = clamp(Math.round(v), 20, 400);
       if (el("hpfVal")) el("hpfVal").textContent = `${hpfFreq} Hz`;
@@ -892,6 +909,7 @@
     updateKnobAngle("compAttackCap", compAttackMs, 1, 100);
     updateKnobAngle("compMakeupCap", compMakeupDb, -18, 18);
     updateKnobAngle("masterGainCap", masterGainDb, -18, 18);
+    updateKnobAngle("finalMasterCap", finalMasterDb, -24, 18);
     updateKnobAngle("hpfCap", hpfFreq, 20, 400);
     updateKnobAngle("lpfCap", lpfFreq, 2000, 20000);
     updateKnobAngle("qCap", bands[selectedBand].q, 0.7, 12.0);
@@ -992,6 +1010,9 @@
     phaseNode = audioCtx.createGain();
     masterGainNode = audioCtx.createGain();
 
+    // FINAL MASTER OUT NODE (SUMMING JALUR BELAKANG UNTUK SEMUA SINYAL)
+    finalMasterGainNode = audioCtx.createGain();
+
     channelSplitter = audioCtx.createChannelSplitter(2);
     channelMerger = audioCtx.createChannelMerger(2);
 
@@ -1037,9 +1058,12 @@
     limiterNode.connect(phaseNode);
     phaseNode.connect(masterGainNode);
 
-    masterGainNode.connect(rtaAnalyser);
-    masterGainNode.connect(outAnalyser);
-    masterGainNode.connect(channelSplitter);
+    // Music bus masuk ke Final Master Out (jalur paling belakang)
+    masterGainNode.connect(finalMasterGainNode);
+
+    finalMasterGainNode.connect(rtaAnalyser);
+    finalMasterGainNode.connect(outAnalyser);
+    finalMasterGainNode.connect(channelSplitter);
 
     channelSplitter.connect(channelMerger, 0, 0);
     channelSplitter.connect(channelMerger, 1, 1);
@@ -1126,6 +1150,14 @@
 
     phaseNode?.gain.setTargetAtTime(phaseInverted ? -1 : 1, now, 0.015);
     masterGainNode?.gain.setTargetAtTime(dbToLinear(masterGainDb), now, 0.015);
+
+    if (finalMasterGainNode) {
+      finalMasterGainNode.gain.setTargetAtTime(
+        finalMasterMuted ? 0 : dbToLinear(finalMasterDb),
+        now,
+        0.015
+      );
+    }
   }
 
   function applyOutputChannelMode() {
@@ -1691,7 +1723,7 @@
     applyAllFiltersToDSP();
   }
 
-  // Dual Mono Mic Preamp (Ultra-Low Latency) + Fader & Potensio EQ -> Out Level
+  // Dual Mono Mic Preamp (Ultra-Low Latency) + Fader & Potensio EQ -> Final Master Out
   const micState = {
     1: {
       active: false,
@@ -1931,7 +1963,9 @@
       st.midNode.connect(st.highNode);
       st.highNode.connect(st.monoMerger, 0, 0);
       st.highNode.connect(st.monoMerger, 0, 1);
-      st.monoMerger.connect(masterGainNode);
+
+      // Mic Preamp masuk ke Final Master Out (jalur paling belakang bersama semua sinyal)
+      st.monoMerger.connect(finalMasterGainNode);
 
       st.active = true;
       updateMicPreampGain(ch);
@@ -2169,6 +2203,23 @@
   if (el("inputSelect")) el("inputSelect").onchange = async () => await connectInputSource();
   if (el("outputSelect")) el("outputSelect").onchange = async () => await updateOutputRouting();
   if (el("outChannelMode")) el("outChannelMode").onchange = () => applyOutputChannelMode();
+
+  // Final Master Out Mute Binding
+  if (el("finalMasterMuteBtn")) {
+    el("finalMasterMuteBtn").onclick = (e) => {
+      finalMasterMuted = !finalMasterMuted;
+      e.currentTarget.classList.toggle("active-red", finalMasterMuted);
+      e.currentTarget.innerHTML = `<span class="btn-led"></span>${
+        finalMasterMuted ? "MASTER MUTED" : "Master Mute"
+      }`;
+      if (el("finalMasterVal")) {
+        el("finalMasterVal").textContent = finalMasterMuted
+          ? "MUTED"
+          : `${finalMasterDb >= 0 ? "+" : ""}${finalMasterDb.toFixed(1)} dB`;
+      }
+      applyAllFiltersToDSP();
+    };
+  }
 
   // Subwoofer & Master Parametric EQ (Prametrix) Button Bindings
   if (el("subBoostBypassBtn")) {
