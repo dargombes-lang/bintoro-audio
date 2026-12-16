@@ -1,1 +1,153 @@
+<section class="rack-unit rack-03" id="rack03">
+  <div class="rack-top-bar">
+    <div>
+      <div class="rack-main-title">SUBWOOFER BASS BOOSTER &amp; MASTER PARAMETRIC EQ (PRAMETRIX)</div>
+      <div class="rack-sub-title">SUB-HARMONIC CROSSOVER &bull; 4-BAND MASTER PARAMETRIC CONTOUR &bull; GATE &amp; DYNAMICS COMPRESSOR</div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="hw-btn active-amber" id="subBoostBypassBtn"><span class="btn-led"></span>SUB BOOST ON</button>
+      <button type="button" class="hw-btn" id="subPhaseInvBtn"><span class="btn-led"></span>SUB 180&deg;</button>
+      <button type="button" class="hw-btn active-amber" id="masterPeqBypassBtn"><span class="btn-led"></span>PRAMETRIX ON</button>
+      <button type="button" class="hw-btn" id="masterPeqFlatBtn">FLAT PRAMETRIX</button>
+    </div>
+  </div>
 
+  <!-- Row 1: Subwoofer + 4-Band Master Parametric EQ -->
+  <div class="rack-row-sub-peq">
+    <div class="rack-panel">
+      <div class="panel-header">
+        <span class="panel-title">SUBWOOFER &amp; BASS BOOSTER</span>
+        <span class="amber-badge">LPF + SUB PUNCH</span>
+      </div>
+      <div class="knob-row-4">
+        <div class="knob-unit">
+          <div class="rotary-knob" id="subFreqKnob"><div class="knob-cap" id="subFreqCap"></div></div>
+          <span class="knob-label">SUB FREQ</span>
+          <span class="knob-val editable-val" id="subFreqVal">65 Hz</span>
+        </div>
+        <div class="knob-unit">
+          <div class="rotary-knob" id="subBoostKnob"><div class="knob-cap" id="subBoostCap"></div></div>
+          <span class="knob-label">BASS BOOST</span>
+          <span class="knob-val editable-val" id="subBoostVal">+4.0 dB</span>
+        </div>
+        <div class="knob-unit">
+          <div class="rotary-knob" id="subLpfKnob"><div class="knob-cap" id="subLpfCap"></div></div>
+          <span class="knob-label">SUB LPF</span>
+          <span class="knob-val editable-val" id="subLpfVal">95 Hz</span>
+        </div>
+        <div class="knob-unit">
+          <div class="rotary-knob" id="subPunchKnob"><div class="knob-cap" id="subPunchCap"></div></div>
+          <span class="knob-label">SUB LEVEL</span>
+          <span class="knob-val editable-val" id="subPunchVal">+2.0 dB</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rack-panel">
+      <div class="panel-header">
+        <span class="panel-title">MASTER PARAMETRIC EQ (PRAMETRIX &mdash; PRE-MASTER OUT)</span>
+        <span class="cyan-badge">4-BAND MASTER CONTOUR</span>
+      </div>
+      <div class="mpeq-4bands">
+        <div class="mpeq-band-card">
+          <span class="band-tag-amber">B1 LOW</span>
+          <div class="rotary-knob" id="mpeq1GainKnob"><div class="knob-cap" id="mpeq1GainCap"></div></div>
+          <span class="knob-val editable-val" id="mpeq1GainVal">+1.5 dB</span>
+          <div class="mini-knob-pair">
+            <div><div class="rotary-knob mini" id="mpeq1FreqKnob"><div class="knob-cap" id="mpeq1FreqCap"></div></div><span class="mini-lbl">FREQ</span><span class="mini-val" id="mpeq1FreqVal">75 Hz</span></div>
+            <div><div class="rotary-knob mini" id="mpeq1QKnob"><div class="knob-cap" id="mpeq1QCap"></div></div><span class="mini-lbl">Q</span><span class="mini-val" id="mpeq1QVal">0.8</span></div>
+          </div>
+        </div>
+        <div class="mpeq-band-card">
+          <span class="band-tag-amber">B2 L-MID</span>
+          <div class="rotary-knob" id="mpeq2GainKnob"><div class="knob-cap" id="mpeq2GainCap"></div></div>
+          <span class="knob-val editable-val" id="mpeq2GainVal">-1.0 dB</span>
+          <div class="mini-knob-pair">
+            <div><div class="rotary-knob mini" id="mpeq2FreqKnob"><div class="knob-cap" id="mpeq2FreqCap"></div></div><span class="mini-lbl">FREQ</span><span class="mini-val" id="mpeq2FreqVal">260 Hz</span></div>
+            <div><div class="rotary-knob mini" id="mpeq2QKnob"><div class="knob-cap" id="mpeq2QCap"></div></div><span class="mini-lbl">Q</span><span class="mini-val" id="mpeq2QVal">1.4</span></div>
+          </div>
+        </div>
+        <div class="mpeq-band-card">
+          <span class="band-tag-amber">B3 H-MID</span>
+          <div class="rotary-knob" id="mpeq3GainKnob"><div class="knob-cap" id="mpeq3GainCap"></div></div>
+          <span class="knob-val editable-val" id="mpeq3GainVal">+1.5 dB</span>
+          <div class="mini-knob-pair">
+            <div><div class="rotary-knob mini" id="mpeq3FreqKnob"><div class="knob-cap" id="mpeq3FreqCap"></div></div><span class="mini-lbl">FREQ</span><span class="mini-val" id="mpeq3FreqVal">3.2k</span></div>
+            <div><div class="rotary-knob mini" id="mpeq3QKnob"><div class="knob-cap" id="mpeq3QCap"></div></div><span class="mini-lbl">Q</span><span class="mini-val" id="mpeq3QVal">1.2</span></div>
+          </div>
+        </div>
+        <div class="mpeq-band-card">
+          <span class="band-tag-amber">B4 AIR</span>
+          <div class="rotary-knob" id="mpeq4GainKnob"><div class="knob-cap" id="mpeq4GainCap"></div></div>
+          <span class="knob-val editable-val" id="mpeq4GainVal">+2.0 dB</span>
+          <div class="mini-knob-pair">
+            <div><div class="rotary-knob mini" id="mpeq4FreqKnob"><div class="knob-cap" id="mpeq4FreqCap"></div></div><span class="mini-lbl">FREQ</span><span class="mini-val" id="mpeq4FreqVal">11.5k</span></div>
+            <div><div class="rotary-knob mini" id="mpeq4QKnob"><div class="knob-cap" id="mpeq4QCap"></div></div><span class="mini-lbl">Q</span><span class="mini-val" id="mpeq4QVal">0.9</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Noise Gate & Dynamics Compressor -->
+  <div class="rack-row-dynamics">
+    <div class="rack-panel">
+      <div class="panel-header">
+        <div class="inline-row">
+          <button type="button" class="hw-btn active-green" id="gateBypassBtn"><span class="btn-led"></span>GATE ON</button>
+          <span class="panel-title">NOISE GATE</span>
+        </div>
+        <span class="dyn-status-pill gate-open" id="gateStateBadge">GATE OPEN</span>
+      </div>
+      <div class="knob-row-3">
+        <div class="knob-unit">
+          <div class="rotary-knob" id="gateThreshKnob"><div class="knob-cap" id="gateThreshCap"></div></div>
+          <span class="knob-label">THRESHOLD</span>
+          <span class="knob-val editable-val" id="gateThreshVal">-50 dB</span>
+        </div>
+        <div class="knob-unit">
+          <div class="rotary-knob" id="gateAttackKnob"><div class="knob-cap" id="gateAttackCap"></div></div>
+          <span class="knob-label">ATTACK</span>
+          <span class="knob-val editable-val" id="gateAttackVal">5 ms</span>
+        </div>
+        <div class="knob-unit">
+          <div class="rotary-knob" id="gateReleaseKnob"><div class="knob-cap" id="gateReleaseCap"></div></div>
+          <span class="knob-label">RELEASE</span>
+          <span class="knob-val editable-val" id="gateReleaseVal">120 ms</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rack-panel">
+      <div class="panel-header">
+        <div class="inline-row">
+          <button type="button" class="hw-btn active-amber" id="compBypassBtn"><span class="btn-led"></span>COMP ON</button>
+          <span class="panel-title">DYNAMICS COMPRESSOR</span>
+        </div>
+        <span class="dyn-status-pill" id="compGrBadge">GR: 0.0 dB</span>
+      </div>
+      <div class="knob-row-4">
+        <div class="knob-unit">
+          <div class="rotary-knob" id="compThreshKnob"><div class="knob-cap" id="compThreshCap"></div></div>
+          <span class="knob-label">THRESHOLD</span>
+          <span class="knob-val editable-val" id="compThreshVal">-18 dB</span>
+        </div>
+        <div class="knob-unit">
+          <div class="rotary-knob" id="compRatioKnob"><div class="knob-cap" id="compRatioCap"></div></div>
+          <span class="knob-label">RATIO</span>
+          <span class="knob-val editable-val" id="compRatioVal">4.0 : 1</span>
+        </div>
+        <div class="knob-unit">
+          <div class="rotary-knob" id="compAttackKnob"><div class="knob-cap" id="compAttackCap"></div></div>
+          <span class="knob-label">ATTACK</span>
+          <span class="knob-val editable-val" id="compAttackVal">10 ms</span>
+        </div>
+        <div class="knob-unit">
+          <div class="rotary-knob" id="compMakeupKnob"><div class="knob-cap" id="compMakeupCap"></div></div>
+          <span class="knob-label">MAKEUP</span>
+          <span class="knob-val editable-val" id="compMakeupVal">0.0 dB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
