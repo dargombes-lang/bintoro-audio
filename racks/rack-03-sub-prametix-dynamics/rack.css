@@ -1,1 +1,57 @@
-
+/* Rack 03: Subwoofer Bass Booster, Prametrix 4-Band PEQ & Dynamics */
+.rack-03 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rack-03 .rack-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rack-03 .rack-main-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.rack-03 .rack-sub-title {
+  font-size: 9px;
+  font-weight: 700;
+  color: #f59e0b;
+  letter-spacing: 0.5px;
+}
+.rack-03 .rack-row-sub-peq {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr;
+  gap: 10px;
+}
+.rack-03 .mpeq-4bands {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.rack-03 .mpeq-band-card {
+  background: #0d1117;
+  border: 1px solid #1e293b;
+  border-radius: 5px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.rack-03 .mini-knob-pair {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  border-top: 1px dashed #1e293b;
+  padding-top: 5px;
+  margin-top: 2px;
+}
+.rack-03 .rack-row-dynamics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
