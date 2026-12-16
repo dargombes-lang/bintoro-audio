@@ -1480,7 +1480,8 @@
     requestAnimationFrame(processMeterAndGate);
   }
 
-  function drawEqAndRta() {
+
+function drawEqAndRta() {
     const canvas = el("eqCanvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -1489,21 +1490,61 @@
 
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = "#1c222b";
-    ctx.lineWidth = 1;
-    for (let g = -12; g <= 12; g += 6) {
-      const y = h / 2 - (g / eqRange) * (h * 0.4);
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
+    // Latar belakang gelap analog VFD
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, "#090d14");
+    bgGrad.addColorStop(0.5, "#0d131d");
+    bgGrad.addColorStop(1, "#080b11");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
 
     const minLog = Math.log10(16);
     const maxLog = Math.log10(22000);
     const freqToX = (f) =>
       ((Math.log10(clamp(f, 16, 22000)) - minLog) / (maxLog - minLog)) * w;
+    const gainToY = (g) => clamp(h / 2 - (g / eqRange) * (h * 0.4), 10, h - 10);
 
+    // Grid Horizontal (dB) & Garis 0 dB tegas
+    ctx.save();
+    ctx.font = "600 9px monospace";
+    ctx.textAlign = "left";
+    for (let g = -eqRange; g <= eqRange; g += eqRange === 6 ? 3 : 6) {
+      const y = gainToY(g);
+      const isZero = Math.abs(g) < 0.01;
+      ctx.strokeStyle = isZero ? "rgba(148, 163, 184, 0.32)" : "rgba(30, 41, 59, 0.75)";
+      ctx.lineWidth = isZero ? 1.25 : 0.85;
+      ctx.setLineDash(isZero ? [] : [3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = isZero ? "rgba(226, 232, 240, 0.72)" : "rgba(100, 116, 139, 0.65)";
+      ctx.fillText(`${g > 0 ? "+" : ""}${g}dB`, 6, y - 3);
+    }
+
+    // Grid Vertikal (Frekuensi utama)
+    const guideFreqs = [20, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 20000];
+    ctx.textAlign = "center";
+    guideFreqs.forEach((gf) => {
+      const x = freqToX(gf);
+      ctx.strokeStyle = "rgba(30, 41, 59, 0.65)";
+      ctx.lineWidth = 0.85;
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(100, 116, 139, 0.65)";
+      const lbl = gf >= 1000 ? `${gf / 1000}k` : `${gf}`;
+      ctx.fillText(lbl, x, h - 4);
+    });
+    ctx.restore();
+
+    // Kalkulasi Spektrum RTA
     if (audioCtx && engineRunning && rtaAnalyser) {
       if (!rtaFreqData || rtaFreqData.length !== rtaAnalyser.frequencyBinCount) {
         rtaFreqData = new Float32Array(rtaAnalyser.frequencyBinCount);
@@ -1524,13 +1565,13 @@
         for (let b = startBin; b <= endBin; b++) {
           if (rtaFreqData[b] > maxDb) maxDb = rtaFreqData[b];
         }
-        smoothRtaBins[idx] = smoothRtaBins[idx] * 0.45 + maxDb * 0.55;
+        smoothRtaBins[idx] = smoothRtaBins[idx] * 0.42 + maxDb * 0.58;
         bandEnergies[idx] = smoothRtaBins[idx];
         avgEnergy += bandEnergies[idx];
 
         if (peakHoldEnabled) {
           if (bandEnergies[idx] > peakHoldBins[idx]) peakHoldBins[idx] = bandEnergies[idx];
-          else peakHoldBins[idx] -= 0.18;
+          else peakHoldBins[idx] -= 0.16;
         } else {
           peakHoldBins[idx] = bandEnergies[idx];
         }
@@ -1550,50 +1591,77 @@
         const points = ISO_FREQS.map((freq, idx) => {
           const x = freqToX(freq);
           const norm = clamp((bandEnergies[idx] + 86) / 76, 0, 1);
-          const y = h - 10 - norm * (h - 22);
+          const y = h - 14 - norm * (h - 26);
           return { x, y };
         });
 
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
-        grad.addColorStop(0.7, "rgba(56, 189, 248, 0.12)");
-        grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+        // Fill gradien spektrum RTA (Cyan -> Hijau -> Amber -> Merah)
+        const fillGrad = ctx.createLinearGradient(0, h - 14, 0, 10);
+        fillGrad.addColorStop(0.0, "rgba(14, 165, 233, 0.05)");
+        fillGrad.addColorStop(0.35, "rgba(34, 211, 238, 0.24)");
+        fillGrad.addColorStop(0.68, "rgba(52, 211, 153, 0.30)");
+        fillGrad.addColorStop(0.88, "rgba(251, 191, 36, 0.34)");
+        fillGrad.addColorStop(1.0, "rgba(248, 113, 113, 0.38)");
 
+        ctx.save();
         ctx.beginPath();
-        ctx.moveTo(points[0].x, h);
-        points.forEach((pt) => ctx.lineTo(pt.x, pt.y));
-        ctx.lineTo(points[points.length - 1].x, h);
+        ctx.moveTo(points[0].x, h - 14);
+        for (let i = 0; i < points.length - 1; i++) {
+          const xc = (points[i].x + points[i + 1].x) / 2;
+          const yc = (points[i].y + points[i + 1].y) / 2;
+          ctx.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
+        }
+        const lastPt = points[points.length - 1];
+        ctx.lineTo(lastPt.x, lastPt.y);
+        ctx.lineTo(lastPt.x, h - 14);
         ctx.closePath();
-        ctx.fillStyle = grad;
+        ctx.fillStyle = fillGrad;
         ctx.fill();
 
-        ctx.beginPath();
-        points.forEach((pt, idx) => {
-          if (idx === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        });
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
+        // Garis kurva RTA mulus dengan glow
+        const strokeGrad = ctx.createLinearGradient(0, h - 14, 0, 10);
+        strokeGrad.addColorStop(0.0, "#38bdf8");
+        strokeGrad.addColorStop(0.5, "#2dd4bf");
+        strokeGrad.addColorStop(0.8, "#fbbf24");
+        strokeGrad.addColorStop(1.0, "#f87171");
 
+        ctx.shadowColor = "rgba(56, 189, 248, 0.55)";
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = strokeGrad;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 0; i < points.length - 1; i++) {
+          const xc = (points[i].x + points[i + 1].x) / 2;
+          const yc = (points[i].y + points[i + 1].y) / 2;
+          ctx.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
+        }
+        ctx.lineTo(lastPt.x, lastPt.y);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Kurva Peak Hold
         if (peakHoldEnabled) {
           ctx.beginPath();
           ISO_FREQS.forEach((freq, idx) => {
             const x = freqToX(freq);
             const norm = clamp((peakHoldBins[idx] + 86) / 76, 0, 1);
-            const y = h - 10 - norm * (h - 22);
+            const y = h - 14 - norm * (h - 26);
             if (idx === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           });
-          ctx.strokeStyle = "rgba(24, 230, 90, 0.85)";
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.9)";
           ctx.lineWidth = 1.4;
           ctx.stroke();
         }
+        ctx.restore();
       }
     }
 
-    ctx.beginPath();
-    const steps = 280;
+    // Kurva Respon EQ Gabungan (32-Band + Sub + Master PEQ + HPF/LPF)
+    ctx.save();
+    const eqPoints = [];
+    const steps = 320;
     for (let i = 0; i <= steps; i++) {
       const logF = minLog + (i / steps) * (maxLog - minLog);
       const f = Math.pow(10, logF);
@@ -1647,16 +1715,50 @@
       }
 
       const x = (i / steps) * w;
-      const y = clamp(h / 2 - (totalGain / eqRange) * (h * 0.4), 6, h - 6);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      const y = gainToY(totalGain);
+      eqPoints.push({ x, y });
     }
 
-    ctx.strokeStyle = eqBypassed ? "#68707e" : "#7dd3fc";
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-  }
+    // Area shading tipis di antara garis 0 dB dan kurva EQ
+    const zeroY = gainToY(0);
+    ctx.beginPath();
+    ctx.moveTo(eqPoints[0].x, zeroY);
+    eqPoints.forEach((pt) => ctx.lineTo(pt.x, pt.y));
+    ctx.lineTo(eqPoints[eqPoints.length - 1].x, zeroY);
+    ctx.closePath();
+    ctx.fillStyle = eqBypassed
+      ? "rgba(148, 163, 184, 0.05)"
+      : "rgba(125, 211, 252, 0.11)";
+    ctx.fill();
 
+    // Garis respon EQ utama
+    ctx.beginPath();
+    eqPoints.forEach((pt, idx) => {
+      if (idx === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.strokeStyle = eqBypassed ? "#64748b" : "#e0f2fe";
+    ctx.lineWidth = 2.3;
+    ctx.shadowColor = eqBypassed ? "transparent" : "rgba(125, 211, 252, 0.65)";
+    ctx.shadowBlur = 7;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Marker titik band yang sedang dipilih (selectedBand)
+    if (!eqBypassed && bands[selectedBand]) {
+      const selB = bands[selectedBand];
+      const sx = freqToX(selB.freq);
+      const sy = gainToY(selB.muted ? 0 : selB.gain);
+      ctx.beginPath();
+      ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#f59e0b";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   function syncAllUI() {
     bands.forEach((_, idx) => syncSingleFaderUI(idx));
     selectBand(selectedBand);
