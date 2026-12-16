@@ -1,1 +1,84 @@
 
+<section class="rack-unit rack-02" id="rack02">
+  <!-- Meter Bar -->
+  <div class="rack-panel meter-strip-panel">
+    <div class="meter-row">
+      <span class="meter-lbl">IN</span>
+      <div class="led-bar" id="inLedSegments"></div>
+    </div>
+    <div class="meter-row">
+      <span class="meter-lbl">OUT</span>
+      <div class="led-bar" id="outLedSegments"></div>
+    </div>
+    <div class="meter-footer">
+      <span id="routingStatus">READY — DIRECT LOW-LATENCY ENGINE</span>
+      <span class="db-readout" id="dbReadout">IN: -inf dB | OUT: -inf dB</span>
+    </div>
+  </div>
+
+  <!-- Processor Switches + RTA Canvas -->
+  <div class="rack-panel rta-panel">
+    <div class="switches-toolbar">
+      <div class="switch-group">
+        <span class="group-caption">PROCESSOR SWITCHES</span>
+        <div class="btn-row">
+          <button type="button" class="hw-btn active-red" id="fbqBtn"><span class="btn-led"></span>FBQ DETECT</button>
+          <button type="button" class="hw-btn" id="rangeBtn"><span class="btn-led"></span>&plusmn;6 / &plusmn;12DB</button>
+          <button type="button" class="hw-btn active-green" id="rtaBtn"><span class="btn-led"></span>RTA DISPLAY</button>
+          <button type="button" class="hw-btn active-green" id="peakHoldBtn"><span class="btn-led"></span>PEAK HOLD</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="hw-btn" id="abBtn"><span class="btn-led"></span>COMPARE A/B</button>
+        <button type="button" class="hw-btn active-amber" id="globalBypassBtn"><span class="btn-led"></span>EQ ACTIVE</button>
+        <button type="button" class="hw-btn" id="resetEqBtn">ZERO FADERS</button>
+      </div>
+    </div>
+    <canvas id="eqCanvas" width="1280" height="175"></canvas>
+  </div>
+
+  <!-- 32-Band Faders + Bandwidth (Q) Knob + Mute -->
+  <div class="rack-panel fader-bank-panel">
+    <div class="eq32-grid" id="eq32Grid"></div>
+  </div>
+
+  <!-- Bottom Crossover & Band Edit -->
+  <div class="rack-grid-2col">
+    <div class="rack-panel">
+      <div class="panel-header">
+        <span class="panel-title">SWEEPABLE CROSSOVER FILTERS</span>
+      </div>
+      <div class="knob-row-2">
+        <div class="knob-unit">
+          <div class="rotary-knob" id="hpfKnob"><div class="knob-cap" id="hpfCap"></div></div>
+          <span class="knob-label">LOW CUT (HPF)</span>
+          <span class="knob-val editable-val" id="hpfVal">20 Hz</span>
+        </div>
+        <div class="knob-unit">
+          <div class="rotary-knob" id="lpfKnob"><div class="knob-cap" id="lpfCap"></div></div>
+          <span class="knob-label">HIGH CUT (LPF)</span>
+          <span class="knob-val editable-val" id="lpfVal">20.0 kHz</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rack-panel">
+      <div class="panel-header">
+        <span class="panel-title">PARAMETRIC EDIT: BAND <span id="selBandIdx">16</span></span>
+        <span class="cyan-badge" id="selBandInfo">500 HZ</span>
+      </div>
+      <div class="knob-row-2">
+        <div class="knob-unit">
+          <div class="rotary-knob" id="qKnob"><div class="knob-cap" id="qCap"></div></div>
+          <span class="knob-label">BANDWIDTH (Q)</span>
+          <span class="knob-val editable-val" id="qVal">4.32</span>
+        </div>
+        <div class="knob-unit">
+          <div class="rotary-knob" id="fineKnob"><div class="knob-cap" id="fineCap"></div></div>
+          <span class="knob-label">FREQ SHIFT</span>
+          <span class="knob-val editable-val" id="fineVal">0.0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
