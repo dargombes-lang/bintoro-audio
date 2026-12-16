@@ -1,1 +1,32 @@
-
+/* Rack 04: Dual Mono Mic Preamp & Equalizer */
+.rack-04 .rack-grid-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rack-04 .mic-gain-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #0d1117;
+  border: 1px solid #1e293b;
+  border-radius: 5px;
+  padding: 6px 10px;
+  margin: 6px 0;
+}
+.rack-04 .mic-eq-4col {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.rack-04 .mic-band-col {
+  background: #0d1117;
+  border: 1px solid #1e293b;
+  border-radius: 5px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
