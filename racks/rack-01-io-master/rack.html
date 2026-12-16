@@ -1,1 +1,107 @@
 
+<section class="rack-unit rack-01" id="rack01">
+  <div class="rack-grid-3col">
+    <!-- Left Column: Input Routing + Trim & Master Out -->
+    <div class="rack-col">
+      <div class="rack-panel">
+        <div class="panel-header">
+          <span class="panel-title">INPUT ROUTING (AUDIO IN)</span>
+          <span class="sr-badge" id="srBadge">48.0 KHZ | 10.0MS</span>
+          <button type="button" class="hw-btn" id="captureTabBtn">CAPTURE TAB</button>
+          <button type="button" class="hw-btn" id="scanIoBtn">SCAN I/O</button>
+        </div>
+        <select class="hw-select" id="inputSelect">
+          <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
+        </select>
+        <select class="hw-select" id="inputModeSelect">
+          <option value="stereo">Stereo (L + R)</option>
+          <option value="mono">Mono Sum</option>
+        </select>
+      </div>
+
+      <div class="rack-panel">
+        <div class="panel-header">
+          <span class="panel-title">INPUT / MUSIC BUS TRIM &amp; MASTER OUT</span>
+          <button type="button" class="hw-btn" id="finalMasterMuteBtn"><span class="btn-led"></span>MASTER MUTE</button>
+        </div>
+        <div class="knob-row-3">
+          <div class="knob-unit">
+            <div class="rotary-knob" id="preGainKnob"><div class="knob-cap" id="preGainCap"></div></div>
+            <span class="knob-label">IN GAIN</span>
+            <span class="knob-val editable-val" id="preGainVal">0.0 dB</span>
+          </div>
+          <div class="knob-unit">
+            <div class="rotary-knob" id="masterGainKnob"><div class="knob-cap" id="masterGainCap"></div></div>
+            <span class="knob-label">MUSIC BUS</span>
+            <span class="knob-val editable-val" id="masterGainVal">0.0 dB</span>
+          </div>
+          <div class="knob-unit">
+            <div class="rotary-knob" id="finalMasterKnob"><div class="knob-cap" id="finalMasterCap"></div></div>
+            <span class="knob-label">MASTER OUT</span>
+            <span class="knob-val editable-val" id="finalMasterVal">0.0 dB</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Column: BINTORO AUDIO Cawet PROO Logo Frame -->
+    <div class="rack-col center-logo-col">
+      <div class="logo-led-frame" id="logoLedFrame">
+        <button type="button" class="led-mode-badge" id="logoLedModeBtn">LED: SPECTRUM</button>
+        <div class="logo-led-strip top" id="logoLedTop"></div>
+        <div class="logo-middle-wrap">
+          <div class="logo-side-vu" id="logoLedLeft"></div>
+          <div class="logo-brand-core">
+            <div class="brand-main">BINTORO</div>
+            <div class="brand-sub">A U D I O</div>
+            <div class="brand-script">Cawet PROO</div>
+            <div class="brand-tag">PROFESSIONAL AUDIO ELECTRONICS &bull; RACKMOUNT SERIES</div>
+          </div>
+          <div class="logo-side-vu" id="logoLedRight"></div>
+        </div>
+        <div class="logo-led-strip bottom" id="logoLedBottom"></div>
+      </div>
+    </div>
+
+    <!-- Right Column: Output Routing + Preset Memory Bank -->
+    <div class="rack-col">
+      <div class="rack-panel">
+        <div class="panel-header">
+          <span class="panel-title">OUTPUT ROUTING (AUDIO OUT)</span>
+          <button type="button" class="hw-btn" id="testToneBtn">TEST OUT</button>
+          <button type="button" class="hw-btn active-green" id="engineBtn"><span class="btn-led"></span>POWER / DSP</button>
+        </div>
+        <select class="hw-select" id="outputSelect">
+          <option value="default">Default System Output</option>
+        </select>
+        <div class="inline-row">
+          <select class="hw-select" id="outChannelMode">
+            <option value="stereo">Stereo Out (L + R)</option>
+            <option value="mono">Mono Out (L+R)</option>
+            <option value="left">Left Only (L)</option>
+            <option value="right">Right Only (R)</option>
+          </select>
+          <button type="button" class="hw-btn mini-btn" id="phaseBtn"><span class="btn-led"></span>&Oslash;</button>
+          <button type="button" class="hw-btn active-amber mini-btn" id="limiterBtn"><span class="btn-led"></span>LIM</button>
+        </div>
+      </div>
+
+      <div class="rack-panel">
+        <div class="panel-header">
+          <span class="panel-title">PRESET MEMORY BANK</span>
+        </div>
+        <select class="hw-select" id="presetSelect">
+          <option value="flat">Factory: Flat Reference</option>
+          <option value="vocal">Factory: Live Vocal Clarity</option>
+          <option value="foh">Factory: FOH Punch &amp; Air</option>
+          <option value="bass">Factory: Deep Sub &amp; Bass</option>
+          <option value="feedback">Factory: Anti-Feedback Notch</option>
+        </select>
+        <div class="inline-row">
+          <input type="text" class="hw-input" id="customPresetName" placeholder="Simpan preset baru..." />
+          <button type="button" class="hw-btn" id="savePresetBtn">STORE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
