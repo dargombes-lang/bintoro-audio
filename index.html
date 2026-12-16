@@ -271,9 +271,7 @@
       border-radius: 7px;
       overflow: hidden;
       border: 2px solid #d4af37;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9),
-        inset 0 0 0 1.5px #3b2d12,
-        0 0 calc(14px + var(--beat-glow) * 26px) rgba(255, 175, 25, calc(0.2 + var(--beat-glow) * 0.65));
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9), inset 0 0 0 1.5px #3b2d12, 0 0 calc(14px + var(--beat-glow) * 26px) rgba(255, 175, 25, calc(0.2 + var(--beat-glow) * 0.65));
       background: #090a0c;
       display: flex;
       align-items: center;
@@ -300,11 +298,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 2;
-      background: radial-gradient(circle at 50% 50%,
-        rgba(255, 195, 40, calc(var(--beat-glow) * 0.18)) 0%,
-        rgba(255, 90, 20, calc(var(--beat-glow) * 0.14)) 55%,
-        rgba(0, 0, 0, 0.45) 100%
-      );
+      background: radial-gradient(circle at 50% 50%, rgba(255, 195, 40, calc(var(--beat-glow) * 0.18)) 0%, rgba(255, 90, 20, calc(var(--beat-glow) * 0.14)) 55%, rgba(0, 0, 0, 0.45) 100%);
       box-shadow: inset 0 0 calc(12px + var(--beat-glow) * 24px) rgba(255, 165, 0, calc(0.15 + var(--beat-glow) * 0.6));
     }
 
@@ -453,15 +447,12 @@
         margin: 0 auto;
         order: -1;
       }
-      .grid-mic-preamp,
-      .grid-dyn,
-      .grid-sub-peq {
+      .grid-mic-preamp, .grid-dyn, .grid-sub-peq {
         grid-template-columns: 1fr;
       }
     }
 
-    select,
-    input[type="text"] {
+    select, input[type="text"] {
       width: 100%;
       background: #0a0b0e;
       color: var(--cyan-vfd);
@@ -610,12 +601,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 9px,
-        rgba(255, 255, 255, 0.18) 10px
-      );
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 9px, rgba(255, 255, 255, 0.18) 10px);
       background-size: 18px 86px;
       background-position: center;
       background-repeat: no-repeat;
@@ -1013,12 +999,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 11px,
-        rgba(255, 255, 255, 0.22) 12px
-      );
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 11px, rgba(255, 255, 255, 0.22) 12px);
       background-size: 18px 156px;
       background-position: center;
       background-repeat: no-repeat;
@@ -1066,15 +1047,13 @@
       width: 18px;
       height: 24px;
       border-radius: 2px;
-      background: radial-gradient(circle at 50% 50%, #3a0d12 0%, #1c0709 65%, transparent 70%),
-        linear-gradient(90deg, #1b1e24 0%, #3a404c 22%, #23272f 50%, #3a404c 78%, #15171c 100%);
+      background: radial-gradient(circle at 50% 50%, #3a0d12 0%, #1c0709 65%, transparent 70%), linear-gradient(90deg, #1b1e24 0%, #3a404c 22%, #23272f 50%, #3a404c 78%, #15171c 100%);
       border: 1px solid #090a0c;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
     .fader-strip.fbq-hot input[type="range"].hw-fader::-webkit-slider-thumb {
-      background: radial-gradient(circle at 50% 50%, #ff9aa4 0%, #ff1e32 45%, #8f000d 75%, transparent 80%),
-        linear-gradient(90deg, #2b1418 0%, #522229 50%, #2b1418 100%);
+      background: radial-gradient(circle at 50% 50%, #ff9aa4 0%, #ff1e32 45%, #8f000d 75%, transparent 80%), linear-gradient(90deg, #2b1418 0%, #522229 50%, #2b1418 100%);
       box-shadow: 0 0 12px var(--fbq-red), 0 2px 5px #000;
     }
 
@@ -1112,9 +1091,10 @@
       color: var(--behringer-amber);
     }
 
+    /* DIUBAH MENJADI 2 KOLOM KARENA PROCESSOR SWITCHES PINDAH KE ATAS */
     .bottom-rack-controls {
       display: grid;
-      grid-template-columns: 1.2fr 1.2fr 1.6fr;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
@@ -1186,7 +1166,9 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
     }
 
-    .band-mute-btn:active { transform: translateY(1px); }
+    .band-mute-btn:active {
+      transform: translateY(1px);
+    }
 
     .band-mute-btn.active {
       background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
@@ -1257,7 +1239,7 @@
         </div>
       </div>
 
-      <!-- KOLOM TENGAH: BINGKAI LOGO BINTORO (NAIK LEBIH ATAS SEJAJAR BARIS ATAS) -->
+      <!-- KOLOM TENGAH: BINGKAI LOGO BINTORO -->
       <div class="bintoro-hero-center" id="logoLedFrame">
         <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO - Cawet PRO" />
         <div class="logo-led-aura"></div>
@@ -1343,11 +1325,18 @@
     <div class="screw bl"></div>
     <div class="screw br"></div>
 
+    <!-- PROCESSOR SWITCHES DIPINDAH KE POSISI TULISAN 32-BAND -->
     <div class="rack-topbar-flex">
-      <div class="model-title">
-        <h1>32-BAND CONSTANT-Q &amp; PARAMETRIC EQUALIZER BANK</h1>
-        <span>ISO 1/3-Octave 16 Hz – 20 kHz &bull; Illuminated FBQ Fader Caps &bull; Per-Channel Gain &amp; Mute</span>
+      <div class="panel-bay" style="padding: 6px 10px;">
+        <div class="bay-label" style="margin-bottom: 5px;"><span>Processor Switches</span></div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button id="fbqBtn" class="hw-btn active-red"><span class="btn-led"></span>FBQ Detect</button>
+          <button id="rangeBtn" class="hw-btn"><span class="btn-led"></span>±6 / ±12dB</button>
+          <button id="rtaBtn" class="hw-btn active-green"><span class="btn-led"></span>RTA Display</button>
+          <button id="peakHoldBtn" class="hw-btn"><span class="btn-led"></span>Peak Hold</button>
+        </div>
       </div>
+
       <div style="display: flex; gap: 6px; flex-wrap: wrap;">
         <button id="abBtn" class="hw-btn"><span class="btn-led"></span>Compare A/B</button>
         <button id="globalBypassBtn" class="hw-btn active-amber"><span class="btn-led"></span>EQ Active</button>
@@ -1365,7 +1354,7 @@
       <div class="eq-32-grid" id="eq32Grid"></div>
     </div>
 
-    <!-- ANALOG CROSSOVER FILTERS, PARAMETRIC FINE-TUNE & PROCESSOR SWITCHES -->
+    <!-- ANALOG CROSSOVER FILTERS & PARAMETRIC FINE-TUNE (2 KOLOM) -->
     <div class="bottom-rack-controls">
       <div class="panel-bay">
         <div class="bay-label"><span>Sweepable Crossover Filters</span></div>
@@ -1407,16 +1396,6 @@
             <div class="knob-title">FREQ SHIFT</div>
             <div class="knob-val editable-val" id="fineVal" title="Klik untuk edit angka">0.0%</div>
           </div>
-        </div>
-      </div>
-
-      <div class="panel-bay">
-        <div class="bay-label"><span>Processor Switches</span></div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-          <button id="fbqBtn" class="hw-btn active-red"><span class="btn-led"></span>FBQ Detect</button>
-          <button id="rangeBtn" class="hw-btn"><span class="btn-led"></span>±6 / ±12dB</button>
-          <button id="rtaBtn" class="hw-btn active-green"><span class="btn-led"></span>RTA Display</button>
-          <button id="peakHoldBtn" class="hw-btn"><span class="btn-led"></span>Peak Hold</button>
         </div>
       </div>
     </div>
@@ -1555,7 +1534,7 @@
       </div>
     </div>
 
-    <!-- NOISE GATE & DYNAMIC COMPRESSOR NAIK MASUK KE RACK SUBWOOFER & PARAMETRIK -->
+    <!-- NOISE GATE & DYNAMIC COMPRESSOR -->
     <div class="grid-dyn">
       <div class="panel-bay">
         <div class="bay-label">
@@ -1656,7 +1635,6 @@
             <option value="sum">L + R Sum</option>
           </select>
         </div>
-
         <div class="mic-row-controls">
           <div class="mic-preamp-pot-wrap">
             <div class="pot-dial preamp-amber" id="mic1GainKnob" title="Potensio Preamp Gain (-24 dB s/d +24 dB, 0 dB di jam 12)">
@@ -1775,7 +1753,6 @@
             <option value="sum">L + R Sum</option>
           </select>
         </div>
-
         <div class="mic-row-controls">
           <div class="mic-preamp-pot-wrap">
             <div class="pot-dial preamp-amber" id="mic2GainKnob" title="Potensio Preamp Gain (-24 dB s/d +24 dB, 0 dB di jam 12)">
