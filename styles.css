@@ -1,0 +1,263 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  background: #07090d;
+  color: #e2e8f0;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.console-chassis {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rack-mount-slot {
+  width: 100%;
+}
+
+.rack-unit {
+  background: linear-gradient(180deg, #161b24 0%, #0e1218 100%);
+  border: 1px solid #283244;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.rack-panel {
+  background: #11161f;
+  border: 1px solid #1f2937;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.panel-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #cbd5e1;
+}
+
+.sr-badge,
+.cyan-badge,
+.amber-badge,
+.dyn-status-pill {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #0b1926;
+  color: #38bdf8;
+  border: 1px solid #0284c7;
+}
+
+.amber-badge {
+  background: #241908;
+  color: #fbbf24;
+  border-color: #d97706;
+}
+
+.dyn-status-pill.gate-open {
+  background: #092217;
+  color: #34d399;
+  border-color: #059669;
+}
+
+.hw-select,
+.hw-input {
+  width: 100%;
+  background: #0a0d12;
+  color: #f1f5f9;
+  border: 1px solid #2a3548;
+  border-radius: 4px;
+  padding: 5px 7px;
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+
+.inline-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.hw-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #18202c;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hw-btn .btn-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #475569;
+}
+
+.hw-btn.active-green {
+  border-color: #10b981;
+  color: #a7f3d0;
+}
+
+.hw-btn.active-green .btn-led {
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+}
+
+.hw-btn.active-amber {
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+
+.hw-btn.active-amber .btn-led {
+  background: #f59e0b;
+  box-shadow: 0 0 6px #f59e0b;
+}
+
+.hw-btn.active-red {
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+.hw-btn.active-red .btn-led {
+  background: #ef4444;
+  box-shadow: 0 0 6px #ef4444;
+}
+
+.knob-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.knob-unit.horizontal {
+  flex-direction: row;
+  gap: 8px;
+}
+
+.rotary-knob {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #334155, #0f172a 75%);
+  border: 2px solid #475569;
+  position: relative;
+  cursor: ns-resize;
+}
+
+.rotary-knob.mini {
+  width: 28px;
+  height: 28px;
+}
+
+.knob-cap {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 2px;
+  height: 11px;
+  background: #fbbf24;
+  transform: translateX(-50%);
+  transform-origin: 50% 17px;
+}
+
+.rotary-knob.mini .knob-cap {
+  height: 7px;
+  transform-origin: 50% 10px;
+}
+
+.knob-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.knob-val {
+  font-size: 10px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.mini-lbl {
+  font-size: 8px;
+  color: #94a3b8;
+  text-align: center;
+  display: block;
+}
+
+.mini-val {
+  font-size: 8.5px;
+  color: #e2e8f0;
+  text-align: center;
+  display: block;
+}
+
+.band-tag-amber {
+  font-size: 9px;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+.led-seg {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: #1e293b;
+}
+
+.led-seg.on-green {
+  background: #22c55e;
+}
+
+.led-seg.on-amber {
+  background: #f59e0b;
+}
+
+.led-seg.on-red {
+  background: #ef4444;
+}
+
+.knob-row-3 {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+.knob-row-4 {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  flex-wrap: wrap;
+}
