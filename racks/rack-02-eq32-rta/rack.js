@@ -1,4 +1,3 @@
-
 // Rack 02 Controller: 32-Band EQ, RTA Visualizer & Crossover
 export function initRack02(ctx = {}) {
   const root = document.getElementById("rack02");
