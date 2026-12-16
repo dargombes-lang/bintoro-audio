@@ -1,1 +1,149 @@
+<section class="rack-unit rack-04" id="rack04">
+  <div class="rack-grid-2col">
+    <!-- Mic Preamp 1 -->
+    <div class="rack-panel mic-channel-box">
+      <div class="panel-header">
+        <span class="panel-title">MIC PREAMP 1 (MONO &rarr; FADER EQ &amp; POTENSIO &rarr; MASTER OUT)</span>
+        <button type="button" class="hw-btn" id="mic1ActiveBtn"><span class="btn-led"></span>MIC 1 OFF</button>
+      </div>
+      <div class="inline-row">
+        <select class="hw-select" id="mic1DeviceSelect"><option value="">-- Off / Pilih Mic 1 --</option></select>
+        <select class="hw-select ch-sel" id="mic1ChannelSelect">
+          <option value="0">Mono Ch 1</option>
+          <option value="1">Mono Ch 2</option>
+          <option value="mix">Stereo Mix</option>
+        </select>
+      </div>
+      <div class="mic-gain-strip">
+        <div class="knob-unit horizontal">
+          <div class="rotary-knob" id="mic1GainKnob"><div class="knob-cap" id="mic1GainCap"></div></div>
+          <div>
+            <span class="knob-label amber-txt">PREAMP GAIN</span>
+            <span class="knob-val editable-val" id="mic1GainVal">+0.0 dB</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="hw-btn" id="mic1PadBtn"><span class="btn-led"></span>-20DB</button>
+          <button type="button" class="hw-btn" id="mic1PhantomBtn"><span class="btn-led"></span>+48V</button>
+        </div>
+      </div>
+      <div class="mic-eq-box">
+        <div class="panel-header">
+          <span class="cyan-badge">MIC 1 EQUALIZER (FADER GAIN + POTENSIO FREQ / Q)</span>
+          <div class="btn-row">
+            <button type="button" class="hw-btn active-amber" id="mic1PeqOnBtn"><span class="btn-led"></span>EQ ON</button>
+            <button type="button" class="hw-btn" id="mic1PeqFlatBtn">FLAT</button>
+          </div>
+        </div>
+        <div class="mic-eq-4col">
+          <div class="mic-band-col">
+            <span class="band-tag-amber">HPF CUT</span>
+            <div class="rotary-knob" id="mic1HpfKnob"><div class="knob-cap" id="mic1HpfCap"></div></div>
+            <span class="knob-val editable-val" id="mic1HpfVal">80 Hz</span>
+            <span class="mini-lbl">FILTER<br/>12dB/oct</span>
+          </div>
+          <div class="mic-band-col">
+            <span class="band-tag-amber">LOW</span>
+            <input type="range" class="mic-v-fader" id="mic1LowGainFader" min="-15" max="15" step="0.1" value="0" />
+            <span class="knob-val editable-val" id="mic1LowGainVal">0.0 dB</span>
+            <div class="mini-knob-pair">
+              <div><div class="rotary-knob mini" id="mic1LowFreqKnob"><div class="knob-cap" id="mic1LowFreqCap"></div></div><span class="mini-lbl">FREQ</span><span class="mini-val" id="mic1LowFreqVal">120Hz</span></div>
+              <div><div class="rotary-knob mini" id="mic1LowQKnob"><div class="knob-cap" id="mic1LowQCap"></div></div><span class="mini-lbl">Q</span><span class="mini-val" id="mic1LowQVal">1.2</span></div>
+            </div>
+          </div>
+          <div class="mic-band-col">
+            <span class="band-tag-amber">MID</span>
+            <input type="range" class="mic-v-fader" id="mic1MidGainFader" min="-15" max="15" step="0.1" value="0" />
+            <span class="knob-val editable-val" id="mic1MidGainVal">0.0 dB</span>
+            <div class="mini-knob-pair">
+              <div><div class="rotary-knob mini" id="mic1MidFreqKnob"><div class="knob-cap" id="mic1MidFreqCap"></div></div><span class="mini-lbl">FREQ</span><span class="mini-val" id="mic1MidFreqVal">1.2k</span></div>
+              <div><div class="rotary-knob mini" id="mic1MidQKnob"><div class="knob-cap" id="mic1MidQCap"></div></div><span class="mini-lbl">Q</span><span class="mini-val" id="mic1MidQVal">1.8</span></div>
+            </div>
+          </div>
+          <div class="mic-band-col">
+            <span class="band-tag-amber">HIGH</span>
+            <input type="range" class="mic-v-fader" id="mic1HighGainFader" min="-15" max="15" step="0.1" value="0" />
+            <span class="knob-val editable-val" id="mic1HighGainVal">0.0 dB</span>
+            <div class="mini-knob-pair">
+              <div><div class="rotary-knob mini" id="mic1HighFreqKnob"><div class="knob-cap" id="mic1HighFreqCap"></div></div><span class="mini-lbl">FREQ</span><span class="mini-val" id="mic1HighFreqVal">6.5k</span></div>
+              <div><div class="rotary-knob mini" id="mic1HighQKnob"><div class="knob-cap" id="mic1HighQCap"></div></div><span class="mini-lbl">Q</span><span class="mini-val" id="mic1HighQVal">1.0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
+    <!-- Mic Preamp 2 -->
+    <div class="rack-panel mic-channel-box">
+      <div class="panel-header">
+        <span class="panel-title">MIC PREAMP 2 (MONO &rarr; FADER EQ &amp; POTENSIO &rarr; MASTER OUT)</span>
+        <button type="button" class="hw-btn" id="mic2ActiveBtn"><span class="btn-led"></span>MIC 2 OFF</button>
+      </div>
+      <div class="inline-row">
+        <select class="hw-select" id="mic2DeviceSelect"><option value="">-- Off / Pilih Mic 2 --</option></select>
+        <select class="hw-select ch-sel" id="mic2ChannelSelect">
+          <option value="1">Mono Ch 2</option>
+          <option value="0">Mono Ch 1</option>
+          <option value="mix">Stereo Mix</option>
+        </select>
+      </div>
+      <div class="mic-gain-strip">
+        <div class="knob-unit horizontal">
+          <div class="rotary-knob" id="mic2GainKnob"><div class="knob-cap" id="mic2GainCap"></div></div>
+          <div>
+            <span class="knob-label amber-txt">PREAMP GAIN</span>
+            <span class="knob-val editable-val" id="mic2GainVal">+0.0 dB</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="hw-btn" id="mic2PadBtn"><span class="btn-led"></span>-20DB</button>
+          <button type="button" class="hw-btn" id="mic2PhantomBtn"><span class="btn-led"></span>+48V</button>
+        </div>
+      </div>
+      <div class="mic-eq-box">
+        <div class="panel-header">
+          <span class="cyan-badge">MIC 2 EQUALIZER (FADER GAIN + POTENSIO FREQ / Q)</span>
+          <div class="btn-row">
+            <button type="button" class="hw-btn active-amber" id="mic2PeqOnBtn"><span class="btn-led"></span>EQ ON</button>
+            <button type="button" class="hw-btn" id="mic2PeqFlatBtn">FLAT</button>
+          </div>
+        </div>
+        <div class="mic-eq-4col">
+          <div class="mic-band-col">
+            <span class="band-tag-amber">HPF CUT</span>
+            <div class="rotary-knob" id="mic2HpfKnob"><div class="knob-cap" id="mic2HpfCap"></div></div>
+            <span class="knob-val editable-val" id="mic2HpfVal">80 Hz</span>
+            <span class="mini-lbl">FILTER<br/>12dB/oct</span>
+          </div>
+          <div class="mic-band-col">
+            <span class="band-tag-amber">LOW</span>
+            <input type="range" class="mic-v-fader" id="mic2LowGainFader" min="-15" max="15" step="0.1" value="0" />
+            <span class="knob-val editable-val" id="mic2LowGainVal">0.0 dB</span>
+            <div class="mini-knob-pair">
+              <div><div class="rotary-knob mini" id="mic2LowFreqKnob"><div class="knob-cap" id="mic2LowFreqCap"></div></div><span class="mini-lbl">FREQ</span><span class="mini-val" id="mic2LowFreqVal">120Hz</span></div>
+              <div><div class="rotary-knob mini" id="mic2LowQKnob"><div class="knob-cap" id="mic2LowQCap"></div></div><span class="mini-lbl">Q</span><span class="mini-val" id="mic2LowQVal">1.2</span></div>
+            </div>
+          </div>
+          <div class="mic-band-col">
+            <span class="band-tag-amber">MID</span>
+            <input type="range" class="mic-v-fader" id="mic2MidGainFader" min="-15" max="15" step="0.1" value="0" />
+            <span class="knob-val editable-val" id="mic2MidGainVal">0.0 dB</span>
+            <div class="mini-knob-pair">
+              <div><div class="rotary-knob mini" id="mic2MidFreqKnob"><div class="knob-cap" id="mic2MidFreqCap"></div></div><span class="mini-lbl">FREQ</span><span class="mini-val" id="mic2MidFreqVal">1.2k</span></div>
+              <div><div class="rotary-knob mini" id="mic2MidQKnob"><div class="knob-cap" id="mic2MidQCap"></div></div><span class="mini-lbl">Q</span><span class="mini-val" id="mic2MidQVal">1.8</span></div>
+            </div>
+          </div>
+          <div class="mic-band-col">
+            <span class="band-tag-amber">HIGH</span>
+            <input type="range" class="mic-v-fader" id="mic2HighGainFader" min="-15" max="15" step="0.1" value="0" />
+            <span class="knob-val editable-val" id="mic2HighGainVal">0.0 dB</span>
+            <div class="mini-knob-pair">
+              <div><div class="rotary-knob mini" id="mic2HighFreqKnob"><div class="knob-cap" id="mic2HighFreqCap"></div></div><span class="mini-lbl">FREQ</span><span class="mini-val" id="mic2HighFreqVal">6.5k</span></div>
+              <div><div class="rotary-knob mini" id="mic2HighQKnob"><div class="knob-cap" id="mic2HighQCap"></div></div><span class="mini-lbl">Q</span><span class="mini-val" id="mic2HighQVal">1.0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
