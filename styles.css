@@ -302,12 +302,10 @@ body {
   background: #ef4444;
 }
 
-/* Strip LED di sekitar logo */
-.logo-led-strip {
-  display: grid;
-  grid-template-columns: repeat(24, minmax(0, 1fr));
-  gap: 3px;
-  padding: 3px 6px;
+/* Sembunyikan LED & VU di sekitar logo agar bingkai tetap bersih */
+.logo-led-strip,
+.logo-side-vu {
+  display: none;
 }
 
 .logo-led-dot {
@@ -316,29 +314,12 @@ body {
   background: #1e293b;
 }
 
-.logo-led-dot.lit-cyan { background: #22d3ee; }
-.logo-led-dot.lit-green { background: #22c55e; }
-.logo-led-dot.lit-amber { background: #f59e0b; }
-.logo-led-dot.lit-red { background: #ef4444; }
-
-.logo-side-vu {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 2px;
-  padding: 4px 2px;
-}
-
 .logo-side-seg {
   width: 6px;
   height: 5px;
   border-radius: 1px;
   background: #1e293b;
 }
-
-.logo-side-seg.lit-green { background: #18e65a; }
-.logo-side-seg.lit-orange { background: #ff9d00; }
-.logo-side-seg.lit-gold { background: #fbbf24; }
-.logo-side-seg.lit-red { background: #ef4444; }
 
 .inline-val-editor {
   width: 64px;
@@ -370,7 +351,7 @@ body {
 }
 
 /* =========================================================
-   FIX LOGO BINTORO AUDIO (AKTIF DI SEMUA UKURAN LAYAR)
+   BINGKAI LOGO BINTORO AUDIO (POLOS / TANPA LED BORDERS)
    ========================================================= */
 .bintoro-hero-center,
 #logoLedFrame {
@@ -382,7 +363,9 @@ body {
   background-position: center;
   background-repeat: no-repeat;
   min-width: 0;
-  box-shadow: 0 0 calc(var(--beat-glow, 0) * 18px) var(--beat-color, rgba(24, 230, 90, 0.5));
+  border: 1px solid #283244;
+  border-radius: 6px;
+  box-shadow: none;
 }
 
 .bintoro-hero-center img,
