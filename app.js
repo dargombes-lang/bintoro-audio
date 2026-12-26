@@ -338,12 +338,12 @@
       frame.style.setProperty("--beat-glow", "0");
       frame.style.borderColor = "#d4af37";
       for (let i = 0; i < 24; i++) {
-        topStrip.children[i].className = "logo-led-dot";
-        botStrip.children[i].className = "logo-led-dot";
+        if (topStrip.children[i]) topStrip.children[i].className = "logo-led-dot";
+        if (botStrip.children[i]) botStrip.children[i].className = "logo-led-dot";
       }
       for (let i = 0; i < 12; i++) {
-        leftVu.children[i].className = "logo-side-seg";
-        rightVu.children[i].className = "logo-side-seg";
+        if (leftVu.children[i]) leftVu.children[i].className = "logo-side-seg";
+        if (rightVu.children[i]) rightVu.children[i].className = "logo-side-seg";
       }
       return;
     }
@@ -377,8 +377,8 @@
             ? "logo-side-seg lit-red"
             : "logo-side-seg lit-gold"
           : "logo-side-seg";
-      leftVu.children[i].className = cls;
-      rightVu.children[i].className = cls;
+      if (leftVu.children[i]) leftVu.children[i].className = cls;
+      if (rightVu.children[i]) rightVu.children[i].className = cls;
     }
 
     if (logoLedMode === 0) {
@@ -395,10 +395,10 @@
         }
         const leftIdx = 11 - half;
         const rightIdx = 12 + half;
-        topStrip.children[leftIdx].className = colorCls;
-        topStrip.children[rightIdx].className = colorCls;
-        botStrip.children[leftIdx].className = colorCls;
-        botStrip.children[rightIdx].className = colorCls;
+        if (topStrip.children[leftIdx]) topStrip.children[leftIdx].className = colorCls;
+        if (topStrip.children[rightIdx]) topStrip.children[rightIdx].className = colorCls;
+        if (botStrip.children[leftIdx]) botStrip.children[leftIdx].className = colorCls;
+        if (botStrip.children[rightIdx]) botStrip.children[rightIdx].className = colorCls;
       }
     } else {
       const spread = Math.round(beatIntensity * 12);
@@ -411,10 +411,10 @@
         }
         const leftIdx = 11 - half;
         const rightIdx = 12 + half;
-        topStrip.children[leftIdx].className = colorCls;
-        topStrip.children[rightIdx].className = colorCls;
-        botStrip.children[leftIdx].className = colorCls;
-        botStrip.children[rightIdx].className = colorCls;
+        if (topStrip.children[leftIdx]) topStrip.children[leftIdx].className = colorCls;
+        if (topStrip.children[rightIdx]) topStrip.children[rightIdx].className = colorCls;
+        if (botStrip.children[leftIdx]) botStrip.children[leftIdx].className = colorCls;
+        if (botStrip.children[rightIdx]) botStrip.children[rightIdx].className = colorCls;
       }
     }
   }
@@ -1346,6 +1346,9 @@
 
     try {
       if (inVal === "browser-audio") {
+        if (!navigator.mediaDevices?.getDisplayMedia) {
+          throw new Error("Browser/HP tidak mendukung Capture Tab");
+        }
         const displayStream = await navigator.mediaDevices.getDisplayMedia({
           video: true,
           audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, latency: 0.005 },
@@ -1607,6 +1610,20 @@
         }
       }
     }
+
+    // Kurva Respon EQ (selalu tampil agar terlihat meski rack 02 dibuka saat standby)
+    ctx.beginPath();
+    for (let px = 0; px <= w; px += 6) {
+      const normX = px / w;
+      const freq = Math.pow(10, minLog + normX * (maxLog - minLog));
+      const db = computeEqCurveDbAtFreq(freq);
+      const y = h / 2 - (db / eqRange) * (h * 0.4);
+      if (px === 0) ctx.moveTo(px, y);
+      else ctx.lineTo(px, y);
+    }
+    ctx.strokeStyle = "rgba(255, 157, 0, 0.85)";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
   }
 
   function syncAllUI() {
@@ -1717,11 +1734,6 @@
 
   // Optional Mic Preamp guard (rack 04 sudah dihapus dari index.html)
   const hasMicRack = Boolean(el("mic1DeviceSelect") || el("mic2DeviceSelect"));
-  const micState = {
-    1: { active: false, pad: false, phantom: false, peqEnabled: true, gainDb: 0, hpfFreq: 80, lowGain: 0, lowFreq: 120, lowQ: 1.2, midGain: 0, midFreq: 1200, midQ: 1.8, highGain: 0, highFreq: 6500, highQ: 1.0, stream: null, source: null, splitter: null, preampGain: null, hpfNode: null, lowNode: null, midNode: null, highNode: null, monoMerger: null },
-    2: { active: false, pad: false, phantom: false, peqEnabled: true, gainDb: 0, hpfFreq: 80, lowGain: 0, lowFreq: 120, lowQ: 1.2, midGain: 0, midFreq: 1200, midQ: 1.8, highGain: 0, highFreq: 6500, highQ: 1.0, stream: null, source: null, splitter: null, preampGain: null, hpfNode: null, lowNode: null, midNode: null, highNode: null, monoMerger: null },
-  };
-
   async function populateMicDevices() {
     if (!hasMicRack || !navigator.mediaDevices?.enumerateDevices) return;
     try {
