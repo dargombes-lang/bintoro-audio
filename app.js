@@ -361,28 +361,34 @@
     });
   }
 
-  function updateLogoRhythmLeds(outDb) {
+  function updateLogoRhythmLeds() {
     const frame = el("logoLedFrame");
     const topStrip = el("logoLedTop");
     const botStrip = el("logoLedBottom");
     const leftVu = el("logoLedLeft");
     const rightVu = el("logoLedRight");
-    if (!frame || !topStrip || !botStrip || !leftVu || !rightVu) return;
 
-    const isOff = finalMasterMuted || finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
-
-    if (logoLedMode === 2 || !engineRunning || isOff) {
+    if (frame) {
       frame.style.setProperty("--beat-glow", "0");
-      frame.style.setProperty("--beat-color", "rgba(24, 230, 90, 0)");
-      frame.style.borderColor = "#1f2937";
-      for (let i = 0; i < 24; i++) {
-        if (topStrip.children[i]) topStrip.children[i].className = "logo-led-dot";
-        if (botStrip.children[i]) botStrip.children[i].className = "logo-led-dot";
-      }
-      for (let i = 0; i < 12; i++) {
-        if (leftVu.children[i]) leftVu.children[i].className = "logo-side-seg";
-        if (rightVu.children[i]) rightVu.children[i].className = "logo-side-seg";
-      }
+      frame.style.setProperty("--beat-color", "transparent");
+      frame.style.borderColor = "#283244";
+      frame.style.boxShadow = "none";
+    }
+
+    [topStrip, botStrip].forEach((strip) => {
+      if (!strip) return;
+      Array.from(strip.children).forEach((dot) => {
+        dot.className = "logo-led-dot";
+      });
+    });
+
+    [leftVu, rightVu].forEach((vu) => {
+      if (!vu) return;
+      Array.from(vu.children).forEach((seg) => {
+        seg.className = "logo-side-seg";
+      });
+    });
+  }
       return;
     }
 
