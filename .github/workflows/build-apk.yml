@@ -40,10 +40,19 @@ jobs:
           [ -f "BINTORO AUDIO.jpg" ] && cp "BINTORO AUDIO.jpg" www/ || true
           [ -d "racks" ] && cp -r racks www/ || true
 
-      - name: Add Android platform if missing
+      - name: Ensure Android project & Gradle wrapper exist
         run: |
-          if [ ! -d "android/app" ]; then
-            npx cap add android
+          if [ ! -f "android/gradlew" ]; then
+            if [ -d "android/app" ]; then
+              rm -rf android.bak
+              mv android android.bak
+              npx cap add android
+              cp -r android.bak/app/src/main/java android/app/src/main/ 2>/dev/null || true
+              cp android.bak/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml 2>/dev/null || true
+              rm -rf android.bak
+            else
+              npx cap add android
+            fi
           fi
 
       - name: Sync web assets
