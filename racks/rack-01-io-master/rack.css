@@ -1,20 +1,24 @@
 /* Rack 01: I/O Routing, Master Trim & Brand Display */
 .rack-01 .rack-grid-3col {
   display: grid;
-  grid-template-columns: 1fr 1.15fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 10px;
 }
+
 .rack-01 .rack-col {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
+
 .rack-01 .knob-row-3 {
   display: flex;
   justify-content: space-around;
   align-items: center;
   padding-top: 4px;
 }
+
 .rack-01 .logo-led-frame {
   position: relative;
   height: 100%;
@@ -26,40 +30,69 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 6px;
+  overflow: hidden;
   box-shadow: 0 0 calc(16px * var(--beat-glow, 0.2)) rgba(212, 175, 55, 0.55);
 }
+
 .rack-01 .logo-middle-wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   flex: 1;
+  min-width: 0;
 }
+
 .rack-01 .logo-brand-core {
   text-align: center;
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
+
 .rack-01 .brand-main {
-  font-size: 32px;
+  font-size: clamp(18px, 2.2vw, 30px);
   font-weight: 900;
-  letter-spacing: 3px;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  white-space: nowrap;
   color: #e2b857;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
 }
+
 .rack-01 .brand-sub {
-  font-size: 13px;
+  font-size: clamp(10px, 1vw, 13px);
   font-weight: 700;
-  letter-spacing: 6px;
+  letter-spacing: 0.28em;
+  line-height: 1.25;
+  white-space: nowrap;
   color: #f3d27a;
 }
+
 .rack-01 .brand-script {
   font-family: Georgia, serif;
   font-style: italic;
-  font-size: 24px;
+  font-size: clamp(14px, 1.8vw, 22px);
+  line-height: 1.15;
+  white-space: nowrap;
   color: #d4af37;
   margin: 2px 0;
 }
+
 .rack-01 .brand-tag {
-  font-size: 8.5px;
-  letter-spacing: 1px;
+  font-size: clamp(6.5px, 0.72vw, 8.5px);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
   color: #cbd5e1;
+}
+
+@media (max-width: 900px) {
+  .rack-01 .rack-grid-3col {
+    grid-template-columns: 1fr;
+  }
 }
