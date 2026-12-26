@@ -262,7 +262,7 @@
     /* AREA ATAS 3 KOLOM */
     .hero-deck-grid {
       display: grid;
-      grid-template-columns: 1fr minmax(290px, 370px) 1fr;
+      grid-template-columns: 1fr minmax(310px, 390px) 1fr;
       gap: 12px;
       align-items: stretch;
     }
@@ -281,21 +281,104 @@
       flex-shrink: 0;
     }
 
-    /* KOTAK LOGO BESAR PRESISI + RTA OVERLAY + LED IRAMA AUDIO */
+    /* BINGKAI LUAR LED INDIKATOR (MEMBUNGKUS LOGO, TANPA MENIMPA GAMBAR) */
+    .logo-outer-frame {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 8px;
+      background: #0b0d11;
+      border: 1px solid #2b3240;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+      min-width: 0;
+    }
+
+    .logo-frame-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      color: var(--silkscreen-dim);
+      text-transform: uppercase;
+    }
+
+    .logo-outer-grid {
+      display: grid;
+      grid-template-columns: 10px minmax(0, 1fr) 10px;
+      grid-template-rows: 10px minmax(0, 1fr) 10px;
+      gap: 5px;
+      align-items: center;
+      justify-items: center;
+      flex: 1;
+    }
+
+    .logo-led-strip {
+      width: 100%;
+      height: 8px;
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .logo-led-strip.top { grid-column: 2; grid-row: 1; }
+    .logo-led-strip.bottom { grid-column: 2; grid-row: 3; }
+
+    .logo-led-dot {
+      border-radius: 2px;
+      background: #181c22;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.05s, box-shadow 0.05s;
+    }
+
+    .logo-led-dot.lit-cyan { background: #1ce8ff; box-shadow: 0 0 6px #1ce8ff; }
+    .logo-led-dot.lit-green { background: #18e65a; box-shadow: 0 0 6px #18e65a; }
+    .logo-led-dot.lit-amber { background: #ffb700; box-shadow: 0 0 7px #ffb700; }
+    .logo-led-dot.lit-red { background: #ff2438; box-shadow: 0 0 8px #ff2438; }
+
+    .logo-side-vu {
+      width: 8px;
+      height: 100%;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .logo-side-vu.left { grid-column: 1; grid-row: 2; }
+    .logo-side-vu.right { grid-column: 3; grid-row: 2; }
+
+    .logo-side-seg {
+      flex: 1;
+      border-radius: 1.5px;
+      background: #181c22;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .logo-side-seg.lit-gold { background: #ffd000; box-shadow: 0 0 5px #ffd000; }
+    .logo-side-seg.lit-red { background: #ff2438; box-shadow: 0 0 7px #ff2438; }
+
+    /* KOTAK LOGO + RTA DI DALAM (NETRAL / TANPA GLOW MENIMPA LOGO) */
     .bintoro-hero-center {
-      --beat-glow: 0;
+      grid-column: 2;
+      grid-row: 2;
       position: relative;
       width: 100%;
-      min-height: 205px;
-      border-radius: 7px;
+      height: 100%;
+      min-height: 185px;
+      border-radius: 6px;
       overflow: hidden;
-      border: 2px solid #d4af37;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9), inset 0 0 0 1.5px #3b2d12, 0 0 calc(14px + var(--beat-glow) * 26px) rgba(255, 175, 25, calc(0.2 + var(--beat-glow) * 0.65));
+      border: 1px solid #283244;
+      box-shadow: none;
       background: #090a0c;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: border-color 0.08s ease-out;
     }
 
     .bintoro-hero-center img {
@@ -306,10 +389,9 @@
       max-height: 100%;
       object-fit: contain;
       object-position: center;
-      transform: scale(calc(1 + var(--beat-glow) * 0.02));
-      filter: brightness(calc(1 + var(--beat-glow) * 0.25)) saturate(calc(1 + var(--beat-glow) * 0.3));
       display: block;
       z-index: 1;
+      pointer-events: none;
     }
 
     #logoRtaCanvas {
@@ -318,87 +400,21 @@
       bottom: 18%;
       width: 76%;
       height: 22%;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .logo-led-aura {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
       z-index: 2;
-      background: radial-gradient(circle at 50% 50%, rgba(255, 195, 40, calc(var(--beat-glow) * 0.18)) 0%, rgba(255, 90, 20, calc(var(--beat-glow) * 0.14)) 55%, rgba(0, 0, 0, 0.45) 100%);
-      box-shadow: inset 0 0 calc(12px + var(--beat-glow) * 24px) rgba(255, 165, 0, calc(0.15 + var(--beat-glow) * 0.6));
-    }
-
-    .logo-led-strip {
-      position: absolute;
-      left: 8px;
-      right: 8px;
-      height: 7px;
-      display: grid;
-      grid-template-columns: repeat(24, 1fr);
-      gap: 2.5px;
-      z-index: 4;
       pointer-events: none;
     }
-
-    .logo-led-strip.top { top: 6px; }
-    .logo-led-strip.bottom { bottom: 6px; }
-
-    .logo-led-dot {
-      border-radius: 2px;
-      background: rgba(15, 18, 22, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: background 0.05s, box-shadow 0.05s;
-    }
-
-    .logo-led-dot.lit-cyan { background: #1ce8ff; box-shadow: 0 0 7px #1ce8ff; }
-    .logo-led-dot.lit-green { background: #18e65a; box-shadow: 0 0 7px #18e65a; }
-    .logo-led-dot.lit-amber { background: #ffb700; box-shadow: 0 0 8px #ffb700; }
-    .logo-led-dot.lit-red { background: #ff2438; box-shadow: 0 0 9px #ff2438; }
-
-    .logo-side-vu {
-      position: absolute;
-      top: 18px;
-      bottom: 18px;
-      width: 5px;
-      display: flex;
-      flex-direction: column-reverse;
-      gap: 2px;
-      z-index: 4;
-      pointer-events: none;
-    }
-
-    .logo-side-vu.left { left: 6px; }
-    .logo-side-vu.right { right: 6px; }
-
-    .logo-side-seg {
-      flex: 1;
-      border-radius: 1.5px;
-      background: rgba(15, 18, 22, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .logo-side-seg.lit-gold { background: #ffd000; box-shadow: 0 0 6px #ffd000; }
-    .logo-side-seg.lit-red { background: #ff2438; box-shadow: 0 0 8px #ff2438; }
 
     .logo-led-mode-btn {
-      position: absolute;
-      top: 16px;
-      right: 15px;
-      z-index: 5;
-      background: rgba(10, 12, 16, 0.82);
-      border: 1px solid rgba(212, 175, 55, 0.65);
+      background: rgba(10, 12, 16, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.55);
       color: #ffd56b;
       font-size: 7.5px;
       font-weight: 800;
       letter-spacing: 0.5px;
-      padding: 2px 6px;
+      padding: 3px 7px;
       border-radius: 3px;
       cursor: pointer;
       text-transform: uppercase;
-      backdrop-filter: blur(2px);
     }
 
     .logo-led-mode-btn:hover {
@@ -421,9 +437,9 @@
 
     @media (max-width: 980px) {
       .hero-deck-grid { grid-template-columns: 1fr; }
-      .bintoro-hero-center {
-        max-width: 400px;
-        min-height: 195px;
+      .logo-outer-frame {
+        max-width: 420px;
+        width: 100%;
         margin: 0 auto;
         order: -1;
       }
@@ -467,10 +483,12 @@
         font-size: 8.5px;
       }
 
-      .bintoro-hero-center {
+      .logo-outer-frame {
         max-width: 100%;
-        min-height: 150px;
-        padding: 14px;
+      }
+
+      .bintoro-hero-center {
+        min-height: 145px;
       }
 
       .bintoro-hero-center img {
@@ -515,7 +533,6 @@
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
     }
 
-    /* EDITABLE VALUE READOUTS */
     .editable-val {
       cursor: text;
       border-radius: 3px;
@@ -1119,16 +1136,25 @@
         </div>
       </div>
 
-      <!-- KOLOM TENGAH -->
-      <div class="bintoro-hero-center" id="logoLedFrame">
-        <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO" />
-        <div class="logo-led-aura"></div>
-        <canvas id="logoRtaCanvas" width="320" height="64"></canvas>
-        <div class="logo-led-strip top" id="logoLedTop"></div>
-        <div class="logo-led-strip bottom" id="logoLedBottom"></div>
-        <div class="logo-side-vu left" id="logoLedLeft"></div>
-        <div class="logo-side-vu right" id="logoLedRight"></div>
-        <button type="button" class="logo-led-mode-btn" id="logoLedModeBtn" title="Ganti variasi efek LED Logo">LED: SPECTRUM</button>
+      <!-- KOLOM TENGAH: BINGKAI LUAR LED + LOGO & RTA DI DALAM -->
+      <div class="logo-outer-frame">
+        <div class="logo-frame-header">
+          <span>Logo Frame Meter</span>
+          <button type="button" class="logo-led-mode-btn" id="logoLedModeBtn" title="Ganti variasi efek LED Logo">LED: SPECTRUM</button>
+        </div>
+
+        <div class="logo-outer-grid">
+          <div class="logo-led-strip top" id="logoLedTop"></div>
+          <div class="logo-side-vu left" id="logoLedLeft"></div>
+
+          <div class="bintoro-hero-center" id="logoLedFrame">
+            <img src="./logo%20bintoro.jpg" alt="BINTORO AUDIO" />
+            <canvas id="logoRtaCanvas" width="320" height="64"></canvas>
+          </div>
+
+          <div class="logo-side-vu right" id="logoLedRight"></div>
+          <div class="logo-led-strip bottom" id="logoLedBottom"></div>
+        </div>
       </div>
 
       <!-- KOLOM KANAN -->
@@ -1227,35 +1253,28 @@
     </div>
 
     <div class="rack-body">
-      <!-- VFD GLASS RTA & RESPONSE CURVE -->
       <div class="vfd-bezel">
-        <button type="button" id="rtaModeBtn" class="logo-led-mode-btn" style="top: 8px; right: 10px;" title="Ganti gaya tampilan RTA">
+        <button type="button" id="rtaModeBtn" class="logo-led-mode-btn" style="position:absolute; top: 8px; right: 10px; z-index:4;" title="Ganti gaya tampilan RTA">
           RTA: CURVE
         </button>
         <canvas id="eqCanvas" width="1080" height="175"></canvas>
       </div>
 
-      <!-- 32-BAND PHYSICAL FADER RACK -->
       <div class="fader-bank-outer">
         <div class="eq-32-grid" id="eq32Grid"></div>
       </div>
 
-      <!-- ANALOG CROSSOVER FILTERS & PARAMETRIC FINE-TUNE -->
       <div class="bottom-rack-controls">
         <div class="panel-bay">
           <div class="bay-label"><span>Sweepable Crossover Filters</span></div>
           <div class="knob-row">
             <div class="knob-unit">
-              <div class="knob-dial" id="hpfKnob">
-                <div class="knob-cap" id="hpfCap"></div>
-              </div>
+              <div class="knob-dial" id="hpfKnob"><div class="knob-cap" id="hpfCap"></div></div>
               <div class="knob-title">LOW CUT (HPF)</div>
               <div class="knob-val editable-val" id="hpfVal" title="Klik untuk edit angka">20 Hz</div>
             </div>
             <div class="knob-unit">
-              <div class="knob-dial" id="lpfKnob">
-                <div class="knob-cap" id="lpfCap"></div>
-              </div>
+              <div class="knob-dial" id="lpfKnob"><div class="knob-cap" id="lpfCap"></div></div>
               <div class="knob-title">HIGH CUT (LPF)</div>
               <div class="knob-val editable-val" id="lpfVal" title="Klik untuk edit angka">20.0 kHz</div>
             </div>
@@ -1269,16 +1288,12 @@
           </div>
           <div class="knob-row">
             <div class="knob-unit">
-              <div class="knob-dial" id="qKnob">
-                <div class="knob-cap" id="qCap"></div>
-              </div>
+              <div class="knob-dial" id="qKnob"><div class="knob-cap" id="qCap"></div></div>
               <div class="knob-title">BANDWIDTH (Q)</div>
               <div class="knob-val editable-val" id="qVal" title="Klik untuk edit angka">4.32</div>
             </div>
             <div class="knob-unit">
-              <div class="knob-dial" id="fineKnob">
-                <div class="knob-cap" id="fineCap"></div>
-              </div>
+              <div class="knob-dial" id="fineKnob"><div class="knob-cap" id="fineCap"></div></div>
               <div class="knob-title">FREQ SHIFT</div>
               <div class="knob-val editable-val" id="fineVal" title="Klik untuk edit angka">0.0%</div>
             </div>
