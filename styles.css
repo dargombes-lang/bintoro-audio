@@ -1,6 +1,13 @@
 * {
   box-sizing: border-box;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea,
+.inline-val-editor {
+  user-select: text;
 }
 
 body {
@@ -9,6 +16,7 @@ body {
   background: #07090d;
   color: #e2e8f0;
   font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  overflow-x: hidden;
 }
 
 .console-chassis {
@@ -79,6 +87,12 @@ body {
   border-color: #059669;
 }
 
+.dyn-status-pill.comp-active {
+  background: #241908;
+  color: #fde68a;
+  border-color: #f59e0b;
+}
+
 .hw-select,
 .hw-input {
   width: 100%;
@@ -125,11 +139,13 @@ body {
   background: #475569;
 }
 
+.hw-btn.on,
 .hw-btn.active-green {
   border-color: #10b981;
   color: #a7f3d0;
 }
 
+.hw-btn.on .btn-led,
 .hw-btn.active-green .btn-led {
   background: #10b981;
   box-shadow: 0 0 6px #10b981;
@@ -175,6 +191,7 @@ body {
   border: 2px solid #475569;
   position: relative;
   cursor: ns-resize;
+  touch-action: none;
 }
 
 .rotary-knob.mini {
@@ -241,12 +258,29 @@ body {
   background: #22c55e;
 }
 
-.led-seg.on-amber {
+.led-seg.on-amber,
+.led-seg.on-yellow {
   background: #f59e0b;
 }
 
 .led-seg.on-red {
   background: #ef4444;
+}
+
+.inline-val-editor {
+  width: 64px;
+  background: #05070a;
+  color: #fde68a;
+  border: 1px solid #f59e0b;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 10px;
+  text-align: center;
+}
+
+.inline-val-editor.mini {
+  width: 48px;
+  font-size: 8.5px;
 }
 
 .knob-row-3 {
@@ -260,4 +294,14 @@ body {
   justify-content: space-around;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 8px;
+  }
+
+  .rack-unit {
+    padding: 8px;
+  }
 }
