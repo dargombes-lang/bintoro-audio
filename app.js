@@ -925,13 +925,6 @@
     channelSplitter.connect(channelMerger, 1, 1);
     channelMerger.connect(audioCtx.destination);
 
-    mediaStreamDest = audioCtx.createMediaStreamDestination();
-    channelMerger.connect(mediaStreamDest);
-    outputAudioEl = new Audio();
-    outputAudioEl.autoplay = true;
-    outputAudioEl.srcObject = mediaStreamDest.stream;
-    outputAudioEl.muted = true;
-
     applyAllFiltersToDSP();
     applyOutputChannelMode();
   }
