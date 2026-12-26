@@ -1250,4 +1250,106 @@
   } else {
     initApp();
   }
-})();
+// --- Native Loopback PCM Bridge & Background Keep-Alive ---
+  let nativePcmScriptNode = null;
+  let nativePcmListener = null;
+  const NATIVE_RING_CAP = 96000;
+  const nativeRingL = new Float32Array(NATIVE_RING_CAP);
+  const nativeRingR = new Float32Array(NATIVE_RING_CAP);
+  let nativeWriteIdx = 0;
+  let nativeReadIdx = 0;
+
+  function pushNativePcm16Base64(pcmBase64) {
+    if (!pcmBase64) return;
+    const bin = atob(pcmBase64);
+    const byteLen = bin.length;
+    if (byteLen < 2) return;
+    const view = new DataView(new ArrayBuffer(byteLen));
+    for (let i = 0; i < byteLen; i++) view.setUint8(i, bin.charCodeAt(i));
+
+    const totalSamples = byteLen >> 1;
+    for (let i = 0; i + 1 < totalSamples; i += 2) {
+      const l = view.getInt16(i * 2, true) / 32768;
+      const r = view.getInt16((i + 1) * 2, true) / 32768;
+      const next = (nativeWriteIdx + 1) % NATIVE_RING_CAP;
+      if (next !== nativeReadIdx) {
+        nativeRingL[nativeWriteIdx] = l;
+        nativeRingR[nativeWriteIdx] = r;
+        nativeWriteIdx = next;
+      } else {
+        nativeReadIdx = (nativeReadIdx + 1) % NATIVE_RING_CAP;
+        nativeRingL[nativeWriteIdx] = l;
+        nativeRingR[nativeWriteIdx] = r;
+        nativeWriteIdx = next;
+      }
+    }
+  }
+
+  async function ensureNativeLoopbackBridge() {
+    const plugin = window.Capacitor?.Plugins?.BintoroAudioCapture;
+    if (!plugin) return false;
+
+    await ensureAudioEngine();
+    const targetInput = preGainNode || micSumNode;
+    if (!targetInput) return false;
+
+    if (!nativePcmScriptNode) {
+      const node = audioCtx.createScriptProcessor(2048, 0, 2);
+      node.onaudioprocess = (ev) => {
+        const outL = ev.outputBuffer.getChannelData(0);
+        const outR = ev.outputBuffer.getChannelData(1);
+        for (let i = 0; i < outL.length; i++) {
+          if (nativeReadIdx !== nativeWriteIdx) {
+            outL[i] = nativeRingL[nativeReadIdx];
+            outR[i] = nativeRingR[nativeReadIdx];
+            nativeReadIdx = (nativeReadIdx + 1) % NATIVE_RING_CAP;
+          } else {
+            outL[i] = 0;
+            outR[i] = 0;
+          }
+        }
+      };
+      node.connect(targetInput);
+      nativePcmScriptNode = node;
+    }
+
+    if (!nativePcmListener && typeof plugin.addListener === "function") {
+      nativePcmListener = await plugin.addListener("pcmChunk", (payload) => {
+        if (payload && payload.pcmBase64) pushNativePcm16Base64(payload.pcmBase64);
+      });
+    }
+    return true;
+  }
+
+  const prevAndroidLoopbackClick = el("androidLoopbackBtn")?.onclick;
+  if (el("androidLoopbackBtn")) {
+    el("androidLoopbackBtn").onclick = async (e) => {
+      const bridged = await ensureNativeLoopbackBridge();
+      if (typeof prevAndroidLoopbackClick === "function") {
+        await prevAndroidLoopbackClick.call(e.currentTarget, e);
+      } else {
+        await ensureAudioEngine();
+        await bindAutoPhoneAudio(true);
+      }
+      if (!bridged) {
+        updateAutoPhoneStatus("Plugin BintoroAudioCapture belum terdeteksi di WebView");
+      }
+    };
+  }
+
+  document.addEventListener("visibilitychange", async () => {
+    if (audioCtx && engineRunning && audioCtx.state === "suspended") {
+      try {
+        await audioCtx.resume();
+      } catch (_) {}
+    }
+  });
+
+  window.addEventListener("pagehide", async () => {
+    const plugin = window.Capacitor?.Plugins?.BintoroAudioCapture;
+    if (plugin && typeof plugin.stopSystemLoopback === "function") {
+      try {
+        await plugin.stopSystemLoopback();
+      } catch (_) {}
+    }
+  });})();
