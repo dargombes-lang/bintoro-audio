@@ -309,6 +309,7 @@ body {
   background-size: contain !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
+  min-width: 0;
 }
 
 .bintoro-hero-center img,
@@ -321,6 +322,45 @@ body {
   object-position: center !important;
   transform: none !important;
   display: block !important;
+}
+
+.rack-01 .center-logo-col,
+.rack-01 .logo-middle-wrap,
+.rack-01 .logo-brand-core {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.rack-01 .logo-brand-core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.rack-01 .brand-main {
+  font-size: clamp(18px, 2.2vw, 30px);
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.rack-01 .brand-sub {
+  font-size: clamp(10px, 1vw, 13px);
+  letter-spacing: 0.28em;
+  white-space: nowrap;
+}
+
+.rack-01 .brand-script {
+  font-size: clamp(14px, 1.8vw, 22px);
+  white-space: nowrap;
+}
+
+.rack-01 .brand-tag {
+  font-size: clamp(6.5px, 0.72vw, 8.5px);
+  white-space: nowrap;
 }
 
 @media (max-width: 640px) {
