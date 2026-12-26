@@ -334,9 +334,12 @@
     const rightVu = el("logoLedRight");
     if (!frame || !topStrip || !botStrip || !leftVu || !rightVu) return;
 
-    if (logoLedMode === 2 || !engineRunning) {
+    const isOff = finalMasterMuted || finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
+
+    if (logoLedMode === 2 || !engineRunning || isOff) {
       frame.style.setProperty("--beat-glow", "0");
-      frame.style.borderColor = "#d4af37";
+      frame.style.setProperty("--beat-color", "rgba(24, 230, 90, 0)");
+      frame.style.borderColor = "#1f2937";
       for (let i = 0; i < 24; i++) {
         if (topStrip.children[i]) topStrip.children[i].className = "logo-led-dot";
         if (botStrip.children[i]) botStrip.children[i].className = "logo-led-dot";
@@ -348,35 +351,39 @@
       return;
     }
 
+    // Skala sinyal Master Out (-54 dB s/d 0 dBFS, dengan kompensasi trim finalMasterDb)
+    const effectiveDb = clamp(outDb + finalMasterDb * 0.35, -60, 3);
+    const masterNorm = clamp((effectiveDb + 54) / 54, 0, 1);
+
     let bassEnergy = 0;
     for (let i = 0; i < 7; i++) {
       bassEnergy += clamp((smoothRtaBins[i] + 82) / 68, 0, 1);
     }
     bassEnergy /= 7;
 
-    const levelNorm = clamp((outDb + 54) / 50, 0, 1);
-    const beatIntensity = clamp(
-      Math.pow(bassEnergy, 1.35) * 0.75 + levelNorm * 0.45,
-      0,
-      1
-    );
+    const beatIntensity = clamp(masterNorm * 0.75 + bassEnergy * 0.35, 0, 1);
+
+    const tierColor =
+      effectiveDb >= -3 ? "#ef4444" : effectiveDb >= -12 ? "#ff9d00" : "#18e65a";
+    const glowRgba =
+      effectiveDb >= -3
+        ? "rgba(239, 68, 68, 0.65)"
+        : effectiveDb >= -12
+        ? "rgba(255, 157, 0, 0.55)"
+        : "rgba(24, 230, 90, 0.5)";
 
     frame.style.setProperty("--beat-glow", beatIntensity.toFixed(3));
-    frame.style.borderColor =
-      beatIntensity > 0.78
-        ? "#ff4d2e"
-        : beatIntensity > 0.45
-        ? "#ffae19"
-        : "#d4af37";
+    frame.style.setProperty("--beat-color", glowRgba);
+    frame.style.borderColor = tierColor;
 
-    const activeSide = Math.round(beatIntensity * 12);
+    const activeSide = Math.round(masterNorm * 12);
     for (let i = 0; i < 12; i++) {
-      const cls =
-        i < activeSide
-          ? i >= 9
-            ? "logo-side-seg lit-red"
-            : "logo-side-seg lit-gold"
-          : "logo-side-seg";
+      let cls = "logo-side-seg";
+      if (i < activeSide) {
+        if (i >= 10) cls += " lit-red";
+        else if (i >= 7) cls += " lit-orange";
+        else cls += " lit-green";
+      }
       if (leftVu.children[i]) leftVu.children[i].className = cls;
       if (rightVu.children[i]) rightVu.children[i].className = cls;
     }
@@ -384,14 +391,13 @@
     if (logoLedMode === 0) {
       for (let half = 0; half < 12; half++) {
         const bandIdx = Math.min(31, Math.floor((half / 12) * 32));
-        const bNorm = clamp((smoothRtaBins[bandIdx] + 84) / 70, 0, 1);
+        const bNorm = clamp((smoothRtaBins[bandIdx] + 84) / 70, 0, 1) * (0.45 + masterNorm * 0.75);
         const lit = bNorm > 0.22;
         let colorCls = "logo-led-dot";
         if (lit) {
-          if (bNorm > 0.82) colorCls += " lit-red";
-          else if (bNorm > 0.6) colorCls += " lit-amber";
-          else if (bNorm > 0.4) colorCls += " lit-green";
-          else colorCls += " lit-cyan";
+          if (bNorm > 0.85) colorCls += " lit-red";
+          else if (bNorm > 0.62) colorCls += " lit-amber";
+          else colorCls += " lit-green";
         }
         const leftIdx = 11 - half;
         const rightIdx = 12 + half;
@@ -405,9 +411,9 @@
       for (let half = 0; half < 12; half++) {
         let colorCls = "logo-led-dot";
         if (half < spread) {
-          if (half >= 9) colorCls += " lit-red";
-          else if (half >= 6) colorCls += " lit-amber";
-          else colorCls += " lit-cyan";
+          if (half >= 10) colorCls += " lit-red";
+          else if (half >= 7) colorCls += " lit-amber";
+          else colorCls += " lit-green";
         }
         const leftIdx = 11 - half;
         const rightIdx = 12 + half;
@@ -437,9 +443,9 @@
       const norm = clamp((smoothRtaBins[i] + 86) / 74, 0, 1);
       const barH = Math.max(2, norm * (h - 4));
       const grad = lctx.createLinearGradient(0, h, 0, 0);
-      grad.addColorStop(0, "#ffb84d");
-      grad.addColorStop(0.65, "#ff9d00");
-      grad.addColorStop(1, "#ff5500");
+      grad.addColorStop(0, "#18e65a");
+      grad.addColorStop(0.65, "#22c55e");
+      grad.addColorStop(1, "#4ade80");
       lctx.fillStyle = grad;
       lctx.fillRect(i * (barW + gap), h - barH, barW, barH);
     }
