@@ -296,6 +296,33 @@ body {
   flex-wrap: wrap;
 }
 
+/* =========================================================
+   FIX LOGO BINTORO AUDIO (AKTIF DI SEMUA UKURAN LAYAR)
+   ========================================================= */
+.bintoro-hero-center,
+#logoLedFrame {
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+.bintoro-hero-center img,
+#logoLedFrame img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: none !important;
+  display: block !important;
+}
+
 @media (max-width: 640px) {
   body {
     padding: 8px;
@@ -304,27 +331,4 @@ body {
   .rack-unit {
     padding: 8px;
   }
-
-  /* =========================================================
-   FIX LOGO BINTORO AUDIO (ANTI-TERPOTONG & RESPONSIF)
-   ========================================================= */
-.bintoro-hero-center,
-#logoLedFrame {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.bintoro-hero-center img,
-#logoLedFrame img {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  object-position: center;
-  display: block;
-}
 }
