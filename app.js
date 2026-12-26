@@ -423,7 +423,7 @@
     }
   }
 
-  function drawLogoRta()
+  function drawLogoRta() {
     const logoCanvas = el("logoRtaCanvas");
     if (!logoCanvas) return;
     const lctx = logoCanvas.getContext("2d");
