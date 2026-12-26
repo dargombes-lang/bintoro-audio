@@ -215,8 +215,9 @@ body {
 }
 
 .rotary-knob.mini .knob-cap {
+  top: 3px;
   height: 7px;
-  transform-origin: 50% 10px;
+  transform-origin: 50% 11px;
 }
 
 .knob-label {
@@ -251,10 +252,23 @@ body {
   color: #fbbf24;
 }
 
+/* Meter LED 24-segmen */
+#inLedSegments,
+#outLedSegments {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 2px;
+  height: 12px;
+  padding: 2px;
+  background: #07090d;
+  border: 1px solid #1f2937;
+  border-radius: 3px;
+}
+
 .led-seg {
   display: block;
   height: 100%;
-  border-radius: 2px;
+  border-radius: 1.5px;
   background: #1e293b;
 }
 
@@ -270,6 +284,42 @@ body {
 .led-seg.on-red {
   background: #ef4444;
 }
+
+/* Strip LED di sekitar logo */
+.logo-led-strip {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px 6px;
+}
+
+.logo-led-dot {
+  height: 5px;
+  border-radius: 999px;
+  background: #1e293b;
+}
+
+.logo-led-dot.lit-cyan { background: #22d3ee; }
+.logo-led-dot.lit-green { background: #22c55e; }
+.logo-led-dot.lit-amber { background: #f59e0b; }
+.logo-led-dot.lit-red { background: #ef4444; }
+
+.logo-side-vu {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: 4px 2px;
+}
+
+.logo-side-seg {
+  width: 6px;
+  height: 5px;
+  border-radius: 1px;
+  background: #1e293b;
+}
+
+.logo-side-seg.lit-gold { background: #fbbf24; }
+.logo-side-seg.lit-red { background: #ef4444; }
 
 .inline-val-editor {
   width: 64px;
@@ -305,30 +355,28 @@ body {
    ========================================================= */
 .bintoro-hero-center,
 #logoLedFrame {
-  position: relative !important;
-  overflow: hidden !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background-size: contain !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
   min-width: 0;
+  box-shadow: 0 0 calc(var(--beat-glow, 0) * 18px) rgba(212, 175, 55, 0.55);
 }
 
 .bintoro-hero-center img,
 #logoLedFrame img {
-  position: relative !important;
-  top: auto !important;
-  left: auto !important;
-  width: 100% !important;
-  height: auto !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
-  object-position: center !important;
-  transform: none !important;
-  display: block !important;
+  position: relative;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+  display: block;
 }
 
 .rack-01 .center-logo-col,
@@ -336,7 +384,6 @@ body {
 .rack-01 .logo-brand-core {
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
 }
 
 .rack-01 .logo-brand-core {
