@@ -1506,9 +1506,9 @@
           }));
 
           const grad = ctx.createLinearGradient(0, 0, 0, h);
-          grad.addColorStop(0, "rgba(255, 157, 0, 0.36)");
-          grad.addColorStop(0.7, "rgba(255, 157, 0, 0.12)");
-          grad.addColorStop(1, "rgba(255, 157, 0, 0.0)");
+          grad.addColorStop(0, "rgba(24, 230, 90, 0.36)");
+          grad.addColorStop(0.7, "rgba(24, 230, 90, 0.12)");
+          grad.addColorStop(1, "rgba(24, 230, 90, 0.0)");
 
           ctx.beginPath();
           ctx.moveTo(points[0].x, h);
@@ -1520,7 +1520,7 @@
 
           ctx.beginPath();
           points.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-          ctx.strokeStyle = "#ff9d00";
+          ctx.strokeStyle = "#18e65a";
           ctx.lineWidth = 2.2;
           ctx.stroke();
         } else if (mode === "led-bar") {
@@ -1532,15 +1532,15 @@
             for (let s = 0; s < litSegs; s++) {
               const ratio = s / maxSegs;
               ctx.fillStyle =
-                ratio > 0.82 ? "#ff5500" : ratio > 0.45 ? "#ff9d00" : "#ffb84d";
+                ratio > 0.85 ? "#ef4444" : ratio > 0.65 ? "#f59e0b" : "#18e65a";
               ctx.fillRect(x, h - 6 - (s + 1) * segH + 1, barWidth, segH - 2.5);
             }
           }
         } else if (mode === "solid-bar") {
           const grad = ctx.createLinearGradient(0, h, 0, 0);
-          grad.addColorStop(0, "#ffb84d");
-          grad.addColorStop(0.6, "#ff9d00");
-          grad.addColorStop(1, "#ff5500");
+          grad.addColorStop(0, "#18e65a");
+          grad.addColorStop(0.7, "#22c55e");
+          grad.addColorStop(1, "#f59e0b");
           ctx.fillStyle = grad;
           for (let i = 0; i < 32; i++) {
             const barH = clamp((bandEnergies[i] + 86) / 76, 0, 1) * (h - 18);
@@ -1549,9 +1549,9 @@
         } else if (mode === "mirror") {
           const midY = h / 2;
           const grad = ctx.createLinearGradient(0, 0, 0, h);
-          grad.addColorStop(0, "#ff5500");
-          grad.addColorStop(0.5, "#ff9d00");
-          grad.addColorStop(1, "#ff5500");
+          grad.addColorStop(0, "#18e65a");
+          grad.addColorStop(0.5, "#22c55e");
+          grad.addColorStop(1, "#18e65a");
           ctx.fillStyle = grad;
           for (let i = 0; i < 32; i++) {
             const halfH = clamp((bandEnergies[i] + 86) / 76, 0, 1) * (midY - 8);
@@ -1560,7 +1560,7 @@
         } else if (mode === "dots") {
           for (let i = 0; i < 32; i++) {
             const norm = clamp((bandEnergies[i] + 86) / 76, 0, 1);
-            ctx.fillStyle = norm > 0.78 ? "#ff5500" : "#ff9d00";
+            ctx.fillStyle = norm > 0.82 ? "#f59e0b" : "#18e65a";
             ctx.beginPath();
             ctx.arc(i * barSlot + barSlot / 2, h - 10 - norm * (h - 22), 4.5, 0, Math.PI * 2);
             ctx.fill();
@@ -1574,8 +1574,8 @@
             const y = h - 10 - clamp((peakHoldBins[idx] + 86) / 76, 0, 1) * (h - 22);
             idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
           });
-          ctx.strokeStyle = "rgba(255, 184, 77, 0.85)";
-          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = "#ff9d00";
+          ctx.lineWidth = 1.6;
           ctx.stroke();
         }
       }
