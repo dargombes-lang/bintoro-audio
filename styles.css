@@ -123,6 +123,9 @@ body {
 }
 
 .hw-btn {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -196,6 +199,7 @@ body {
   position: relative;
   cursor: ns-resize;
   touch-action: none;
+  pointer-events: auto;
 }
 
 .rotary-knob.mini {
@@ -302,25 +306,6 @@ body {
   background: #ef4444;
 }
 
-/* Sembunyikan LED & VU di sekitar logo agar bingkai tetap bersih */
-.logo-led-strip,
-.logo-side-vu {
-  display: none;
-}
-
-.logo-led-dot {
-  height: 5px;
-  border-radius: 999px;
-  background: #1e293b;
-}
-
-.logo-side-seg {
-  width: 6px;
-  height: 5px;
-  border-radius: 1px;
-  background: #1e293b;
-}
-
 .inline-val-editor {
   width: 64px;
   background: #05070a;
@@ -351,26 +336,122 @@ body {
 }
 
 /* =========================================================
-   BINGKAI LOGO BINTORO AUDIO (POLOS / TANPA LED BORDERS)
+   BINGKAI LUAR LED INDIKATOR + LOGO & RTA DI DALAM
    ========================================================= */
+.logo-outer-frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #090c11;
+  border: 1px solid #283244;
+  min-width: 0;
+  max-width: 100%;
+  z-index: 1;
+}
+
+.logo-led-strip {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  padding: 2px 4px;
+  pointer-events: none;
+}
+
+.logo-led-strip.top {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.logo-led-strip.bottom {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.logo-side-vu {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: 2px;
+  pointer-events: none;
+}
+
+.logo-side-vu.left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.logo-side-vu.right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.logo-led-dot {
+  height: 4px;
+  border-radius: 999px;
+  background: #1e293b;
+}
+
+.logo-led-dot.lit-green {
+  background: #18e65a;
+}
+
+.logo-led-dot.lit-amber {
+  background: #f59e0b;
+}
+
+.logo-led-dot.lit-red {
+  background: #ef4444;
+}
+
+.logo-side-seg {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #1e293b;
+}
+
+.logo-side-seg.lit-green {
+  background: #18e65a;
+}
+
+.logo-side-seg.lit-orange {
+  background: #ff9d00;
+}
+
+.logo-side-seg.lit-red {
+  background: #ef4444;
+}
+
 .bintoro-hero-center,
 #logoLedFrame {
+  grid-column: 2;
+  grid-row: 2;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
   background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
-  min-width: 0;
   border: 1px solid #283244;
   border-radius: 6px;
   box-shadow: none;
+  overflow: hidden;
 }
 
 .bintoro-hero-center img,
 #logoLedFrame img {
   position: relative;
+  z-index: 0;
   width: 100%;
   height: auto;
   max-width: 100%;
@@ -379,6 +460,17 @@ body {
   object-position: center;
   transform: none;
   display: block;
+  pointer-events: none;
+}
+
+#logoRtaCanvas {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#eqCanvas {
+  pointer-events: none;
 }
 
 .rack-01 .center-logo-col,
