@@ -28,6 +28,17 @@
     "eq32_custom_presets",
   ];
 
+  const ANDROID_INPUT_MODES = new Set([
+    "android-system-loopback",
+    "android-media-bus",
+    "android-file-player",
+  ]);
+
+  const ANDROID_OUTPUT_MODES = new Set([
+    "android-auto-speaker-headset",
+    "android-headset-priority",
+  ]);
+
   let audioCtx = null;
   let engineRunning = false;
   let currentStream = null;
@@ -148,6 +159,64 @@
   const dbToLinear = (db) => Math.pow(10, db / 20);
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
   const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+
+  const isMicLabel = (label = "") =>
+    /\b(mic|microphone|webcam|cam|headset mic|built-in mic|communications)\b/i.test(label);
+
+  // Blokir akses mic HP secara keras di level browser/WebView
+  function installAndroidNoMicGuard() {
+    const md = navigator.mediaDevices;
+    if (!md || typeof md.getUserMedia !== "function") return;
+    if (md.getUserMedia.__bintoroNoMicGuarded) return;
+
+    const orig = md.getUserMedia.bind(md);
+    const guarded = async (constraints = {}) => {
+      if (constraints && constraints.audio) {
+        throw new DOMException(
+          "Mic HP dinonaktifkan (Android No-Mic mode).",
+          "NotAllowedError"
+        );
+      }
+      return orig(constraints);
+    };
+    guarded.__bintoroNoMicGuarded = true;
+    md.getUserMedia = guarded;
+  }
+
+  async function releaseOutputDeviceLock() {
+    const mediaNodes = document.querySelectorAll("audio, video");
+    for (const node of mediaNodes) {
+      if (typeof node.setSinkId === "function") {
+        try {
+          await node.setSinkId("");
+        } catch (_) {}
+      }
+    }
+  }
+
+  function syncAndroidRoutingStatus() {
+    const inSel = el("inputSelect");
+    const outSel = el("outputSelect");
+    const statusEl = el("routingStatus");
+
+    if (inSel && !ANDROID_INPUT_MODES.has(inSel.value)) {
+      inSel.value = "android-system-loopback";
+    }
+    if (outSel && !ANDROID_OUTPUT_MODES.has(outSel.value)) {
+      outSel.value = "android-auto-speaker-headset";
+    }
+
+    const inMode = inSel?.value || "android-system-loopback";
+    const outMode = outSel?.value || "android-auto-speaker-headset";
+    const outText =
+      outMode === "android-headset-priority"
+        ? "Prefer Headset (Fallback Speaker HP)"
+        : "Auto Speaker → Headset";
+
+    if (statusEl) {
+      statusEl.textContent = `${engineRunning ? "ACTIVE" : "STANDBY"} — In: ${inMode} (Mic OFF) | Out: ${outText}`;
+    }
+  }
 
   function makeSoftSatCurve(driveDb = 2.0, samples = 2048) {
     const drive = Math.pow(10, driveDb / 20) * 1.35;
@@ -993,6 +1062,8 @@
   }
 
   async function ensureAudioEngine() {
+    installAndroidNoMicGuard();
+
     if (!audioCtx) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioContextClass({
@@ -1014,6 +1085,8 @@
 
     engineRunning = true;
     el("engineBtn")?.classList.add("on");
+    await releaseOutputDeviceLock();
+    syncAndroidRoutingStatus();
   }
 
   function buildDspGraph() {
@@ -1272,56 +1345,43 @@
     }
   }
 
+  // Android-only device sync: buang mic/webcam & jaga output tetap auto Speaker <-> Headset
   async function refreshAudioDevices(syncOutput = false) {
-    if (!navigator.mediaDevices?.enumerateDevices || isRefreshingDevices) return;
+    if (isRefreshingDevices) return;
     isRefreshingDevices = true;
     try {
-      const devices = await navigator.mediaDevices.enumerateDevices();
       const inSel = el("inputSelect");
       const outSel = el("outputSelect");
-      const prevIn = inSel?.value || "browser-audio";
-      const prevOut = outSel?.value || "";
 
       if (inSel) {
-        inSel.innerHTML = `<option value="browser-audio">Browser Tab / System Audio (Loopback)</option>`;
-        devices
-          .filter((d) => d.kind === "audioinput")
-          .forEach((d, idx) => {
-            const opt = document.createElement("option");
-            opt.value = d.deviceId;
-            opt.textContent = d.label || `Audio Input ${idx + 1}`;
-            inSel.appendChild(opt);
-          });
-        if ([...inSel.options].some((o) => o.value === prevIn)) inSel.value = prevIn;
+        const keep = [...inSel.options].filter(
+          (o) => ANDROID_INPUT_MODES.has(o.value) && !isMicLabel(o.textContent)
+        );
+        if (keep.length > 0) {
+          inSel.innerHTML = "";
+          keep.forEach((o) => inSel.appendChild(o));
+        }
+        if (!ANDROID_INPUT_MODES.has(inSel.value)) {
+          inSel.value = "android-system-loopback";
+        }
       }
 
       if (outSel) {
-        outSel.innerHTML = "";
-        const audioOutputs = devices.filter((d) => d.kind === "audiooutput");
-        const detectedLabels = audioOutputs.map((d) => d.label.toUpperCase());
-
-        audioOutputs.forEach((d, idx) => {
-          const opt = document.createElement("option");
-          opt.value = d.deviceId;
-          opt.textContent = d.label || `Audio Output ${idx + 1}`;
-          outSel.appendChild(opt);
-        });
-
-        ["PLAYBACK 7/8", "PLAYBACK 9/10", "PLAYBACK 11/12"].forEach((pair) => {
-          const exists = detectedLabels.some((lbl) => lbl.includes(pair));
-          if (!exists) {
-            const opt = document.createElement("option");
-            opt.value = `virtual:${pair}`;
-            opt.textContent = `${pair} (Studio 4 PRO OTG)`;
-            outSel.appendChild(opt);
-          }
-        });
-
-        if (prevOut && [...outSel.options].some((o) => o.value === prevOut)) outSel.value = prevOut;
-        if (syncOutput) await updateOutputRouting();
+        const keepOut = [...outSel.options].filter(
+          (o) => ANDROID_OUTPUT_MODES.has(o.value) && !/playback\s*\d+\/\d+|otg/i.test(o.textContent)
+        );
+        if (keepOut.length > 0) {
+          outSel.innerHTML = "";
+          keepOut.forEach((o) => outSel.appendChild(o));
+        }
+        if (!ANDROID_OUTPUT_MODES.has(outSel.value)) {
+          outSel.value = "android-auto-speaker-headset";
+        }
       }
-    } catch (err) {
-      if (el("routingStatus")) el("routingStatus").textContent = `ERR SCAN I/O: ${err.message}`;
+
+      await releaseOutputDeviceLock();
+      syncAndroidRoutingStatus();
+      if (syncOutput) await updateOutputRouting();
     } finally {
       isRefreshingDevices = false;
     }
@@ -1330,90 +1390,92 @@
   async function updateOutputRouting() {
     const outSel = el("outputSelect");
     const statusEl = el("routingStatus");
-    if (!outSel || !statusEl) return;
+    if (!outSel) return;
 
-    const val = outSel.value;
-    const label = outSel.options[outSel.selectedIndex]?.textContent || "Default Output";
-
-    if (val.startsWith("virtual:")) {
-      statusEl.textContent = `AKTIFKAN ${val.replace("virtual:", "")} (Studio 4 PRO OTG) DI WINDOWS SOUND (mmsys.cpl) AGAR MANDIRI`;
-      return;
+    if (!ANDROID_OUTPUT_MODES.has(outSel.value)) {
+      outSel.value = "android-auto-speaker-headset";
     }
+
+    await releaseOutputDeviceLock();
 
     if (!audioCtx || !channelMerger) {
-      statusEl.textContent = `READY — ${label} (Klik Engine untuk aktifkan DSP)`;
+      syncAndroidRoutingStatus();
       return;
     }
 
-    if (!val || val === "default") {
-      try { channelMerger.disconnect(audioCtx.destination); } catch (_) {}
-      channelMerger.connect(audioCtx.destination);
-      if (outputAudioEl) outputAudioEl.muted = true;
-      statusEl.textContent = `DIRECT LOW-LATENCY OUT — ${label}`;
-      return;
+    try {
+      channelMerger.disconnect(audioCtx.destination);
+    } catch (_) {}
+    channelMerger.connect(audioCtx.destination);
+
+    if (outputAudioEl) {
+      outputAudioEl.muted = true;
     }
 
-    if (outputAudioEl && typeof outputAudioEl.setSinkId === "function") {
+    const label =
+      outSel.value === "android-headset-priority"
+        ? "Prefer Headset (Fallback Speaker HP)"
+        : "Auto: Speaker HP → Headset (OS Default)";
+
+    if (statusEl) {
+      statusEl.textContent = `${engineRunning ? "ACTIVE" : "READY"} — Out: ${label} (No Lock)`;
+    }
+  }
+
+  async function startAndroidLoopbackBridge() {
+    await ensureAudioEngine();
+    syncAndroidRoutingStatus();
+
+    const nativeBridge = window.Capacitor?.Plugins?.BintoroAudioCapture;
+    if (nativeBridge && typeof nativeBridge.startSystemLoopback === "function") {
       try {
-        try { channelMerger.disconnect(audioCtx.destination); } catch (_) {}
-        outputAudioEl.muted = false;
-        if (outputAudioEl.sinkId !== val) await outputAudioEl.setSinkId(val);
-        await outputAudioEl.play().catch(() => {});
-        statusEl.textContent = `EXT OUT LOCKED — ${label}`;
+        await nativeBridge.startSystemLoopback({
+          mode: el("inputSelect")?.value || "android-system-loopback",
+          excludeMic: true,
+          usage: "MEDIA",
+        });
+        if (el("routingStatus")) {
+          el("routingStatus").textContent =
+            "NATIVE LOOPBACK ACTIVE — In: System Audio (Mic OFF) | Out: Auto Speaker → Headset";
+        }
+        return;
       } catch (err) {
-        channelMerger.connect(audioCtx.destination);
-        if (outputAudioEl) outputAudioEl.muted = true;
-        statusEl.textContent = `SINK ERROR — ${err.message}`;
+        if (el("routingStatus")) {
+          el("routingStatus").textContent = `BRIDGE ERR: ${err.message}`;
+        }
+        return;
       }
-    } else {
-      statusEl.textContent = `OUTPUT READY — ${label}`;
+    }
+
+    if (el("routingStatus")) {
+      el("routingStatus").textContent =
+        "WEBVIEW/BROWSER ANDROID — System audio lintas app butuh APK Capacitor (Mic tetap OFF)";
     }
   }
 
   async function connectInputSource() {
     await ensureAudioEngine();
-    const inVal = el("inputSelect")?.value || "browser-audio";
+    const inVal = el("inputSelect")?.value || "android-system-loopback";
 
     if (currentStream) {
       currentStream.getTracks().forEach((t) => t.stop());
       currentStream = null;
     }
     if (sourceNode) {
-      try { sourceNode.disconnect(); } catch (_) {}
+      try {
+        sourceNode.disconnect();
+      } catch (_) {}
       sourceNode = null;
     }
 
-    try {
-      if (inVal === "browser-audio") {
-        if (!navigator.mediaDevices?.getDisplayMedia) {
-          throw new Error("Browser/HP tidak mendukung Capture Tab");
-        }
-        const displayStream = await navigator.mediaDevices.getDisplayMedia({
-          video: true,
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, latency: 0.005 },
-        });
-        displayStream.getVideoTracks().forEach((vt) => vt.stop());
-        currentStream = displayStream;
-      } else {
-        currentStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            deviceId: { exact: inVal },
-            echoCancellation: false, noiseSuppression: false, autoGainControl: false,
-            googEchoCancellation: false, googNoiseSuppression: false, googAutoGainControl: false,
-            channelCount: 2, sampleRate: 48000, latency: 0.005,
-          },
-        });
-      }
-
-      sourceNode = audioCtx.createMediaStreamSource(currentStream);
-      sourceNode.connect(preGainNode);
-
-      await refreshAudioDevices(false);
-      await populateMicDevices();
+    if (inVal === "android-system-loopback" || inVal === "android-media-bus") {
+      await startAndroidLoopbackBridge();
       await updateOutputRouting();
-    } catch (err) {
-      if (el("routingStatus")) el("routingStatus").textContent = `INPUT CANCELLED / ERR: ${err.message}`;
+      return;
     }
+
+    syncAndroidRoutingStatus();
+    await updateOutputRouting();
   }
 
   const inTimeData = new Float32Array(2048);
@@ -1736,27 +1798,9 @@
     applyAllFiltersToDSP();
   }
 
-  // Optional Mic Preamp guard (rack 04 sudah dihapus dari index.html)
-  const hasMicRack = Boolean(el("mic1DeviceSelect") || el("mic2DeviceSelect"));
+  // Mic rack dinonaktifkan untuk mode Android No-Mic
   async function populateMicDevices() {
-    if (!hasMicRack || !navigator.mediaDevices?.enumerateDevices) return;
-    try {
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const audioInputs = devices.filter((d) => d.kind === "audioinput");
-      [1, 2].forEach((ch) => {
-        const sel = el(`mic${ch}DeviceSelect`);
-        if (!sel) return;
-        const prev = sel.value;
-        sel.innerHTML = `<option value="">-- Off / Pilih Mic ${ch} --</option>`;
-        audioInputs.forEach((d, idx) => {
-          const opt = document.createElement("option");
-          opt.value = d.deviceId;
-          opt.textContent = d.label || `Mic / Line Input ${idx + 1}`;
-          sel.appendChild(opt);
-        });
-        if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
-      });
-    } catch (_) {}
+    return;
   }
 
   // Main Button Event Bindings
@@ -1786,17 +1830,10 @@
     };
   }
 
-  if (el("captureTabBtn")) {
-    el("captureTabBtn").onclick = async () => {
-      if (el("inputSelect")) el("inputSelect").value = "browser-audio";
-      await connectInputSource();
-    };
-  }
-
-  if (el("refreshDevicesBtn")) {
-    el("refreshDevicesBtn").onclick = async () => {
-      await refreshAudioDevices(false);
-      await populateMicDevices();
+  if (el("androidLoopbackBtn")) {
+    el("androidLoopbackBtn").onclick = async () => {
+      await startAndroidLoopbackBridge();
+      await updateOutputRouting();
     };
   }
 
@@ -2003,11 +2040,11 @@
   }
 
   navigator.mediaDevices?.addEventListener("devicechange", () => {
-    refreshAudioDevices(false);
-    populateMicDevices();
+    refreshAudioDevices(true);
   });
 
   function initApp() {
+    installAndroidNoMicGuard();
     buildLedMeters();
     build32FaderUI();
     initAllKnobs();
@@ -2015,7 +2052,7 @@
     selectBand(15);
     drawEqAndRta();
     refreshAudioDevices(false);
-    populateMicDevices();
+    syncAndroidRoutingStatus();
     requestAnimationFrame(processMeterAndGate);
   }
 
