@@ -437,9 +437,9 @@
       const norm = clamp((smoothRtaBins[i] + 86) / 74, 0, 1);
       const barH = Math.max(2, norm * (h - 4));
       const grad = lctx.createLinearGradient(0, h, 0, 0);
-      grad.addColorStop(0, "#18e65a");
-      grad.addColorStop(0.65, "#ffae19");
-      grad.addColorStop(1, "#ff2438");
+      grad.addColorStop(0, "#ffb84d");
+      grad.addColorStop(0.65, "#ff9d00");
+      grad.addColorStop(1, "#ff5500");
       lctx.fillStyle = grad;
       lctx.fillRect(i * (barW + gap), h - barH, barW, barH);
     }
@@ -618,8 +618,9 @@
 
     if (strip) strip.classList.toggle("band-muted", isMuted);
     if (readout && !readout.querySelector("input.inline-val-editor")) {
-      readout.textContent = isMuted ? "MUTE" : (g > 0 ? "+" : "") + g.toFixed(1);
-      readout.style.color = isMuted ? "var(--fbq-red, #ef4444)" : "";
+      readout.textContent = (g > 0 ? "+" : "") + g.toFixed(1);
+      readout.classList.toggle("is-muted", isMuted);
+      readout.style.color = isMuted ? "#ef4444" : "";
     }
     if (input) {
       input.min = String(-eqRange);
@@ -1430,38 +1431,6 @@
     requestAnimationFrame(processMeterAndGate);
   }
 
-  function computeEqCurveDbAtFreq(freq) {
-    if (eqBypassed) return 0;
-    let totalDb = 0;
-    const fineFactor = 1 + fineTrimPct / 100;
-
-    for (let i = 0; i < bands.length; i++) {
-      const b = bands[i];
-      if (b.muted || Math.abs(b.gain) < 0.01) continue;
-      const fc = clamp(b.freq * fineFactor, 12, 22000);
-      const oct = Math.log2(freq / fc);
-      const q = clamp(b.q ?? BAND_Q_DEFAULT, BAND_Q_MIN, BAND_Q_MAX);
-      totalDb += b.gain / (1 + Math.pow(oct * q * 1.4, 2));
-    }
-
-    if (subBoostOn && freq <= subLpfFreq * 1.4) {
-      const subWeight = 1 / (1 + Math.pow(freq / Math.max(20, subFreq * 1.25), 4));
-      totalDb += subBoostDb * subWeight;
-    }
-
-    if (masterPeqOn) {
-      masterPeqBands.forEach((b) => {
-        if (Math.abs(b.gain) < 0.01) return;
-        const oct = Math.log2(freq / Math.max(10, b.freq));
-        if (b.type === "lowshelf") totalDb += b.gain / (1 + Math.pow(freq / Math.max(10, b.freq), 2));
-        else if (b.type === "highshelf") totalDb += b.gain / (1 + Math.pow(Math.max(10, b.freq) / freq, 2));
-        else totalDb += b.gain / (1 + Math.pow(oct * (b.q || 1) * 1.3, 2));
-      });
-    }
-
-    return clamp(totalDb, -eqRange, eqRange);
-  }
-
   function drawEqAndRta() {
     const canvas = el("eqCanvas");
     if (!canvas) return;
@@ -1537,9 +1506,9 @@
           }));
 
           const grad = ctx.createLinearGradient(0, 0, 0, h);
-          grad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
-          grad.addColorStop(0.7, "rgba(56, 189, 248, 0.12)");
-          grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+          grad.addColorStop(0, "rgba(255, 157, 0, 0.36)");
+          grad.addColorStop(0.7, "rgba(255, 157, 0, 0.12)");
+          grad.addColorStop(1, "rgba(255, 157, 0, 0.0)");
 
           ctx.beginPath();
           ctx.moveTo(points[0].x, h);
@@ -1551,7 +1520,7 @@
 
           ctx.beginPath();
           points.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-          ctx.strokeStyle = "#38bdf8";
+          ctx.strokeStyle = "#ff9d00";
           ctx.lineWidth = 2.2;
           ctx.stroke();
         } else if (mode === "led-bar") {
@@ -1562,15 +1531,16 @@
             const x = i * barSlot + gapOffset;
             for (let s = 0; s < litSegs; s++) {
               const ratio = s / maxSegs;
-              ctx.fillStyle = ratio > 0.8 ? "#ff2438" : ratio > 0.6 ? "#ffd000" : "#18e65a";
+              ctx.fillStyle =
+                ratio > 0.82 ? "#ff5500" : ratio > 0.45 ? "#ff9d00" : "#ffb84d";
               ctx.fillRect(x, h - 6 - (s + 1) * segH + 1, barWidth, segH - 2.5);
             }
           }
         } else if (mode === "solid-bar") {
           const grad = ctx.createLinearGradient(0, h, 0, 0);
-          grad.addColorStop(0, "#18e65a");
-          grad.addColorStop(0.6, "#1ce8ff");
-          grad.addColorStop(1, "#ff9d00");
+          grad.addColorStop(0, "#ffb84d");
+          grad.addColorStop(0.6, "#ff9d00");
+          grad.addColorStop(1, "#ff5500");
           ctx.fillStyle = grad;
           for (let i = 0; i < 32; i++) {
             const barH = clamp((bandEnergies[i] + 86) / 76, 0, 1) * (h - 18);
@@ -1579,9 +1549,9 @@
         } else if (mode === "mirror") {
           const midY = h / 2;
           const grad = ctx.createLinearGradient(0, 0, 0, h);
-          grad.addColorStop(0, "#ff9d00");
-          grad.addColorStop(0.5, "#1ce8ff");
-          grad.addColorStop(1, "#ff9d00");
+          grad.addColorStop(0, "#ff5500");
+          grad.addColorStop(0.5, "#ff9d00");
+          grad.addColorStop(1, "#ff5500");
           ctx.fillStyle = grad;
           for (let i = 0; i < 32; i++) {
             const halfH = clamp((bandEnergies[i] + 86) / 76, 0, 1) * (midY - 8);
@@ -1590,7 +1560,7 @@
         } else if (mode === "dots") {
           for (let i = 0; i < 32; i++) {
             const norm = clamp((bandEnergies[i] + 86) / 76, 0, 1);
-            ctx.fillStyle = norm > 0.78 ? "#ff2438" : "#1ce8ff";
+            ctx.fillStyle = norm > 0.78 ? "#ff5500" : "#ff9d00";
             ctx.beginPath();
             ctx.arc(i * barSlot + barSlot / 2, h - 10 - norm * (h - 22), 4.5, 0, Math.PI * 2);
             ctx.fill();
@@ -1604,26 +1574,12 @@
             const y = h - 10 - clamp((peakHoldBins[idx] + 86) / 76, 0, 1) * (h - 22);
             idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
           });
-          ctx.strokeStyle = "rgba(24, 230, 90, 0.85)";
+          ctx.strokeStyle = "rgba(255, 184, 77, 0.85)";
           ctx.lineWidth = 1.4;
           ctx.stroke();
         }
       }
     }
-
-    // Kurva Respon EQ (selalu tampil agar terlihat meski rack 02 dibuka saat standby)
-    ctx.beginPath();
-    for (let px = 0; px <= w; px += 6) {
-      const normX = px / w;
-      const freq = Math.pow(10, minLog + normX * (maxLog - minLog));
-      const db = computeEqCurveDbAtFreq(freq);
-      const y = h / 2 - (db / eqRange) * (h * 0.4);
-      if (px === 0) ctx.moveTo(px, y);
-      else ctx.lineTo(px, y);
-    }
-    ctx.strokeStyle = "rgba(255, 157, 0, 0.85)";
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
   }
 
   function syncAllUI() {
