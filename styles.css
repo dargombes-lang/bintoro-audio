@@ -252,6 +252,23 @@ body {
   color: #fbbf24;
 }
 
+/* Angka Gain Fader 32-Band & Status Mute Merah */
+.gain-readout-mini {
+  font-family: "JetBrains Mono", "Consolas", "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: #e2e8f0;
+}
+
+.gain-readout-mini.is-muted {
+  color: #ef4444;
+  font-weight: 800;
+  text-shadow: 0 0 6px rgba(239, 68, 68, 0.55);
+}
+
 /* Meter LED 24-segmen */
 #inLedSegments,
 #outLedSegments {
