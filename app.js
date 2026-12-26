@@ -49,8 +49,11 @@
   let subSubGainNode = null;
   let subSumNode = null;
   let masterPeqNodes = [];
+  let autoTrimNode = null;
   let compNode = null;
   let makeupGainNode = null;
+  let satShaperNode = null;
+  let satTrimNode = null;
   let limiterNode = null;
   let phaseNode = null;
   let masterGainNode = null;
@@ -74,6 +77,9 @@
   let compEnabled = true;
   let limiterEnabled = true;
   let phaseInverted = false;
+  let satEnabled = true;
+  let satDriveDb = 2.0;
+  let autoTrimEnabled = true;
   let activeSlot = "A";
   let hpfFreq = 20;
   let lpfFreq = 20000;
@@ -136,10 +142,39 @@
   let slotBBands = createDefaultBands();
   let peakHoldBins = new Float32Array(32).fill(-100);
   let smoothRtaBins = new Float32Array(32).fill(-95);
+  let dynamicFbqOffsets = new Float32Array(32).fill(0);
+  let lastFbqCheckMs = 0;
 
   const dbToLinear = (db) => Math.pow(10, db / 20);
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
   const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+
+  function makeSoftSatCurve(driveDb = 2.0, samples = 2048) {
+    const drive = Math.pow(10, driveDb / 20) * 1.35;
+    const curve = new Float32Array(samples);
+    for (let i = 0; i < samples; i++) {
+      const x = (i * 2) / (samples - 1) - 1;
+      const asym = x + 0.08 * x * x;
+      curve[i] = Math.tanh(asym * drive) / Math.tanh(drive * 1.08);
+    }
+    return curve;
+  }
+
+  function computeAutoTrimDb() {
+    if (!autoTrimEnabled || eqBypassed) return 0;
+    let posSum = 0;
+    let posCount = 0;
+    bands.forEach((b) => {
+      if (b.muted) return;
+      if (b.gain > 0) {
+        posSum += b.gain;
+        posCount++;
+      }
+    });
+    const avgBoost = posCount > 0 ? posSum / posCount : 0;
+    const subExtra = subBoostOn ? Math.max(0, subBoostDb * 0.35) : 0;
+    return clamp(-(avgBoost * 0.45 + subExtra), -9, 0);
+  }
 
   function updateFinalMasterDsp() {
     if (!audioCtx || !finalMasterGainNode) return;
@@ -351,7 +386,6 @@
       return;
     }
 
-    // Skala sinyal Master Out (-54 dB s/d 0 dBFS, dengan kompensasi trim finalMasterDb)
     const effectiveDb = clamp(outDb + finalMasterDb * 0.35, -60, 3);
     const masterNorm = clamp((effectiveDb + 54) / 54, 0, 1);
 
@@ -391,7 +425,8 @@
     if (logoLedMode === 0) {
       for (let half = 0; half < 12; half++) {
         const bandIdx = Math.min(31, Math.floor((half / 12) * 32));
-        const bNorm = clamp((smoothRtaBins[bandIdx] + 84) / 70, 0, 1) * (0.45 + masterNorm * 0.75);
+        const bNorm =
+          clamp((smoothRtaBins[bandIdx] + 84) / 70, 0, 1) * (0.45 + masterNorm * 0.75);
         const lit = bNorm > 0.22;
         let colorCls = "logo-led-dot";
         if (lit) {
@@ -1067,11 +1102,21 @@
       return f;
     });
 
+    autoTrimNode = audioCtx.createGain();
+    autoTrimNode.gain.value = 1;
+
     compNode = audioCtx.createDynamicsCompressor();
     compNode.knee.value = 6;
     compNode.release.value = 0.15;
 
     makeupGainNode = audioCtx.createGain();
+
+    satShaperNode = audioCtx.createWaveShaper();
+    satShaperNode.curve = satEnabled ? makeSoftSatCurve(satDriveDb) : null;
+    satShaperNode.oversample = "2x";
+
+    satTrimNode = audioCtx.createGain();
+    satTrimNode.gain.value = satEnabled ? 1 / dbToLinear(satDriveDb * 0.45) : 1;
 
     limiterNode = audioCtx.createDynamicsCompressor();
     limiterNode.threshold.value = -1.0;
@@ -1130,9 +1175,12 @@
       peqChain = node;
     });
 
-    peqChain.connect(compNode);
+    peqChain.connect(autoTrimNode);
+    autoTrimNode.connect(compNode);
     compNode.connect(makeupGainNode);
-    makeupGainNode.connect(limiterNode);
+    makeupGainNode.connect(satShaperNode);
+    satShaperNode.connect(satTrimNode);
+    satTrimNode.connect(limiterNode);
     limiterNode.connect(phaseNode);
     phaseNode.connect(masterGainNode);
 
@@ -1165,12 +1213,20 @@
     const now = audioCtx.currentTime;
     const band = bands[idx];
     const fineFactor = 1 + fineTrimPct / 100;
-    const qVal = clamp(band.q ?? BAND_Q_DEFAULT, BAND_Q_MIN, BAND_Q_MAX);
-    const active = !eqBypassed && !band.muted;
+    const baseQ = clamp(band.q ?? BAND_Q_DEFAULT, BAND_Q_MIN, BAND_Q_MAX);
+
+    const gainMag = Math.abs(band.gain);
+    const propFactor = gainMag < 2.0 ? 0.72 : gainMag < 5.0 ? 0.9 : 1.0;
+    const effectiveQ = clamp(baseQ * propFactor, BAND_Q_MIN, BAND_Q_MAX);
+
+    const isZeroGain = !band.muted && gainMag < 0.05;
+    const dynOffset = fbqEnabled ? dynamicFbqOffsets[idx] : 0;
+    const active = !eqBypassed && !band.muted && !isZeroGain;
+    const targetGain = active ? clamp(band.gain + dynOffset, -eqRange, eqRange) : 0;
 
     eqFilters[idx].frequency.setTargetAtTime(clamp(band.freq * fineFactor, 12, 22000), now, 0.015);
-    eqFilters[idx].Q.setTargetAtTime(qVal, now, 0.015);
-    eqFilters[idx].gain.setTargetAtTime(active ? band.gain : 0, now, 0.015);
+    eqFilters[idx].Q.setTargetAtTime(effectiveQ, now, 0.015);
+    eqFilters[idx].gain.setTargetAtTime(targetGain, now, 0.012);
   }
 
   function applyAllFiltersToDSP() {
@@ -1200,6 +1256,10 @@
       });
     }
 
+    if (autoTrimNode) {
+      autoTrimNode.gain.setTargetAtTime(dbToLinear(computeAutoTrimDb()), now, 0.025);
+    }
+
     if (compNode) {
       compNode.threshold.setTargetAtTime(compEnabled ? compThreshDb : 0, now, 0.015);
       compNode.ratio.setTargetAtTime(compEnabled ? compRatioVal : 1, now, 0.015);
@@ -1207,6 +1267,15 @@
     }
 
     makeupGainNode?.gain.setTargetAtTime(compEnabled ? dbToLinear(compMakeupDb) : 1, now, 0.015);
+
+    if (satShaperNode && satTrimNode) {
+      satShaperNode.curve = satEnabled ? makeSoftSatCurve(satDriveDb) : null;
+      satTrimNode.gain.setTargetAtTime(
+        satEnabled ? 1 / dbToLinear(satDriveDb * 0.45) : 1,
+        now,
+        0.02
+      );
+    }
 
     if (limiterNode) {
       limiterNode.threshold.setTargetAtTime(limiterEnabled ? -1.0 : 0, now, 0.015);
@@ -1492,11 +1561,20 @@
 
       avgEnergy /= 32;
 
+      const nowMs = performance.now();
+      const shouldUpdateDyn = nowMs - lastFbqCheckMs > 60;
+      if (shouldUpdateDyn) lastFbqCheckMs = nowMs;
+
       ISO_FREQS.forEach((_, idx) => {
         const strip = el(`faderStrip_${idx}`);
-        if (!strip) return;
         const isHot = fbqEnabled && bandEnergies[idx] > avgEnergy + 9.0 && bandEnergies[idx] > -56;
-        strip.classList.toggle("fbq-hot", isHot);
+        if (strip) strip.classList.toggle("fbq-hot", isHot);
+
+        if (shouldUpdateDyn) {
+          const targetDyn = isHot ? -2.2 : 0;
+          dynamicFbqOffsets[idx] = dynamicFbqOffsets[idx] * 0.75 + targetDyn * 0.25;
+          if (audioCtx && engineRunning) applySingleBandDSP(idx);
+        }
       });
 
       if (rtaEnabled) {
@@ -1618,6 +1696,7 @@
   }
 
   function applyPreset(val) {
+    dynamicFbqOffsets.fill(0);
     if (val.startsWith("custom:")) {
       const name = val.replace("custom:", "");
       const saved = getAllSavedPresets();
@@ -1868,7 +1947,11 @@
     el("fbqBtn").onclick = (e) => {
       fbqEnabled = !fbqEnabled;
       e.currentTarget.classList.toggle("active-red", fbqEnabled);
-      if (!fbqEnabled) document.querySelectorAll(".fader-strip").forEach((s) => s.classList.remove("fbq-hot"));
+      if (!fbqEnabled) {
+        dynamicFbqOffsets.fill(0);
+        document.querySelectorAll(".fader-strip").forEach((s) => s.classList.remove("fbq-hot"));
+        applyAllFiltersToDSP();
+      }
     };
   }
 
@@ -1899,6 +1982,7 @@
 
   if (el("abBtn")) {
     el("abBtn").onclick = (e) => {
+      dynamicFbqOffsets.fill(0);
       if (activeSlot === "A") {
         slotABands = JSON.parse(JSON.stringify(bands));
         bands = JSON.parse(JSON.stringify(slotBBands));
@@ -1926,6 +2010,7 @@
 
   if (el("resetEqBtn")) {
     el("resetEqBtn").onclick = () => {
+      dynamicFbqOffsets.fill(0);
       bands = createDefaultBands();
       syncAllUI();
       applyAllFiltersToDSP();
