@@ -582,3 +582,14 @@ body {
     height: 120px;
   }
 }
+/* Sembunyikan seluruh UI routing input & output */
+#inputSelect,
+#outputSelect,
+#captureTabBtn,
+#refreshDevicesBtn,
+#androidLoopbackBtn,
+#routingStatus,
+.routing-bay,
+.io-routing-panel {
+  display: none !important;
+}
