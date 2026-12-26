@@ -1072,35 +1072,48 @@
     <div class="screw br"></div>
 
     <div class="hero-deck-grid">
-      <!-- KOLOM KIRI -->
-      <div class="side-feature-col">
-        <div class="panel-bay">
-          <div class="bay-label">
-            <span>Input Routing (Audio In)</span>
-            <div style="display:flex; gap:4px; align-items:center;">
-              <span id="srBadge" style="background:#080a0c; border:1px solid #2e3440; color:var(--cyan-vfd); font-size:9.5px; font-weight:800; padding:3px 7px; border-radius:4px;">48.0 kHz</span>
-              <button id="captureTabBtn" class="hw-btn active-amber" style="padding: 3px 7px; font-size: 9px;">Capture Tab</button>
-              <button id="refreshDevicesBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Scan I/O</button>
-            </div>
-          </div>
-          <select id="inputSelect" style="margin-bottom: 6px;">
-            <option value="browser-audio">Browser Tab / System Audio (Loopback)</option>
-            <option value="default">Default Mic / Audio Input</option>
-            <option value="virtual-in-1-2">VIRTUAL REC 1/2 (Studio 4 PRO OTG)</option>
-            <option value="virtual-in-3-4">VIRTUAL REC 3/4 (Studio 4 PRO OTG)</option>
-            <option value="virtual-in-5-6">VIRTUAL REC 5/6 (Studio 4 PRO OTG)</option>
-            <option value="virtual-in-7-8">VIRTUAL REC 7/8 (Studio 4 PRO OTG)</option>
-            <option value="virtual-in-9-10">VIRTUAL REC 9/10 (Studio 4 PRO OTG)</option>
-            <option value="virtual-in-11-12">VIRTUAL REC 11/12 (Studio 4 PRO OTG)</option>
-            <option value="analog-in-1-2">Analog In 1/2 (Studio 4 PRO OTG)</option>
-            <option value="analog-in-3-4">Analog In 3/4 (Studio 4 PRO OTG)</option>
-          </select>
-          <select id="channelMode">
-            <option value="stereo">Stereo (L + R)</option>
-            <option value="mono">Mono Sum</option>
-          </select>
-        </div>
+     <!-- KOLOM KIRI: INPUT ROUTING ANDROID (TANPA MIC HP) -->
+<div class="panel-bay">
+  <div class="bay-label">
+    <span>Android Audio In (No Mic)</span>
+    <div style="display:flex; gap:4px; align-items:center;">
+      <span id="srBadge" style="background:#080a0c; border:1px solid #2e3440; color:var(--cyan-vfd); font-size:9.5px; font-weight:800; padding:3px 7px; border-radius:4px;">48.0 kHz</span>
+      <button type="button" id="androidLoopbackBtn" class="hw-btn active-amber" style="padding: 3px 7px; font-size: 9px;">Sys Loopback</button>
+    </div>
+  </div>
+  <select id="inputSelect" style="margin-bottom: 6px;">
+    <option value="android-system-loopback">Android System Audio (Internal Loopback — No Mic)</option>
+    <option value="android-media-bus">App / Media Stream Bus (No Mic)</option>
+    <option value="android-file-player">Local Audio / Deck Stream</option>
+  </select>
+  <select id="channelMode">
+    <option value="stereo">Stereo (L + R)</option>
+    <option value="mono">Mono Sum</option>
+  </select>
+</div>
 
+<!-- KOLOM KANAN: OUTPUT ROUTING ANDROID (SPEAKER -> AUTO HEADSET) -->
+<div class="panel-bay">
+  <div class="bay-label">
+    <span>Android Auto Out</span>
+    <div style="display:flex; gap:4px; align-items:center;">
+      <button type="button" id="testToneBtn" class="hw-btn" style="padding: 3px 7px; font-size: 9px;">Test Out</button>
+      <button type="button" id="engineBtn" class="power-switch" style="padding: 4px 9px; font-size: 9.5px;"><span class="jewel"></span>POWER / DSP</button>
+    </div>
+  </div>
+  <select id="outputSelect" style="margin-bottom: 6px;">
+    <option value="android-auto-speaker-headset">Auto: Speaker HP → Headset (OS Default)</option>
+    <option value="android-headset-priority">Prefer Headset (Fallback Speaker HP)</option>
+  </select>
+  <div style="display: flex; gap: 6px; align-items: center;">
+    <select id="outChannelMode" style="flex: 1;">
+      <option value="stereo">Stereo Out (L + R)</option>
+      <option value="mono">Mono Sum Out</option>
+    </select>
+    <button type="button" id="phaseBtn" class="hw-btn" style="padding: 6px 9px;"><span class="btn-led"></span> Ø</button>
+          <button type="button" id="limiterBtn" class="hw-btn active-amber" style="padding: 6px 9px;"><span class="btn-led"></span> Lim</button>
+  </div>
+</div>
         <div class="panel-bay">
           <div class="bay-label">
             <span>Input / Music Bus Trim</span>
