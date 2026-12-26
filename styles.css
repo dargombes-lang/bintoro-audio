@@ -335,6 +335,8 @@ body {
   background: #1e293b;
 }
 
+.logo-side-seg.lit-green { background: #18e65a; }
+.logo-side-seg.lit-orange { background: #ff9d00; }
 .logo-side-seg.lit-gold { background: #fbbf24; }
 .logo-side-seg.lit-red { background: #ef4444; }
 
@@ -380,7 +382,7 @@ body {
   background-position: center;
   background-repeat: no-repeat;
   min-width: 0;
-  box-shadow: 0 0 calc(var(--beat-glow, 0) * 18px) rgba(212, 175, 55, 0.55);
+  box-shadow: 0 0 calc(var(--beat-glow, 0) * 18px) var(--beat-color, rgba(24, 230, 90, 0.5));
 }
 
 .bintoro-hero-center img,
