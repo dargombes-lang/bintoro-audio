@@ -39,6 +39,10 @@ body {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 }
 
+.rack-unit.is-collapsed .rack-body {
+  display: none;
+}
+
 .rack-panel {
   background: #11161f;
   border: 1px solid #1f2937;
@@ -314,8 +318,11 @@ body {
 
 .bintoro-hero-center img,
 #logoLedFrame img {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
   width: 100% !important;
-  height: 100% !important;
+  height: auto !important;
   max-width: 100% !important;
   max-height: 100% !important;
   object-fit: contain !important;
@@ -365,10 +372,34 @@ body {
 
 @media (max-width: 640px) {
   body {
-    padding: 8px;
+    padding: 6px;
+    padding-bottom: 28px;
   }
 
   .rack-unit {
     padding: 8px;
+  }
+
+  .hw-btn {
+    min-height: 30px;
+    padding: 4px 7px;
+    font-size: 9px;
+  }
+
+  .hw-select,
+  .hw-input {
+    min-height: 34px;
+    font-size: 11px;
+  }
+
+  .rotary-knob {
+    width: 36px;
+    height: 36px;
+  }
+
+  .knob-cap {
+    top: 3px;
+    height: 9px;
+    transform-origin: 50% 15px;
   }
 }
