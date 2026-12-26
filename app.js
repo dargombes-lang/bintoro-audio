@@ -422,7 +422,6 @@
       if (botStrip.children[rightIdx]) botStrip.children[rightIdx].className = cls;
     }
   }
-  }
 
   function drawLogoRta()
     const logoCanvas = el("logoRtaCanvas");
