@@ -10,6 +10,8 @@ import android.media.AudioRecord
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Base64
 import androidx.activity.result.ActivityResult
 import com.getcapacitor.JSObject
@@ -29,6 +31,7 @@ class BintoroAudioCapturePlugin : Plugin() {
     private val isCapturing = AtomicBoolean(false)
     private var captureThread: Thread? = null
     private var pendingCall: PluginCall? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun load() {
         projectionManager =
@@ -52,14 +55,6 @@ class BintoroAudioCapturePlugin : Plugin() {
             return
         }
 
-        // Jalankan Foreground Service sebelum meminta izin MediaProjection
-        val serviceIntent = Intent(context, AudioCaptureForegroundService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.startForegroundService(serviceIntent)
-        } else {
-            context.startService(serviceIntent)
-        }
-
         pendingCall = call
         startActivityForResult(call, manager.createScreenCaptureIntent(), "onProjectionResult")
     }
@@ -71,7 +66,6 @@ class BintoroAudioCapturePlugin : Plugin() {
         if (activeCall == null) return
 
         if (result.resultCode != Activity.RESULT_OK || result.data == null) {
-            stopServiceInternal()
             activeCall.reject("Izin MediaProjection dibatalkan.")
             return
         }
@@ -81,14 +75,31 @@ class BintoroAudioCapturePlugin : Plugin() {
             return
         }
 
+        val resultCode = result.resultCode
+        val resultData = result.data!!
+
         try {
-            val projection = manager.getMediaProjection(result.resultCode, result.data!!)
-            mediaProjection = projection
-            startCaptureLoop(projection)
-            activeCall.resolve(JSObject().put("status", "capturing"))
+            val serviceIntent = Intent(context, AudioCaptureForegroundService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(serviceIntent)
+            } else {
+                context.startService(serviceIntent)
+            }
+
+            mainHandler.postDelayed({
+                try {
+                    val projection = manager.getMediaProjection(resultCode, resultData)
+                    mediaProjection = projection
+                    startCaptureLoop(projection)
+                    activeCall.resolve(JSObject().put("status", "capturing"))
+                } catch (e: Exception) {
+                    stopCaptureInternal()
+                    activeCall.reject("Gagal memulai loopback: ${e.message}", e)
+                }
+            }, 150L)
         } catch (e: Exception) {
             stopCaptureInternal()
-            activeCall.reject("Gagal memulai loopback: ${e.message}", e)
+            activeCall.reject("Gagal memulai service: ${e.message}", e)
         }
     }
 
@@ -124,7 +135,7 @@ class BintoroAudioCapturePlugin : Plugin() {
         record.startRecording()
 
         captureThread = Thread({
-            val pcmBuffer = ByteArray(bufferSize)
+            val pcmBuffer = ByteArray(8192)
             while (isCapturing.get()) {
                 val read = record.read(pcmBuffer, 0, pcmBuffer.size)
                 if (read > 0) {
@@ -147,6 +158,7 @@ class BintoroAudioCapturePlugin : Plugin() {
 
     private fun stopCaptureInternal() {
         isCapturing.set(false)
+        mainHandler.removeCallbacksAndMessages(null)
         try {
             captureThread?.join(300)
         } catch (_: InterruptedException) {}
