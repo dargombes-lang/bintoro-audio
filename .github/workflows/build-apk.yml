@@ -48,6 +48,7 @@ jobs:
               mv android android.bak
               npx cap add android
               cp -r android.bak/app/src/main/java android/app/src/main/ 2>/dev/null || true
+              cp -r android.bak/app/src/main/res android/app/src/main/ 2>/dev/null || true
               cp android.bak/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml 2>/dev/null || true
               rm -rf android.bak
             else
