@@ -591,5 +591,15 @@ body {
 #routingStatus,
 .routing-bay,
 .io-routing-panel {
+[data-routing],
+.audio-routing,
+.routing-panel,
+.android-routing,
+.input-routing,
+.output-routing,
+select[id*="input-route" i],
+select[id*="output-route" i],
+select[id*="audio-in" i],
+select[id*="audio-out" i] {
   display: none !important;
-}
+} 
