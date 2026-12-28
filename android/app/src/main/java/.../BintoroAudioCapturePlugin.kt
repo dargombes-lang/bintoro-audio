@@ -33,6 +33,13 @@ class BintoroAudioCapturePlugin : Plugin() {
     private var pendingCall: PluginCall? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    private val projectionCallback = object : MediaProjection.Callback() {
+        override fun onStop() {
+            stopCaptureInternal()
+            notifyListeners("captureStopped", JSObject().put("reason", "projection_stopped"))
+        }
+    }
+
     override fun load() {
         projectionManager =
             context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
@@ -49,8 +56,7 @@ class BintoroAudioCapturePlugin : Plugin() {
             return
         }
 
-        val manager = projectionManager
-        if (manager == null) {
+        val manager = projectionManager ?: run {
             call.reject("MediaProjectionManager tidak tersedia.")
             return
         }
@@ -89,14 +95,18 @@ class BintoroAudioCapturePlugin : Plugin() {
             mainHandler.postDelayed({
                 try {
                     val projection = manager.getMediaProjection(resultCode, resultData)
+                    projection.registerCallback(projectionCallback, mainHandler)
                     mediaProjection = projection
                     startCaptureLoop(projection)
                     activeCall.resolve(JSObject().put("status", "capturing"))
+                } catch (e: SecurityException) {
+                    stopCaptureInternal()
+                    activeCall.reject("Akses MediaProjection ditolak sistem: ${e.message}", e)
                 } catch (e: Exception) {
                     stopCaptureInternal()
                     activeCall.reject("Gagal memulai loopback: ${e.message}", e)
                 }
-            }, 150L)
+            }, 300L)
         } catch (e: Exception) {
             stopCaptureInternal()
             activeCall.reject("Gagal memulai service: ${e.message}", e)
@@ -138,6 +148,10 @@ class BintoroAudioCapturePlugin : Plugin() {
             val pcmBuffer = ByteArray(8192)
             while (isCapturing.get()) {
                 val read = record.read(pcmBuffer, 0, pcmBuffer.size)
+                if (read < 0) {
+                    isCapturing.set(false)
+                    break
+                }
                 if (read > 0) {
                     val b64 = Base64.encodeToString(pcmBuffer, 0, read, Base64.NO_WRAP)
                     val payload = JSObject()
@@ -171,6 +185,7 @@ class BintoroAudioCapturePlugin : Plugin() {
         audioRecord = null
 
         try {
+            mediaProjection?.unregisterCallback(projectionCallback)
             mediaProjection?.stop()
         } catch (_: Exception) {}
         mediaProjection = null
