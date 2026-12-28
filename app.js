@@ -1262,6 +1262,7 @@
 // --- Native Loopback PCM Bridge & Background Keep-Alive ---
   let nativePcmScriptNode = null;
   let nativePcmListener = null;
+  let nativeBridgeReady = false;
   const NATIVE_RING_CAP = 96000;
   const nativeRingL = new Float32Array(NATIVE_RING_CAP);
   const nativeRingR = new Float32Array(NATIVE_RING_CAP);
@@ -1281,16 +1282,12 @@
       const l = view.getInt16(i * 2, true) / 32768;
       const r = view.getInt16((i + 1) * 2, true) / 32768;
       const next = (nativeWriteIdx + 1) % NATIVE_RING_CAP;
-      if (next !== nativeReadIdx) {
-        nativeRingL[nativeWriteIdx] = l;
-        nativeRingR[nativeWriteIdx] = r;
-        nativeWriteIdx = next;
-      } else {
+      if (next === nativeReadIdx) {
         nativeReadIdx = (nativeReadIdx + 1) % NATIVE_RING_CAP;
-        nativeRingL[nativeWriteIdx] = l;
-        nativeRingR[nativeWriteIdx] = r;
-        nativeWriteIdx = next;
       }
+      nativeRingL[nativeWriteIdx] = l;
+      nativeRingR[nativeWriteIdx] = r;
+      nativeWriteIdx = next;
     }
   }
 
@@ -1300,7 +1297,7 @@
 
     await ensureAudioEngine();
     const targetInput = preGainNode || micSumNode;
-    if (!targetInput) return false;
+    if (!targetInput || !audioCtx) return false;
 
     if (!nativePcmScriptNode) {
       const node = audioCtx.createScriptProcessor(2048, 0, 2);
@@ -1327,19 +1324,15 @@
         if (payload && payload.pcmBase64) pushNativePcm16Base64(payload.pcmBase64);
       });
     }
+    nativeBridgeReady = true;
     return true;
   }
 
-  const prevAndroidLoopbackClick = el("androidLoopbackBtn")?.onclick;
   if (el("androidLoopbackBtn")) {
-    el("androidLoopbackBtn").onclick = async (e) => {
+    el("androidLoopbackBtn").onclick = async () => {
       const bridged = await ensureNativeLoopbackBridge();
-      if (typeof prevAndroidLoopbackClick === "function") {
-        await prevAndroidLoopbackClick.call(e.currentTarget, e);
-      } else {
-        await ensureAudioEngine();
-        await bindAutoPhoneAudio(true);
-      }
+      await ensureAudioEngine();
+      await bindAutoPhoneAudio(true);
       if (!bridged) {
         updateAutoPhoneStatus("Plugin BintoroAudioCapture belum terdeteksi di WebView");
       }
@@ -1361,4 +1354,5 @@
         await plugin.stopSystemLoopback();
       } catch (_) {}
     }
-  });})();
+  });
+})();
