@@ -1242,23 +1242,35 @@
     selectBand(15);
     drawEqAndRta();
     bindAutoPhoneAudio(false);
+ let autoLoopbackArmed = true;
     const autoOnce = async () => {
-      await ensureAudioEngine();
-      await ensureNativeLoopbackBridge();
-      await bindAutoPhoneAudio(true);
+      if (!autoLoopbackArmed) return;
+      autoLoopbackArmed = false;
       window.removeEventListener("pointerdown", autoOnce);
       window.removeEventListener("touchstart", autoOnce);
+      try {
+        await startAutoLoopbackSilent();
+      } catch (_) {}
     };
     window.addEventListener("pointerdown", autoOnce, { passive: true });
     window.addEventListener("touchstart", autoOnce, { passive: true });
-    requestAnimationFrame(processMeterAndGate);
+  }
+
+  async function startAutoLoopbackSilent() {
+    await ensureAudioEngine();
+    const bridged = await ensureNativeLoopbackBridge();
+    if (bridged) {
+      await bindAutoPhoneAudio(true);
+    } else {
+      updateAutoPhoneStatus("Plugin BintoroAudioCapture belum terdeteksi");
+    }
   }
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initApp);
   } else {
     initApp();
-  }
+  }   
 // --- Native Loopback PCM Bridge & Background Keep-Alive ---
   let nativePcmScriptNode = null;
   let nativePcmListener = null;
@@ -1339,20 +1351,12 @@
     };
   }
 
-  document.addEventListener("visibilitychange", async () => {
-    if (audioCtx && engineRunning && audioCtx.state === "suspended") {
-      try {
-        await audioCtx.resume();
-      } catch (_) {}
+ document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState === "visible") {
+      if (audioCtx && engineRunning && audioCtx.state === "suspended") {
+        try { await audioCtx.resume(); } catch (_) {}
+      }
+      await ensureNativeLoopbackBridge().catch(() => {});
     }
   });
-
-  window.addEventListener("pagehide", async () => {
-    const plugin = window.Capacitor?.Plugins?.BintoroAudioCapture;
-    if (plugin && typeof plugin.stopSystemLoopback === "function") {
-      try {
-        await plugin.stopSystemLoopback();
-      } catch (_) {}
-    }
   });
-})();
