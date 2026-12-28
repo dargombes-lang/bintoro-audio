@@ -48,16 +48,22 @@ async function mountAllRacks() {
       document.head.appendChild(link);
     }
 
-    const response = await fetch(`${basePath}/rack.html`);
-    if (response.ok) {
-      mountEl.innerHTML = await response.text();
-    }
+    try {
+      const response = await fetch(`${basePath}/rack.html`);
+      if (response.ok) {
+        mountEl.innerHTML = await response.text();
+      }
+    } catch (_) {}
   }
 
   for (const rack of RACK_MANIFEST) {
-    rack.init?.({ rackId: rack.id, target: rack.target });
+    try {
+      rack.init?.({ rackId: rack.id, target: rack.target });
+    } catch (_) {}
   }
+
   hideRoutingUI();
+  window.dispatchEvent(new CustomEvent("bintoro:racks-mounted"));
 }
 
 mountAllRacks();
