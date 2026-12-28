@@ -62,27 +62,35 @@ jobs:
       - name: Ensure audio & background permissions in AndroidManifest.xml
         run: |
           node -e '
-            const fs = require("fs");
-            const manifestPath = "android/app/src/main/AndroidManifest.xml";
-            if (!fs.existsSync(manifestPath)) process.exit(0);
-            let xml = fs.readFileSync(manifestPath, "utf8");
-            const requiredPerms = [
-              "android.permission.INTERNET",
-              "android.permission.RECORD_AUDIO",
-              "android.permission.MODIFY_AUDIO_SETTINGS",
-              "android.permission.BLUETOOTH_CONNECT",
-              "android.permission.WAKE_LOCK",
-              "android.permission.FOREGROUND_SERVICE",
-              "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
-            ];
-            const missing = requiredPerms
-              .filter((p) => !xml.includes(p))
-              .map((p) => `    <uses-permission android:name="${p}" />`);
-            if (missing.length > 0) {
-              xml = xml.replace("<application", missing.join("\n") + "\n\n    <application");
-              fs.writeFileSync(manifestPath, xml, "utf8");
-            }
+          const fs = require("fs");
+          const manifestPath = "android/app/src/main/AndroidManifest.xml";
+          if (!fs.existsSync(manifestPath)) process.exit(0);
+          let xml = fs.readFileSync(manifestPath, "utf8");
+          const requiredPerms = [
+            "android.permission.INTERNET",
+            "android.permission.RECORD_AUDIO",
+            "android.permission.MODIFY_AUDIO_SETTINGS",
+            "android.permission.BLUETOOTH_CONNECT",
+            "android.permission.WAKE_LOCK",
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
+          ];
+          const missing = requiredPerms
+            .filter((p) => !xml.includes(p))
+            .map((p) => `    <uses-permission android:name="${p}" />`);
+          if (missing.length > 0) {
+            xml = xml.replace("<application", missing.join("\n") + "\n\n    <application");
+            fs.writeFileSync(manifestPath, xml, "utf8");
+          }
           '
+
+      - name: Replace ic_launcher_foreground with custom icon
+        run: |
+          for dir in android/app/src/main/res/mipmap-*; do
+            if [ -f "$dir/ic_launcher.png" ]; then
+              cp "$dir/ic_launcher.png" "$dir/ic_launcher_foreground.png"
+            fi
+          done
 
       - name: Build Debug APK
         run: |
