@@ -28,13 +28,12 @@
     "eq32_custom_presets",
   ];
 
+  // Auto Phone Routing (No-Mic + Auto OS Output)
   const ANDROID_AUTO_INPUT = "android-system-loopback";
   const ANDROID_AUTO_OUTPUT = "android-auto-os";
 
   let audioCtx = null;
   let engineRunning = false;
-  let nativeLoopbackActive = false;
-  let startingLoopback = false;
   let currentStream = null;
   let sourceNode = null;
   let testOsc = null;
@@ -217,31 +216,18 @@
 
       const nativeBridge = window.Capacitor?.Plugins?.BintoroAudioCapture;
       if (triggerNative && nativeBridge && typeof nativeBridge.startSystemLoopback === "function") {
-        if (nativeLoopbackActive || startingLoopback) {
-          updateAutoPhoneStatus("Native Loopback Aktif (Mic OFF • Auto Out)");
-          return;
-        }
-        startingLoopback = true;
         try {
-          const res = await nativeBridge.startSystemLoopback({
+          await nativeBridge.startSystemLoopback({
             mode: ANDROID_AUTO_INPUT,
             outputMode: ANDROID_AUTO_OUTPUT,
             excludeMic: true,
             usage: "MEDIA",
           });
-          nativeLoopbackActive = res?.status === "capturing" || res?.status === "already_running";
-          updateAutoPhoneStatus(
-            nativeLoopbackActive
-              ? "Native Loopback Aktif (Mic OFF • Auto Out)"
-              : `Loopback status: ${res?.status || "unknown"}`
-          );
+          updateAutoPhoneStatus("Native Loopback Aktif (Mic OFF • Auto Out)");
           return;
         } catch (err) {
-          nativeLoopbackActive = false;
-          updateAutoPhoneStatus(`Loopback gagal/ditolak: ${err.message}`);
+          updateAutoPhoneStatus(`Loopback fallback: ${err.message}`);
           return;
-        } finally {
-          startingLoopback = false;
         }
       }
 
@@ -1186,7 +1172,33 @@
 
   function applyPreset(val) {
     dynamicFbqOffsets.fill(0);
-    if (val === "flat") {
+    if (val && val.startsWith("custom:")) {
+      const name = val.slice("custom:".length);
+      const saved = getAllSavedPresets();
+      const preset = saved[name];
+      if (preset && Array.isArray(preset.bands)) {
+        bands = preset.bands.map((b, i) => ({
+          freq: ISO_FREQS[i],
+          gain: Number(b.gain ?? 0),
+          trimGain: Number(b.trimGain ?? 0),
+          muted: Boolean(b.muted),
+          q: clamp(Number(b.q ?? BAND_Q_DEFAULT), BAND_Q_MIN, BAND_Q_MAX),
+        }));
+        if (typeof preset.hpf === "number") hpfFreq = preset.hpf;
+        if (typeof preset.lpf === "number") lpfFreq = preset.lpf;
+        if (preset.sub && typeof preset.sub === "object") {
+          subBoostOn = Boolean(preset.sub.on);
+          subPhaseInverted = Boolean(preset.sub.phaseInv);
+          if (typeof preset.sub.freq === "number") subFreq = preset.sub.freq;
+          if (typeof preset.sub.boost === "number") subBoostDb = preset.sub.boost;
+          if (typeof preset.sub.lpf === "number") subLpfFreq = preset.sub.lpf;
+          if (typeof preset.sub.punch === "number") subPunchDb = preset.sub.punch;
+        }
+        if (Array.isArray(preset.masterPeq) && preset.masterPeq.length === 4) {
+          masterPeqBands = JSON.parse(JSON.stringify(preset.masterPeq));
+        }
+      }
+    } else if (val === "flat") {
       bands = createDefaultBands(); hpfFreq = 20; lpfFreq = 20000; subBoostDb = 0; subPunchDb = 0;
       masterPeqBands = createDefaultMasterPeq().map((b) => ({ ...b, gain: 0 }));
     } else if (val === "vocal") {
@@ -1211,11 +1223,6 @@
       e.preventDefault();
       e.stopPropagation();
       if (engineRunning) {
-        const plugin = window.Capacitor?.Plugins?.BintoroAudioCapture;
-        if (plugin && typeof plugin.stopSystemLoopback === "function") {
-          try { await plugin.stopSystemLoopback(); } catch (_) {}
-        }
-        nativeLoopbackActive = false;
         if (audioCtx && audioCtx.state === "running") {
           try { await audioCtx.suspend(); } catch (_) {}
         }
@@ -1362,7 +1369,7 @@
 
   // --- Native Loopback PCM Bridge & Background Keep-Alive ---
   let nativePcmScriptNode = null;
-  let nativeListenersBound = false;
+  let nativePcmListener = null;
   let nativeBridgeReady = false;
   const NATIVE_RING_CAP = 96000;
   const nativeRingL = new Float32Array(NATIVE_RING_CAP);
@@ -1401,7 +1408,7 @@
     if (!targetInput || !audioCtx) return false;
 
     if (!nativePcmScriptNode) {
-      const node = audioCtx.createScriptProcessor(2048, 0, 2);
+      const node = audioCtx.createScriptProcessor(1024, 0, 2);
       node.onaudioprocess = (ev) => {
         const outL = ev.outputBuffer.getChannelData(0);
         const outR = ev.outputBuffer.getChannelData(1);
@@ -1420,23 +1427,9 @@
       nativePcmScriptNode = node;
     }
 
-    if (!nativeListenersBound && typeof plugin.addListener === "function") {
-      nativeListenersBound = true;
-      await plugin.addListener("pcmChunk", (payload) => {
+    if (!nativePcmListener && typeof plugin.addListener === "function") {
+      nativePcmListener = await plugin.addListener("pcmChunk", (payload) => {
         if (payload && payload.pcmBase64) pushNativePcm16Base64(payload.pcmBase64);
-      });
-      await plugin.addListener("captureStarted", () => {
-        nativeLoopbackActive = true;
-        updateAutoPhoneStatus("Native Loopback Aktif (Mic OFF • Auto Out)");
-      });
-      await plugin.addListener("captureStopped", (payload) => {
-        nativeLoopbackActive = false;
-        nativeWriteIdx = nativeReadIdx;
-        updateAutoPhoneStatus(`Loopback berhenti (${payload?.reason || "stopped"})`);
-      });
-      await plugin.addListener("captureError", (payload) => {
-        nativeLoopbackActive = false;
-        updateAutoPhoneStatus(`Error capture: ${payload?.reason || "unknown"}`);
       });
     }
     nativeBridgeReady = true;
