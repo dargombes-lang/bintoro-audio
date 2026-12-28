@@ -58,6 +58,11 @@ class AudioCaptureForegroundService : Service() {
             }
         }
 
+        val readyIntent = Intent(BintoroAudioCapturePlugin.ACTION_SERVICE_READY).apply {
+            setPackage(packageName)
+        }
+        sendBroadcast(readyIntent)
+
         return START_STICKY
     }
 
