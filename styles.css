@@ -872,15 +872,18 @@ input[type="range"].hw-fader::-webkit-slider-thumb {
 /* =========================================================
    KNOB Q / GAIN PER CHANNEL DI EQ 32-BAND
    ========================================================= */
+/* =========================================================
+   KNOB Q / GAIN PER CHANNEL DI EQ 32-BAND (HITAM PEKAT)
+   ========================================================= */
 .fader-strip .band-gain-knob,
 .fader-strip .rotary-knob.mini {
   position: relative;
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #4b5260 0%, #191d24 72%, #0c0e12 100%);
-  border: 1.5px solid #5a6270;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  background: radial-gradient(circle at 35% 30%, #1c1f24 0%, #090a0c 60%, #000000 100%);
+  border: 1.5px solid #30343b;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), inset 0 1px 1px rgba(255, 255, 255, 0.12);
 }
 
 .fader-strip .band-gain-knob::after,
@@ -893,7 +896,7 @@ input[type="range"].hw-fader::-webkit-slider-thumb {
   height: 8px;
   border-radius: 2px;
   background: #ff9d00;
-  box-shadow: 0 0 5px #ff9d00;
+  box-shadow: 0 0 6px #ff9d00;
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -903,7 +906,7 @@ input[type="range"].hw-fader::-webkit-slider-thumb {
   width: 2.5px;
   height: 8px;
   background: #ff9d00;
-  box-shadow: 0 0 5px #ff9d00;
+  box-shadow: 0 0 6px #ff9d00;
   transform-origin: 50% 10px;
 }
 
