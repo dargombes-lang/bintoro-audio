@@ -614,3 +614,101 @@ select[id*="audio-out" i] {
 .android-routing:empty {
   display: none !important;
 }
+.fader-bank-outer {
+  overflow-x: auto;
+  background: linear-gradient(180deg, #14161b 0%, #1c1f26 50%, #14161b 100%);
+  border: 1px solid #0b0c0f;
+  border-bottom-color: #383e49;
+  border-radius: 5px;
+  padding: 10px 6px;
+  margin-bottom: 12px;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.8);
+}
+
+.eq-32-grid {
+  display: grid;
+  grid-template-columns: repeat(32, minmax(31px, 1fr));
+  gap: 2px;
+  min-width: 1020px;
+}
+
+.fader-track-box {
+  position: relative;
+  height: 158px;
+  width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 11px,
+    rgba(255, 255, 255, 0.22) 12px
+  );
+  background-size: 18px 156px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.fader-track-box::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 50%;
+  height: 1.5px;
+  background: #ff9d00;
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fader-track-box::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  background: #060708;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 3px #000, 0 0 0 1px #2e333d;
+  pointer-events: none;
+  z-index: 1;
+}
+
+input[type="range"].hw-fader {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 148px;
+  height: 24px;
+  background: transparent;
+  transform: rotate(-90deg);
+  transform-origin: center center;
+  cursor: pointer;
+  z-index: 3;
+  outline: none;
+  margin: 0;
+}
+
+input[type="range"].hw-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 24px;
+  border-radius: 2px;
+  background: radial-gradient(circle at 50% 50%, #3a0d12 0%, #1c0709 65%, transparent 70%),
+    linear-gradient(90deg, #1b1e24 0%, #3a404c 22%, #23272f 50%, #3a404c 78%, #15171c 100%);
+  border: 1px solid #090a0c;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.fader-strip.fbq-hot input[type="range"].hw-fader::-webkit-slider-thumb {
+  background: radial-gradient(circle at 50% 50%, #ff9aa4 0%, #ff1e32 45%, #8f000d 75%, transparent 80%),
+    linear-gradient(90deg, #2b1418 0%, #522229 50%, #2b1418 100%);
+  box-shadow: 0 0 12px #ff2438, 0 2px 5px #000;
+}
+
+.fader-strip.selected input[type="range"].hw-fader::-webkit-slider-thumb {
+  border-color: #ff9d00;
+}
