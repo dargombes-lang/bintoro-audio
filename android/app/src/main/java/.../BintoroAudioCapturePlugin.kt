@@ -220,10 +220,12 @@ class BintoroAudioCapturePlugin : Plugin() {
         audioRecord = record
         isCapturing.set(true)
         record.startRecording()
+        Log.i(TAG, "AudioRecord recordingState=${record.recordingState}, bufferSize=$bufferSize")
 
         captureThread = Thread({
             val pcmBuffer = ByteArray(8192)
             var zeroReadCount = 0
+            var chunkCount = 0
 
             while (isCapturing.get()) {
                 val read = record.read(pcmBuffer, 0, pcmBuffer.size)
@@ -241,9 +243,18 @@ class BintoroAudioCapturePlugin : Plugin() {
                     if (zeroReadCount % 100 == 1) {
                         Log.w(TAG, "AudioRecord.read mengembalikan 0 byte (cek blokir/DRM app sumber).")
                     }
+                    try {
+                        Thread.sleep(10)
+                    } catch (_: InterruptedException) {
+                        break
+                    }
                     continue
                 }
                 zeroReadCount = 0
+                chunkCount++
+                if (chunkCount == 1 || chunkCount % 250 == 0) {
+                    Log.d(TAG, "Mengirim pcmChunk #$chunkCount ($read bytes)")
+                }
 
                 val b64 = Base64.encodeToString(pcmBuffer, 0, read, Base64.NO_WRAP)
                 val payload = JSObject()
