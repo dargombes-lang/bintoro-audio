@@ -582,6 +582,7 @@ body {
     height: 120px;
   }
 }
+
 /* Sembunyikan seluruh UI routing input & output */
 #inputSelect,
 #outputSelect,
@@ -590,7 +591,8 @@ body {
 #androidLoopbackBtn,
 #routingStatus,
 .routing-bay,
-.io-routing-panel {
+.io-routing-panel,
+.routing-hidden-compat,
 [data-routing],
 .audio-routing,
 .routing-panel,
@@ -602,7 +604,8 @@ select[id*="output-route" i],
 select[id*="audio-in" i],
 select[id*="audio-out" i] {
   display: none !important;
-} 
+}
+
 /* Sembunyikan container pembungkus jika seluruh kontrol routing di dalamnya tersembunyi */
 .routing-bay:empty,
 .io-routing-panel:empty,
