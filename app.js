@@ -40,6 +40,7 @@
   let testGain = null;
   let testRunning = false;
   let isSyncingAutoAudio = false;
+  let meterLoopStarted = false;
 
   // DSP Nodes
   let preGainNode = null;
@@ -67,7 +68,6 @@
   let inAnalyser = null;
   let outAnalyser = null;
   let rtaAnalyser = null;
-  let mediaStreamDest = null;
   let outputAudioEl = null;
 
   // Parameter State
@@ -146,7 +146,6 @@
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
   const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
 
-  // Blokir akses mic HP secara keras di level browser/WebView
   function installAndroidNoMicGuard() {
     const md = navigator.mediaDevices;
     if (!md || typeof md.getUserMedia !== "function") return;
@@ -162,7 +161,6 @@
     md.getUserMedia = guarded;
   }
 
-  // Lepas kunci sinkId agar output selalu mengikuti OS Android (Speaker <-> Headset)
   async function releaseOutputDeviceLock() {
     const mediaNodes = document.querySelectorAll("audio, video");
     for (const node of mediaNodes) {
@@ -666,7 +664,8 @@
 
   function bindRotaryKnob(dialId, getVal, setVal, min, max, step = 0.1, defaultVal = null) {
     const dial = el(dialId);
-    if (!dial) return;
+    if (!dial || dial.dataset.knobBound === "1") return;
+    dial.dataset.knobBound = "1";
     let dragging = false;
     let startY = 0;
     let startVal = 0;
@@ -814,6 +813,18 @@
     syncSubAndMasterPeqUI();
   }
 
+  function setEnginePowerState(on) {
+    engineRunning = Boolean(on);
+    const btn = el("engineBtn");
+    if (btn) {
+      btn.disabled = false;
+      btn.style.pointerEvents = "auto";
+      btn.classList.toggle("on", engineRunning);
+      btn.classList.toggle("active-green", engineRunning);
+    }
+    updateAutoPhoneStatus(engineRunning ? "DSP Aktif" : "Standby");
+  }
+
   async function ensureAudioEngine() {
     installAndroidNoMicGuard();
     if (!audioCtx) {
@@ -826,8 +837,7 @@
       buildDspGraph();
     }
     if (audioCtx.state === "suspended") await audioCtx.resume();
-    engineRunning = true;
-    el("engineBtn")?.classList.add("on");
+    setEnginePowerState(true);
     await bindAutoPhoneAudio(false);
   }
 
@@ -1173,60 +1183,97 @@
     applyAllFiltersToDSP();
   }
 
-  if (el("logoLedModeBtn")) el("logoLedModeBtn").onclick = (e) => { e.stopPropagation(); logoLedMode = (logoLedMode + 1) % LOGO_LED_MODES.length; e.currentTarget.textContent = LOGO_LED_MODES[logoLedMode]; };
-  if (el("rtaModeBtn")) el("rtaModeBtn").onclick = (e) => { e.stopPropagation(); rtaModeIndex = (rtaModeIndex + 1) % RTA_MODES.length; e.currentTarget.textContent = RTA_LABELS[rtaModeIndex]; drawEqAndRta(); };
-  if (el("engineBtn")) el("engineBtn").onclick = async () => { await startAutoLoopbackSilent(); updateFinalMasterDsp(); };
-  if (el("androidLoopbackBtn")) el("androidLoopbackBtn").onclick = async () => { await ensureAudioEngine(); await bindAutoPhoneAudio(true); };
-  if (el("testToneBtn")) {
-    el("testToneBtn").onclick = async (e) => {
-      await ensureAudioEngine();
-      if (!testRunning) {
-        testOsc = audioCtx.createOscillator(); testGain = audioCtx.createGain();
-        testOsc.type = "sine"; testOsc.frequency.value = 1000; testGain.gain.value = 0.08;
-        testOsc.connect(testGain); testGain.connect(preGainNode); testOsc.start();
-        testRunning = true; e.currentTarget.classList.add("active-amber");
-      } else {
-        try { testOsc?.stop(); testOsc?.disconnect(); testGain?.disconnect(); } catch (_) {}
-        testOsc = null; testGain = null; testRunning = false; e.currentTarget.classList.remove("active-amber");
+  function bindEnginePowerButton() {
+    const btn = el("engineBtn");
+    if (!btn) return;
+    btn.disabled = false;
+    btn.style.pointerEvents = "auto";
+    btn.onclick = async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (engineRunning) {
+        if (audioCtx && audioCtx.state === "running") {
+          try { await audioCtx.suspend(); } catch (_) {}
+        }
+        setEnginePowerState(false);
+        return;
+      }
+      try {
+        await startAutoLoopbackSilent();
+        setEnginePowerState(true);
+        updateFinalMasterDsp();
+      } catch (_) {
+        await ensureAudioEngine().catch(() => {});
+        setEnginePowerState(true);
       }
     };
   }
-  if (el("outChannelMode")) el("outChannelMode").onchange = () => applyOutputChannelMode();
-  if (el("finalMasterMuteBtn")) el("finalMasterMuteBtn").onclick = (e) => { finalMasterMuted = !finalMasterMuted; e.currentTarget.classList.toggle("active-red", finalMasterMuted); syncFinalMasterLabel(); updateFinalMasterDsp(); };
-  if (el("subBoostBypassBtn")) el("subBoostBypassBtn").onclick = (e) => { subBoostOn = !subBoostOn; e.currentTarget.classList.toggle("active-amber", subBoostOn); applyAllFiltersToDSP(); };
-  if (el("subPhaseInvBtn")) el("subPhaseInvBtn").onclick = (e) => { subPhaseInverted = !subPhaseInverted; e.currentTarget.classList.toggle("active-red", subPhaseInverted); applyAllFiltersToDSP(); };
-  if (el("masterPeqBypassBtn")) el("masterPeqBypassBtn").onclick = (e) => { masterPeqOn = !masterPeqOn; e.currentTarget.classList.toggle("active-amber", masterPeqOn); applyAllFiltersToDSP(); };
-  if (el("masterPeqFlatBtn")) el("masterPeqFlatBtn").onclick = () => { masterPeqBands.forEach((b) => (b.gain = 0)); syncSubAndMasterPeqUI(); applyAllFiltersToDSP(); };
-  if (el("gateBypassBtn")) el("gateBypassBtn").onclick = (e) => { gateEnabled = !gateEnabled; e.currentTarget.classList.toggle("active-green", gateEnabled); };
-  if (el("compBypassBtn")) el("compBypassBtn").onclick = (e) => { compEnabled = !compEnabled; e.currentTarget.classList.toggle("active-amber", compEnabled); applyAllFiltersToDSP(); };
-  if (el("limiterBtn")) el("limiterBtn").onclick = (e) => { limiterEnabled = !limiterEnabled; e.currentTarget.classList.toggle("active-amber", limiterEnabled); applyAllFiltersToDSP(); };
-  if (el("phaseBtn")) el("phaseBtn").onclick = (e) => { phaseInverted = !phaseInverted; e.currentTarget.classList.toggle("active-amber", phaseInverted); applyAllFiltersToDSP(); };
-  if (el("fbqBtn")) el("fbqBtn").onclick = (e) => { fbqEnabled = !fbqEnabled; e.currentTarget.classList.toggle("active-red", fbqEnabled); if (!fbqEnabled) dynamicFbqOffsets.fill(0); applyAllFiltersToDSP(); };
-  if (el("rangeBtn")) el("rangeBtn").onclick = (e) => { eqRange = eqRange === 12 ? 6 : 12; e.currentTarget.classList.toggle("active-amber", eqRange === 6); bands.forEach((b) => (b.gain = clamp(b.gain, -eqRange, eqRange))); syncAllUI(); applyAllFiltersToDSP(); };
-  if (el("rtaBtn")) el("rtaBtn").onclick = (e) => { rtaEnabled = !rtaEnabled; e.currentTarget.classList.toggle("active-green", rtaEnabled); };
-  if (el("peakHoldBtn")) el("peakHoldBtn").onclick = (e) => { peakHoldEnabled = !peakHoldEnabled; e.currentTarget.classList.toggle("active-green", peakHoldEnabled); if (!peakHoldEnabled) peakHoldBins.fill(-100); };
-  if (el("abBtn")) el("abBtn").onclick = (e) => {
-    dynamicFbqOffsets.fill(0);
-    if (activeSlot === "A") { slotABands = JSON.parse(JSON.stringify(bands)); bands = JSON.parse(JSON.stringify(slotBBands)); activeSlot = "B"; }
-    else { slotBBands = JSON.parse(JSON.stringify(bands)); bands = JSON.parse(JSON.stringify(slotABands)); activeSlot = "A"; }
-    e.currentTarget.classList.toggle("active-amber", activeSlot === "B");
-    syncAllUI(); applyAllFiltersToDSP();
-  };
-  if (el("globalBypassBtn")) el("globalBypassBtn").onclick = (e) => { eqBypassed = !eqBypassed; e.currentTarget.classList.toggle("active-amber", !eqBypassed); applyAllFiltersToDSP(); };
-  if (el("resetEqBtn")) el("resetEqBtn").onclick = () => { dynamicFbqOffsets.fill(0); bands = createDefaultBands(); syncAllUI(); applyAllFiltersToDSP(); };
-  if (el("presetSelect")) el("presetSelect").onchange = (e) => applyPreset(e.target.value);
-  if (el("savePresetBtn")) {
-    el("savePresetBtn").onclick = () => {
-      const nameInput = el("customPresetName");
-      const name = nameInput ? nameInput.value.trim() : "";
-      if (!name) return;
-      const saved = getAllSavedPresets();
-      saved[name] = { bands: JSON.parse(JSON.stringify(bands)), hpf: hpfFreq, lpf: lpfFreq, sub: { on: subBoostOn, phaseInv: subPhaseInverted, freq: subFreq, boost: subBoostDb, lpf: subLpfFreq, punch: subPunchDb }, masterPeq: JSON.parse(JSON.stringify(masterPeqBands)) };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      if (nameInput) nameInput.value = "";
-      loadCustomPresetsDropdown();
-      if (el("presetSelect")) el("presetSelect").value = `custom:${name}`;
+
+  function bindControls() {
+    if (el("logoLedModeBtn")) el("logoLedModeBtn").onclick = (e) => { e.stopPropagation(); logoLedMode = (logoLedMode + 1) % LOGO_LED_MODES.length; e.currentTarget.textContent = LOGO_LED_MODES[logoLedMode]; };
+    if (el("rtaModeBtn")) el("rtaModeBtn").onclick = (e) => { e.stopPropagation(); rtaModeIndex = (rtaModeIndex + 1) % RTA_MODES.length; e.currentTarget.textContent = RTA_LABELS[rtaModeIndex]; drawEqAndRta(); };
+    bindEnginePowerButton();
+    if (el("androidLoopbackBtn")) {
+      el("androidLoopbackBtn").onclick = async () => {
+        const bridged = await ensureNativeLoopbackBridge();
+        await ensureAudioEngine();
+        await bindAutoPhoneAudio(true);
+        if (!bridged) {
+          updateAutoPhoneStatus("Plugin BintoroAudioCapture belum terdeteksi di WebView");
+        }
+      };
+    }
+    if (el("testToneBtn")) {
+      el("testToneBtn").onclick = async (e) => {
+        await ensureAudioEngine();
+        if (!testRunning) {
+          testOsc = audioCtx.createOscillator(); testGain = audioCtx.createGain();
+          testOsc.type = "sine"; testOsc.frequency.value = 1000; testGain.gain.value = 0.08;
+          testOsc.connect(testGain); testGain.connect(preGainNode); testOsc.start();
+          testRunning = true; e.currentTarget.classList.add("active-amber");
+        } else {
+          try { testOsc?.stop(); testOsc?.disconnect(); testGain?.disconnect(); } catch (_) {}
+          testOsc = null; testGain = null; testRunning = false; e.currentTarget.classList.remove("active-amber");
+        }
+      };
+    }
+    if (el("outChannelMode")) el("outChannelMode").onchange = () => applyOutputChannelMode();
+    if (el("finalMasterMuteBtn")) el("finalMasterMuteBtn").onclick = (e) => { finalMasterMuted = !finalMasterMuted; e.currentTarget.classList.toggle("active-red", finalMasterMuted); syncFinalMasterLabel(); updateFinalMasterDsp(); };
+    if (el("subBoostBypassBtn")) el("subBoostBypassBtn").onclick = (e) => { subBoostOn = !subBoostOn; e.currentTarget.classList.toggle("active-amber", subBoostOn); applyAllFiltersToDSP(); };
+    if (el("subPhaseInvBtn")) el("subPhaseInvBtn").onclick = (e) => { subPhaseInverted = !subPhaseInverted; e.currentTarget.classList.toggle("active-red", subPhaseInverted); applyAllFiltersToDSP(); };
+    if (el("masterPeqBypassBtn")) el("masterPeqBypassBtn").onclick = (e) => { masterPeqOn = !masterPeqOn; e.currentTarget.classList.toggle("active-amber", masterPeqOn); applyAllFiltersToDSP(); };
+    if (el("masterPeqFlatBtn")) el("masterPeqFlatBtn").onclick = () => { masterPeqBands.forEach((b) => (b.gain = 0)); syncSubAndMasterPeqUI(); applyAllFiltersToDSP(); };
+    if (el("gateBypassBtn")) el("gateBypassBtn").onclick = (e) => { gateEnabled = !gateEnabled; e.currentTarget.classList.toggle("active-green", gateEnabled); };
+    if (el("compBypassBtn")) el("compBypassBtn").onclick = (e) => { compEnabled = !compEnabled; e.currentTarget.classList.toggle("active-amber", compEnabled); applyAllFiltersToDSP(); };
+    if (el("limiterBtn")) el("limiterBtn").onclick = (e) => { limiterEnabled = !limiterEnabled; e.currentTarget.classList.toggle("active-amber", limiterEnabled); applyAllFiltersToDSP(); };
+    if (el("phaseBtn")) el("phaseBtn").onclick = (e) => { phaseInverted = !phaseInverted; e.currentTarget.classList.toggle("active-amber", phaseInverted); applyAllFiltersToDSP(); };
+    if (el("fbqBtn")) el("fbqBtn").onclick = (e) => { fbqEnabled = !fbqEnabled; e.currentTarget.classList.toggle("active-red", fbqEnabled); if (!fbqEnabled) dynamicFbqOffsets.fill(0); applyAllFiltersToDSP(); };
+    if (el("rangeBtn")) el("rangeBtn").onclick = (e) => { eqRange = eqRange === 12 ? 6 : 12; e.currentTarget.classList.toggle("active-amber", eqRange === 6); bands.forEach((b) => (b.gain = clamp(b.gain, -eqRange, eqRange))); syncAllUI(); applyAllFiltersToDSP(); };
+    if (el("rtaBtn")) el("rtaBtn").onclick = (e) => { rtaEnabled = !rtaEnabled; e.currentTarget.classList.toggle("active-green", rtaEnabled); };
+    if (el("peakHoldBtn")) el("peakHoldBtn").onclick = (e) => { peakHoldEnabled = !peakHoldEnabled; e.currentTarget.classList.toggle("active-green", peakHoldEnabled); if (!peakHoldEnabled) peakHoldBins.fill(-100); };
+    if (el("abBtn")) el("abBtn").onclick = (e) => {
+      dynamicFbqOffsets.fill(0);
+      if (activeSlot === "A") { slotABands = JSON.parse(JSON.stringify(bands)); bands = JSON.parse(JSON.stringify(slotBBands)); activeSlot = "B"; }
+      else { slotBBands = JSON.parse(JSON.stringify(bands)); bands = JSON.parse(JSON.stringify(slotABands)); activeSlot = "A"; }
+      e.currentTarget.classList.toggle("active-amber", activeSlot === "B");
+      syncAllUI(); applyAllFiltersToDSP();
     };
+    if (el("globalBypassBtn")) el("globalBypassBtn").onclick = (e) => { eqBypassed = !eqBypassed; e.currentTarget.classList.toggle("active-amber", !eqBypassed); applyAllFiltersToDSP(); };
+    if (el("resetEqBtn")) el("resetEqBtn").onclick = () => { dynamicFbqOffsets.fill(0); bands = createDefaultBands(); syncAllUI(); applyAllFiltersToDSP(); };
+    if (el("presetSelect")) el("presetSelect").onchange = (e) => applyPreset(e.target.value);
+    if (el("savePresetBtn")) {
+      el("savePresetBtn").onclick = () => {
+        const nameInput = el("customPresetName");
+        const name = nameInput ? nameInput.value.trim() : "";
+        if (!name) return;
+        const saved = getAllSavedPresets();
+        saved[name] = { bands: JSON.parse(JSON.stringify(bands)), hpf: hpfFreq, lpf: lpfFreq, sub: { on: subBoostOn, phaseInv: subPhaseInverted, freq: subFreq, boost: subBoostDb, lpf: subLpfFreq, punch: subPunchDb }, masterPeq: JSON.parse(JSON.stringify(masterPeqBands)) };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        if (nameInput) nameInput.value = "";
+        loadCustomPresetsDropdown();
+        if (el("presetSelect")) el("presetSelect").value = `custom:${name}`;
+      };
+    }
   }
 
   navigator.mediaDevices?.addEventListener("devicechange", () => {
@@ -1239,10 +1286,16 @@
     build32FaderUI();
     initAllKnobs();
     loadCustomPresetsDropdown();
+    bindControls();
     selectBand(15);
     drawEqAndRta();
     bindAutoPhoneAudio(false);
- let autoLoopbackArmed = true;
+    if (!meterLoopStarted) {
+      meterLoopStarted = true;
+      requestAnimationFrame(processMeterAndGate);
+    }
+
+    let autoLoopbackArmed = true;
     const autoOnce = async () => {
       if (!autoLoopbackArmed) return;
       autoLoopbackArmed = false;
@@ -1266,12 +1319,24 @@
     }
   }
 
+  window.addEventListener("bintoro:racks-mounted", () => {
+    hideManualRoutingControls();
+    buildLedMeters();
+    build32FaderUI();
+    initAllKnobs();
+    loadCustomPresetsDropdown();
+    bindControls();
+    selectBand(selectedBand);
+    syncAllUI();
+  });
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initApp);
   } else {
     initApp();
-  }   
-// --- Native Loopback PCM Bridge & Background Keep-Alive ---
+  }
+
+  // --- Native Loopback PCM Bridge & Background Keep-Alive ---
   let nativePcmScriptNode = null;
   let nativePcmListener = null;
   let nativeBridgeReady = false;
@@ -1340,23 +1405,12 @@
     return true;
   }
 
-  if (el("androidLoopbackBtn")) {
-    el("androidLoopbackBtn").onclick = async () => {
-      const bridged = await ensureNativeLoopbackBridge();
-      await ensureAudioEngine();
-      await bindAutoPhoneAudio(true);
-      if (!bridged) {
-        updateAutoPhoneStatus("Plugin BintoroAudioCapture belum terdeteksi di WebView");
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState === "visible") {
+      if (audioCtx && engineRunning && audioCtx.state === "suspended") {
+        try { await audioCtx.resume(); } catch (_) {}
       }
-    };
-  }
-
-document.addEventListener("visibilitychange", async () => {
-  if (document.visibilityState === "visible") {
-    if (audioCtx && engineRunning && audioCtx.state === "suspended") {
-      try { await audioCtx.resume(); } catch (_) {}
+      await ensureNativeLoopbackBridge().catch(() => {});
     }
-    await ensureNativeLoopbackBridge().catch(() => {});
-  }
-});
+  });
 })();
