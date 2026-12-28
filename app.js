@@ -1351,12 +1351,12 @@
     };
   }
 
- document.addEventListener("visibilitychange", async () => {
-    if (document.visibilityState === "visible") {
-      if (audioCtx && engineRunning && audioCtx.state === "suspended") {
-        try { await audioCtx.resume(); } catch (_) {}
-      }
-      await ensureNativeLoopbackBridge().catch(() => {});
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible") {
+    if (audioCtx && engineRunning && audioCtx.state === "suspended") {
+      try { await audioCtx.resume(); } catch (_) {}
     }
-  });
-  });
+    await ensureNativeLoopbackBridge().catch(() => {});
+  }
+});
+})();
