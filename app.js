@@ -1242,6 +1242,15 @@
     selectBand(15);
     drawEqAndRta();
     bindAutoPhoneAudio(false);
+    const autoOnce = async () => {
+      await ensureAudioEngine();
+      await ensureNativeLoopbackBridge();
+      await bindAutoPhoneAudio(true);
+      window.removeEventListener("pointerdown", autoOnce);
+      window.removeEventListener("touchstart", autoOnce);
+    };
+    window.addEventListener("pointerdown", autoOnce, { passive: true });
+    window.addEventListener("touchstart", autoOnce, { passive: true });
     requestAnimationFrame(processMeterAndGate);
   }
 
