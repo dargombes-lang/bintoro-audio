@@ -603,3 +603,11 @@ select[id*="audio-in" i],
 select[id*="audio-out" i] {
   display: none !important;
 } 
+/* Sembunyikan container pembungkus jika seluruh kontrol routing di dalamnya tersembunyi */
+.routing-bay:empty,
+.io-routing-panel:empty,
+.audio-routing:empty,
+.routing-panel:empty,
+.android-routing:empty {
+  display: none !important;
+}
