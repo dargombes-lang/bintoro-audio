@@ -125,6 +125,17 @@
   display: block !important;
 }
 
+/* Sembunyikan kontrol & kompatibilitas routing */
+.rack-01 .routing-hidden-compat,
+.rack-01 #inputSelect,
+.rack-01 #inputModeSelect,
+.rack-01 #outputSelect,
+.rack-01 #outChannelMode,
+.rack-01 #captureTabBtn,
+.rack-01 #scanIoBtn {
+  display: none !important;
+}
+
 @media (max-width: 900px) {
   .rack-01 .rack-grid-3col {
     grid-template-columns: 1fr;
