@@ -217,13 +217,16 @@
       const nativeBridge = window.Capacitor?.Plugins?.BintoroAudioCapture;
       if (triggerNative && nativeBridge && typeof nativeBridge.startSystemLoopback === "function") {
         try {
-          await nativeBridge.startSystemLoopback({
+          const res = await nativeBridge.startSystemLoopback({
             mode: ANDROID_AUTO_INPUT,
             outputMode: ANDROID_AUTO_OUTPUT,
             excludeMic: true,
             usage: "MEDIA",
           });
-          updateAutoPhoneStatus("Native Loopback Aktif (Mic OFF • Auto Out)");
+          const statusText = res?.status === "already_running"
+            ? "Native Loopback Sudah Berjalan"
+            : "Native Loopback Aktif (Mic OFF • Auto Out)";
+          updateAutoPhoneStatus(statusText);
           return;
         } catch (err) {
           updateAutoPhoneStatus(`Loopback fallback: ${err.message}`);
@@ -235,6 +238,16 @@
     } finally {
       isSyncingAutoAudio = false;
     }
+  }
+
+  async function stopNativeLoopbackSafe() {
+    const plugin = window.Capacitor?.Plugins?.BintoroAudioCapture;
+    if (!plugin || typeof plugin.stopSystemLoopback !== "function") return;
+    try {
+      await plugin.stopSystemLoopback();
+    } catch (_) {}
+    nativeWriteIdx = 0;
+    nativeReadIdx = 0;
   }
 
   function makeSoftSatCurve(driveDb = 2.0, samples = 2048) {
@@ -1226,10 +1239,12 @@
         if (audioCtx && audioCtx.state === "running") {
           try { await audioCtx.suspend(); } catch (_) {}
         }
+        await stopNativeLoopbackSafe();
         setEnginePowerState(false);
         return;
       }
       try {
+        await ensureNativeLoopbackBridge();
         await startAutoLoopbackSilent();
         setEnginePowerState(true);
         updateFinalMasterDsp();
@@ -1246,8 +1261,8 @@
     bindEnginePowerButton();
     if (el("androidLoopbackBtn")) {
       el("androidLoopbackBtn").onclick = async () => {
-        const bridged = await ensureNativeLoopbackBridge();
         await ensureAudioEngine();
+        const bridged = await ensureNativeLoopbackBridge();
         await bindAutoPhoneAudio(true);
         if (!bridged) {
           updateAutoPhoneStatus("Plugin BintoroAudioCapture belum terdeteksi di WebView");
@@ -1326,14 +1341,15 @@
       requestAnimationFrame(processMeterAndGate);
     }
 
-    let autoLoopbackArmed = true;
+    let autoWakeArmed = true;
     const autoOnce = async () => {
-      if (!autoLoopbackArmed) return;
-      autoLoopbackArmed = false;
+      if (!autoWakeArmed) return;
+      autoWakeArmed = false;
       window.removeEventListener("pointerdown", autoOnce);
       window.removeEventListener("touchstart", autoOnce);
       try {
-        await startAutoLoopbackSilent();
+        await ensureAudioEngine();
+        await ensureNativeLoopbackBridge();
       } catch (_) {}
     };
     window.addEventListener("pointerdown", autoOnce, { passive: true });
@@ -1369,7 +1385,7 @@
 
   // --- Native Loopback PCM Bridge & Background Keep-Alive ---
   let nativePcmScriptNode = null;
-  let nativePcmListener = null;
+  let nativeListeners = [];
   let nativeBridgeReady = false;
   const NATIVE_RING_CAP = 96000;
   const nativeRingL = new Float32Array(NATIVE_RING_CAP);
@@ -1427,10 +1443,29 @@
       nativePcmScriptNode = node;
     }
 
-    if (!nativePcmListener && typeof plugin.addListener === "function") {
-      nativePcmListener = await plugin.addListener("pcmChunk", (payload) => {
-        if (payload && payload.pcmBase64) pushNativePcm16Base64(payload.pcmBase64);
-      });
+    if (nativeListeners.length === 0 && typeof plugin.addListener === "function") {
+      nativeListeners.push(
+        await plugin.addListener("pcmChunk", (payload) => {
+          if (payload && payload.pcmBase64) pushNativePcm16Base64(payload.pcmBase64);
+        })
+      );
+      nativeListeners.push(
+        await plugin.addListener("captureStarted", () => {
+          updateAutoPhoneStatus("Native Loopback Aktif (Mic OFF • Auto Out)");
+        })
+      );
+      nativeListeners.push(
+        await plugin.addListener("captureStopped", (payload) => {
+          nativeWriteIdx = 0;
+          nativeReadIdx = 0;
+          updateAutoPhoneStatus(`Loopback berhenti (${payload?.reason || "stopped"})`);
+        })
+      );
+      nativeListeners.push(
+        await plugin.addListener("captureError", (payload) => {
+          updateAutoPhoneStatus(`Loopback error: ${payload?.reason || "unknown"}`);
+        })
+      );
     }
     nativeBridgeReady = true;
     return true;
