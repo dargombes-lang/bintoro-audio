@@ -29,7 +29,6 @@ function hideRoutingUI() {
     ".input-routing",
     ".output-routing",
   ];
-
   document.querySelectorAll(selectors.join(",")).forEach((el) => {
     el.style.setProperty("display", "none", "important");
   });
@@ -37,8 +36,10 @@ function hideRoutingUI() {
 
 async function mountAllRacks() {
   for (const rack of RACK_MANIFEST) {
-    const basePath = `./racks/${rack.id}`;
+    const mountEl = document.querySelector(rack.target);
+    if (!mountEl) continue;
 
+    const basePath = `./racks/${rack.id}`;
     if (!document.querySelector(`link[data-rack-css="${rack.id}"]`)) {
       const link = document.createElement("link");
       link.rel = "stylesheet";
@@ -48,29 +49,15 @@ async function mountAllRacks() {
     }
 
     const response = await fetch(`${basePath}/rack.html`);
-    if (!response.ok) {
-      throw new Error(`Gagal memuat ${basePath}/rack.html (${response.status})`);
-    }
-
-    const mountEl = document.querySelector(rack.target);
-    if (mountEl) {
+    if (response.ok) {
       mountEl.innerHTML = await response.text();
     }
   }
 
-  const appModule = await import("./app.js");
-
   for (const rack of RACK_MANIFEST) {
     rack.init?.({ rackId: rack.id, target: rack.target });
   }
-
   hideRoutingUI();
-
-  if (typeof window.initAutoPhoneAudioInput === "function") {
-    window.initAutoPhoneAudioInput().catch(() => {});
-  } else if (typeof appModule.initAutoPhoneAudioInput === "function") {
-    appModule.initAutoPhoneAudioInput().catch(() => {});
-  }
 }
 
 mountAllRacks();
