@@ -1175,7 +1175,7 @@
 
   if (el("logoLedModeBtn")) el("logoLedModeBtn").onclick = (e) => { e.stopPropagation(); logoLedMode = (logoLedMode + 1) % LOGO_LED_MODES.length; e.currentTarget.textContent = LOGO_LED_MODES[logoLedMode]; };
   if (el("rtaModeBtn")) el("rtaModeBtn").onclick = (e) => { e.stopPropagation(); rtaModeIndex = (rtaModeIndex + 1) % RTA_MODES.length; e.currentTarget.textContent = RTA_LABELS[rtaModeIndex]; drawEqAndRta(); };
-  if (el("engineBtn")) el("engineBtn").onclick = async () => { await ensureAudioEngine(); updateFinalMasterDsp(); await bindAutoPhoneAudio(false); };
+  if (el("engineBtn")) el("engineBtn").onclick = async () => { await startAutoLoopbackSilent(); updateFinalMasterDsp(); };
   if (el("androidLoopbackBtn")) el("androidLoopbackBtn").onclick = async () => { await ensureAudioEngine(); await bindAutoPhoneAudio(true); };
   if (el("testToneBtn")) {
     el("testToneBtn").onclick = async (e) => {
