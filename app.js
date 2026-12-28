@@ -819,10 +819,15 @@
     if (btn) {
       btn.disabled = false;
       btn.style.pointerEvents = "auto";
+      btn.dataset.active = engineRunning ? "1" : "0";
       btn.classList.toggle("on", engineRunning);
+      btn.classList.toggle("active", engineRunning);
+      btn.classList.toggle("is-on", engineRunning);
       btn.classList.toggle("active-green", engineRunning);
+      btn.style.backgroundColor = engineRunning ? "" : "#1f2937";
+      btn.style.boxShadow = engineRunning ? "" : "none";
     }
-    updateAutoPhoneStatus(engineRunning ? "DSP Aktif" : "Standby");
+    updateAutoPhoneStatus(engineRunning ? "DSP Aktif" : "Standby (OFF)");
   }
 
   async function ensureAudioEngine() {
