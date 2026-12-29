@@ -10,15 +10,32 @@ import com.getcapacitor.BridgeActivity
 
 class MainActivity : BridgeActivity() {
 
+    private var permissionPromptedInSession = false
+
     private val runtimePermissionsLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            // Izin diproses saat user menekan tombol loopback / DSP
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+            val granted = results.values.all { it }
+            val jsCall = """
+                window.dispatchEvent(new CustomEvent('bintoro:runtime-permissions', {
+                    detail: { granted: $granted }
+                }));
+            """.trimIndent()
+            bridge?.webView?.post {
+                bridge?.webView?.evaluateJavascript(jsCall, null)
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         registerPlugin(BintoroAudioCapturePlugin::class.java)
         super.onCreate(savedInstanceState)
-        requestAudioRuntimePermissionsIfNeeded()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!permissionPromptedInSession) {
+            permissionPromptedInSession = true
+            requestAudioRuntimePermissionsIfNeeded()
+        }
     }
 
     private fun requestAudioRuntimePermissionsIfNeeded() {
