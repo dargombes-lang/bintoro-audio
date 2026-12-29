@@ -1,4 +1,4 @@
-// Rack 01 Controller: Auto Phone Audio I/O, Trim, Master Out & Logo LED
+// Rack 01 Controller: Single Hardwired Loopback I/O, Trim, Master Out & Logo LED
 export function initRack01(ctx = {}) {
   const root = document.getElementById("rack01");
   if (!root) return null;
@@ -9,54 +9,40 @@ export function initRack01(ctx = {}) {
     const outputSelect = root.querySelector("#outputSelect");
     const outChannelMode = root.querySelector("#outChannelMode");
 
-    if (inputSelect) {
-      inputSelect.value = "auto-phone";
-      inputSelect.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    if (inputModeSelect) {
-      inputModeSelect.value = "stereo";
-      inputModeSelect.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    if (outputSelect) {
-      outputSelect.value = "default";
-      outputSelect.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    if (outChannelMode) {
-      outChannelMode.value = "stereo";
-      outChannelMode.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    const syncSelect = (el, value) => {
+      if (!el) return;
+      if (el.value !== value) {
+        el.value = value;
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      el.setAttribute("tabindex", "-1");
+      el.setAttribute("aria-hidden", "true");
+    };
+
+    syncSelect(inputSelect, "auto-phone");
+    syncSelect(inputModeSelect, "stereo");
+    syncSelect(outputSelect, "default");
+    syncSelect(outChannelMode, "stereo");
+
+    ["captureTabBtn", "scanIoBtn"].forEach((id) => {
+      const btn = root.querySelector(`#${id}`);
+      if (btn) {
+        btn.setAttribute("tabindex", "-1");
+        btn.setAttribute("aria-hidden", "true");
+      }
+    });
   };
 
   lockAutoRouting();
 
-  const initAutoPhoneInput = async () => {
-    if (!navigator.mediaDevices?.getUserMedia) return null;
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: { ideal: 2 },
-          sampleRate: { ideal: 48000 },
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-        },
-        video: false,
-      });
-      window.__bintoroAutoAudioStream = stream;
-      return stream;
-    } catch {
-      return null;
+  const onSampleRateUpdated = (ev) => {
+    const srBadge = root.querySelector("#srBadge");
+    const sr = ev?.detail?.sampleRate;
+    if (srBadge && sr) {
+      srBadge.textContent = `AUTO IN · ${(Number(sr) / 1000).toFixed(1)} KHZ`;
     }
   };
-
-  const triggerOnce = () => {
-    lockAutoRouting();
-    initAutoPhoneInput();
-    window.removeEventListener("pointerdown", triggerOnce);
-    window.removeEventListener("touchstart", triggerOnce);
-  };
-  window.addEventListener("pointerdown", triggerOnce, { passive: true });
-  window.addEventListener("touchstart", triggerOnce, { passive: true });
+  window.addEventListener("bintoro:sr-updated", onSampleRateUpdated);
 
   const modeBtn = root.querySelector("#logoLedModeBtn");
   const modes = ["LED: SPECTRUM", "LED: BEAT PULSE", "LED: VU METER"];
@@ -70,5 +56,12 @@ export function initRack01(ctx = {}) {
     });
   }
 
-  return { root, ctx, lockAutoRouting, initAutoPhoneInput };
+  return {
+    root,
+    ctx,
+    lockAutoRouting,
+    destroy: () => {
+      window.removeEventListener("bintoro:sr-updated", onSampleRateUpdated);
+    },
+  };
 }
