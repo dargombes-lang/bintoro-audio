@@ -851,21 +851,73 @@ let lastNativeChunkAt = 0;
   }
 
   function setEnginePowerState(on) {
-    engineRunning = Boolean(on);
-    const btn = el("engineBtn");
-    if (btn) {
-      btn.disabled = false;
-      btn.style.pointerEvents = "auto";
-      btn.dataset.active = engineRunning ? "1" : "0";
-      btn.classList.toggle("on", engineRunning);
-      btn.classList.toggle("active", engineRunning);
-      btn.classList.toggle("is-on", engineRunning);
-      btn.classList.toggle("active-green", engineRunning);
-      btn.style.backgroundColor = engineRunning ? "" : "#1f2937";
-      btn.style.boxShadow = engineRunning ? "" : "none";
+  engineRunning = Boolean(on);
+  const btn = el("engineBtn");
+  if (btn) {
+    btn.disabled = false;
+    btn.style.pointerEvents = "auto";
+    btn.dataset.active = engineRunning ? "1" : "0";
+    btn.setAttribute("aria-pressed", engineRunning ? "true" : "false");
+
+    btn.classList.toggle("on", engineRunning);
+    btn.classList.toggle("active", engineRunning);
+    btn.classList.toggle("is-on", engineRunning);
+    btn.classList.toggle("active-green", engineRunning);
+    btn.classList.toggle("off", !engineRunning);
+    btn.classList.toggle("is-off", !engineRunning);
+
+    if (engineRunning) {
+      btn.style.removeProperty("background-color");
+      btn.style.removeProperty("box-shadow");
+      btn.style.removeProperty("color");
+      btn.style.removeProperty("border-color");
+    } else {
+      btn.style.setProperty("background-color", "#1f2937", "important");
+      btn.style.setProperty("box-shadow", "none", "important");
+      btn.style.setProperty("color", "#9ca3af", "important");
+      btn.style.setProperty("border-color", "#374151", "important");
     }
-    updateAutoPhoneStatus(engineRunning ? "DSP Aktif" : "Standby (OFF)");
   }
+  updateAutoPhoneStatus(engineRunning ? "DSP Aktif" : "Standby (OFF)");
+}
+
+function bindEnginePowerButton() {
+  const btn = el("engineBtn");
+  if (!btn) return;
+  btn.disabled = false;
+  btn.style.pointerEvents = "auto";
+  setEnginePowerState(engineRunning);
+
+  btn.onclick = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (engineRunning) {
+      if (audioCtx && audioCtx.state === "running") {
+        try {
+          await audioCtx.suspend();
+        } catch (_) {}
+      }
+      await stopNativeLoopbackSafe();
+      setEnginePowerState(false);
+      return;
+    }
+
+    try {
+      await ensureNativeLoopbackBridge();
+      await startAutoLoopbackSilent();
+      setEnginePowerState(true);
+      updateFinalMasterDsp();
+    } catch (_) {
+      try {
+        await ensureAudioEngine();
+        setEnginePowerState(true);
+      } catch (_) {
+        setEnginePowerState(false);
+      }
+    }
+  };
+}
 
   async function ensureAudioEngine() {
     installAndroidNoMicGuard();
