@@ -48,11 +48,16 @@ jobs:
               mv android android.bak
               npx cap add android
               mkdir -p android/app/src/main/java/com/bintoro/audio
-              cp -r android.bak/app/src/main/java/. android/app/src/main/java/ 2>/dev/null || true
               cp -r android.bak/app/src/main/res/. android/app/src/main/res/ 2>/dev/null || true
               if [ -f "android.bak/app/src/main/AndroidManifest.xml" ]; then
                 cp android.bak/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
               fi
+              for f in AudioCaptureForegroundService.kt BintoroAudioCapturePlugin.kt MainActivity.kt; do
+                found="$(find android.bak/app/src/main/java -name "$f" -print -quit 2>/dev/null || true)"
+                if [ -n "$found" ]; then
+                  cp "$found" "android/app/src/main/java/com/bintoro/audio/$f"
+                fi
+              done
               rm -rf android.bak
             else
               npx cap add android
@@ -61,7 +66,7 @@ jobs:
 
       - name: Verify native capture files exist
         run: |
-          ls -la android/app/src/main/java/com/bintoro/audio/
+          find android/app/src/main/java -maxdepth 5 -type f
           test -f android/app/src/main/java/com/bintoro/audio/AudioCaptureForegroundService.kt
           test -f android/app/src/main/java/com/bintoro/audio/BintoroAudioCapturePlugin.kt
           test -f android/app/src/main/java/com/bintoro/audio/MainActivity.kt
