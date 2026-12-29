@@ -2,10 +2,7 @@ package com.bintoro.audio
 
 import android.Manifest
 import android.app.Activity
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -14,11 +11,7 @@ import android.media.AudioRecord
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import android.os.Process
 import android.util.Base64
-import android.util.Log
 import androidx.activity.result.ActivityResult
 import androidx.core.content.ContextCompat
 import com.getcapacitor.JSObject
@@ -27,205 +20,128 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.getcapacitor.annotation.Permission
+import com.getcapacitor.annotation.PermissionCallback
 import java.util.concurrent.atomic.AtomicBoolean
 
-@CapacitorPlugin(name = "BintoroAudioCapture")
+@CapacitorPlugin(
+    name = "BintoroAudioCapture",
+    permissions = [
+        @Permission(
+            alias = "recordAudio",
+            strings = [Manifest.permission.RECORD_AUDIO]
+        )
+    ]
+)
 class BintoroAudioCapturePlugin : Plugin() {
-
-    companion object {
-        private const val TAG = "BintoroAudioCapture"
-        const val ACTION_SERVICE_READY = "com.bintoro.audio.ACTION_CAPTURE_SERVICE_READY"
-        private const val ACTION_START_CAPTURE_SERVICE = "com.bintoro.audio.ACTION_START_CAPTURE_SERVICE"
-        private const val SERVICE_READY_TIMEOUT_MS = 2500L
-    }
 
     private var projectionManager: MediaProjectionManager? = null
     private var mediaProjection: MediaProjection? = null
     private var audioRecord: AudioRecord? = null
-    private val isCapturing = AtomicBoolean(false)
     private var captureThread: Thread? = null
-
-    private var pendingCall: PluginCall? = null
-    private var pendingResultCode: Int = Activity.RESULT_CANCELED
-    private var pendingResultData: Intent? = null
-    private var serviceReadyReceiverRegistered = false
-    private var waitingForServiceReady = false
-    private var projectionStarting = false
-
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private val serviceReadyTimeoutRunnable = Runnable {
-        if (waitingForServiceReady) {
-            Log.w(TAG, "Timeout menunggu AudioCaptureForegroundService ready, lanjutkan percobaan.")
-            completeProjectionStart()
-        }
-    }
-
-    private val serviceReadyReceiver = object : BroadcastReceiver() {
-        override fun onReceive(ctx: Context?, intent: Intent?) {
-            if (intent?.action == ACTION_SERVICE_READY && waitingForServiceReady) {
-                completeProjectionStart()
-            }
-        }
-    }
-
-    private val projectionCallback = object : MediaProjection.Callback() {
-        override fun onStop() {
-            stopCaptureInternal(stopService = true)
-            notifyListeners("captureStopped", JSObject().put("reason", "projection_stopped"))
-        }
-    }
+    private val isCapturing = AtomicBoolean(false)
+    private var pendingStartCall: PluginCall? = null
 
     override fun load() {
-        projectionManager =
-            context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
+        projectionManager = context.getSystemService(MediaProjectionManager::class.java)
     }
-
-    private fun hasRecordAudioPermission(): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED
 
     @PluginMethod
     fun startSystemLoopback(call: PluginCall) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            call.reject("AudioPlaybackCapture membutuhkan Android 10 (API 29) atau lebih baru.")
+            call.reject("AudioPlaybackCapture membutuhkan Android 10 (API 29) ke atas.")
             return
         }
-        if (!hasRecordAudioPermission()) {
-            call.reject("Izin RECORD_AUDIO belum diberikan.")
-            return
-        }
-        if (isCapturing.get() || waitingForServiceReady || projectionStarting) {
+
+        if (isCapturing.get()) {
             call.resolve(JSObject().put("status", "already_running"))
             return
         }
 
-        val manager = projectionManager ?: run {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingStartCall = call
+            requestPermissionForAlias("recordAudio", call, "onRecordAudioPermissionResult")
+            return
+        }
+
+        requestMediaProjection(call)
+    }
+
+    @PermissionCallback
+    private fun onRecordAudioPermissionResult(call: PluginCall) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingStartCall = null
+            call.reject("Izin RECORD_AUDIO ditolak.")
+            return
+        }
+        requestMediaProjection(call)
+    }
+
+    private fun requestMediaProjection(call: PluginCall) {
+        val manager = projectionManager ?: context.getSystemService(MediaProjectionManager::class.java)
+        if (manager == null) {
             call.reject("MediaProjectionManager tidak tersedia.")
             return
         }
+        projectionManager = manager
+        pendingStartCall = call
 
-        pendingCall = call
-        startActivityForResult(call, manager.createScreenCaptureIntent(), "onProjectionResult")
+        val intent = manager.createScreenCaptureIntent()
+        startActivityForResult(call, intent, "onProjectionResult")
     }
 
     @ActivityCallback
-    private fun onProjectionResult(call: PluginCall?, result: ActivityResult) {
-        val activeCall = call ?: pendingCall
-        pendingCall = null
-        if (activeCall == null) return
+    private fun onProjectionResult(call: PluginCall, result: ActivityResult) {
+        val savedCall = pendingStartCall ?: call
+        pendingStartCall = null
 
         if (result.resultCode != Activity.RESULT_OK || result.data == null) {
-            activeCall.reject("Izin MediaProjection dibatalkan.")
+            savedCall.reject("Izin MediaProjection dibatalkan.")
             return
         }
 
-        pendingCall = activeCall
-        pendingResultCode = result.resultCode
-        pendingResultData = result.data
+        startForegroundServiceForCapture()
 
-        try {
-            registerServiceReadyReceiver()
-            waitingForServiceReady = true
+        val projection = projectionManager?.getMediaProjection(result.resultCode, result.data!!)
+        if (projection == null) {
+            savedCall.reject("Gagal membuat MediaProjection.")
+            return
+        }
 
-            val serviceIntent = Intent(context, AudioCaptureForegroundService::class.java).apply {
-                action = ACTION_START_CAPTURE_SERVICE
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(serviceIntent)
-            } else {
-                context.startService(serviceIntent)
-            }
+        startLoopbackInternal(projection, savedCall)
+    }
 
-            mainHandler.removeCallbacks(serviceReadyTimeoutRunnable)
-            mainHandler.postDelayed(serviceReadyTimeoutRunnable, SERVICE_READY_TIMEOUT_MS)
-        } catch (e: Exception) {
-            waitingForServiceReady = false
-            unregisterServiceReadyReceiver()
-            stopCaptureInternal(stopService = true)
-            activeCall.reject("Gagal memulai service: ${e.message}", e)
+    private fun startForegroundServiceForCapture() {
+        val serviceIntent = Intent(context, AudioCaptureForegroundService::class.java).apply {
+            action = AudioCaptureForegroundService.ACTION_START
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ContextCompat.startForegroundService(context, serviceIntent)
+        } else {
+            context.startService(serviceIntent)
         }
     }
 
-    private fun completeProjectionStart() {
-        if (projectionStarting) return
-        projectionStarting = true
-
-        val activeCall = pendingCall ?: run {
-            projectionStarting = false
-            return
-        }
-        val resultCode = pendingResultCode
-        val resultData = pendingResultData
-
-        waitingForServiceReady = false
-        mainHandler.removeCallbacks(serviceReadyTimeoutRunnable)
-        unregisterServiceReadyReceiver()
-
-        pendingCall = null
-        pendingResultCode = Activity.RESULT_CANCELED
-        pendingResultData = null
-
-        val manager = projectionManager ?: run {
-            projectionStarting = false
-            activeCall.reject("MediaProjectionManager tidak tersedia.")
-            return
-        }
-        if (resultCode != Activity.RESULT_OK || resultData == null) {
-            projectionStarting = false
-            activeCall.reject("Data MediaProjection tidak valid.")
-            return
-        }
-
-        try {
-            val projection = manager.getMediaProjection(resultCode, resultData)
-                ?: throw IllegalStateException("MediaProjection bernilai null.")
-            projection.registerCallback(projectionCallback, mainHandler)
-            mediaProjection = projection
-
-            startCaptureLoop(projection)
-            projectionStarting = false
-            notifyListeners("captureStarted", JSObject().put("status", "capturing"))
-            activeCall.resolve(JSObject().put("status", "capturing"))
-        } catch (e: SecurityException) {
-            projectionStarting = false
-            stopCaptureInternal(stopService = true)
-            notifyListeners("captureError", JSObject().put("reason", e.message ?: "security_exception"))
-            activeCall.reject("Akses MediaProjection ditolak sistem: ${e.message}", e)
-        } catch (e: Exception) {
-            projectionStarting = false
-            stopCaptureInternal(stopService = true)
-            notifyListeners("captureError", JSObject().put("reason", e.message ?: "start_failed"))
-            activeCall.reject("Gagal memulai loopback: ${e.message}", e)
-        }
-    }
-
-    private fun startCaptureLoop(projection: MediaProjection) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+    private fun startLoopbackInternal(projection: MediaProjection, call: PluginCall) {
+        stopCaptureOnly()
+        mediaProjection = projection
 
         val sampleRate = 48000
         val channelConfig = AudioFormat.CHANNEL_IN_STEREO
         val audioFormat = AudioFormat.ENCODING_PCM_16BIT
 
+        val minBuf = AudioRecord.getMinBufferSize(sampleRate, channelConfig, audioFormat)
+        val bufferSize = maxOf(minBuf, sampleRate * 2 * 2 / 25) // ~40ms stereo PCM 16-bit
+
         val configBuilder = AudioPlaybackCaptureConfiguration.Builder(projection)
             .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
             .addMatchingUsage(AudioAttributes.USAGE_GAME)
-            .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            try {
-                configBuilder.addExcludeUids(intArrayOf(Process.myUid()))
-            } catch (e: Exception) {
-                Log.w(TAG, "Gagal mengecualikan UID sendiri: ${e.message}")
-            }
-        }
-
-        val config = configBuilder.build()
-        val minBuf = AudioRecord.getMinBufferSize(sampleRate, channelConfig, audioFormat)
-        val bufferSize = maxOf(minBuf, sampleRate / 10 * 4)
-
-        Log.i(TAG, "projection sdk=${Build.VERSION.SDK_INT} minBuf=$minBuf buf=$bufferSize")
-
-        val record = AudioRecord.Builder()
+        val recorder = AudioRecord.Builder()
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(audioFormat)
@@ -234,146 +150,97 @@ class BintoroAudioCapturePlugin : Plugin() {
                     .build()
             )
             .setBufferSizeInBytes(bufferSize)
-            .setAudioPlaybackCaptureConfig(config)
+            .setAudioPlaybackCaptureConfig(configBuilder.build())
             .build()
 
-        if (record.state != AudioRecord.STATE_INITIALIZED) {
-            record.release()
-            throw IllegalStateException("AudioRecord gagal diinisialisasi untuk AudioPlaybackCapture.")
+        if (recorder.state != AudioRecord.STATE_INITIALIZED) {
+            recorder.release()
+            call.reject("AudioRecord loopback gagal diinisialisasi.")
+            return
         }
 
-        audioRecord = record
+        audioRecord = recorder
         isCapturing.set(true)
-        record.startRecording()
-        if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-            isCapturing.set(false)
-            audioRecord = null
-            record.release()
-            throw IllegalStateException("AudioRecord gagal masuk RECORDSTATE_RECORDING.")
-        }
+        recorder.startRecording()
 
-        Log.i(TAG, "AudioRecord recordingState=${record.recordingState}, bufferSize=$bufferSize")
+        notifyListeners("captureStarted", JSObject().put("sampleRate", sampleRate))
 
         captureThread = Thread({
-            val pcmBuffer = ByteArray(8192)
-            var zeroReadCount = 0
-            var chunkCount = 0
-
+            val pcmBuffer = ByteArray(bufferSize)
+            var zeroReads = 0
             while (isCapturing.get()) {
-                val read = record.read(pcmBuffer, 0, pcmBuffer.size)
-                if (read < 0) {
-                    Log.e(TAG, "AudioRecord.read error code: $read")
-                    isCapturing.set(false)
-                    mainHandler.post {
-                        notifyListeners("captureError", JSObject().put("reason", "record_read_$read"))
-                        stopCaptureInternal(stopService = true)
+                val read = recorder.read(pcmBuffer, 0, pcmBuffer.size)
+                if (read > 0) {
+                    zeroReads = 0
+                    val encoded = Base64.encodeToString(pcmBuffer, 0, read, Base64.NO_WRAP)
+                    val payload = JSObject().put("pcmBase64", encoded)
+                    notifyListeners("pcmChunk", payload)
+                } else if (read == 0) {
+                    zeroReads++
+                    if (zeroReads == 50) {
+                        notifyListeners(
+                            "captureError",
+                            JSObject().put("reason", "zero_bytes_drm_or_silent")
+                        )
                     }
+                    Thread.sleep(15)
+                } else {
+                    notifyListeners(
+                        "captureError",
+                        JSObject().put("reason", "audio_record_read_$read")
+                    )
                     break
                 }
-                if (read == 0) {
-                    zeroReadCount++
-                    if (zeroReadCount % 100 == 1) {
-                        Log.w(TAG, "AudioRecord.read mengembalikan 0 byte (cek blokir/DRM app sumber).")
-                    }
-                    try {
-                        Thread.sleep(10)
-                    } catch (_: InterruptedException) {
-                        break
-                    }
-                    continue
-                }
-                zeroReadCount = 0
-                chunkCount++
-                if (chunkCount == 1 || chunkCount % 250 == 0) {
-                    Log.d(TAG, "Mengirim pcmChunk #$chunkCount ($read bytes)")
-                }
-
-                val b64 = Base64.encodeToString(pcmBuffer, 0, read, Base64.NO_WRAP)
-                val payload = JSObject()
-                    .put("pcmBase64", b64)
-                    .put("sampleRate", sampleRate)
-                    .put("channels", 2)
-                notifyListeners("pcmChunk", payload)
             }
-        }, "BintoroAudioCaptureThread").apply { start() }
+        }, "BintoroLoopbackReader").apply {
+            isDaemon = true
+            start()
+        }
+
+        call.resolve(JSObject().put("status", "started"))
     }
 
     @PluginMethod
     fun stopSystemLoopback(call: PluginCall) {
-        stopCaptureInternal(stopService = true)
+        stopCaptureOnly()
+        stopForegroundServiceForCapture()
+        notifyListeners("captureStopped", JSObject().put("reason", "stopped"))
         call.resolve(JSObject().put("status", "stopped"))
     }
 
-    private fun registerServiceReadyReceiver() {
-        if (serviceReadyReceiverRegistered) return
-        val filter = IntentFilter(ACTION_SERVICE_READY)
-        ContextCompat.registerReceiver(
-            context,
-            serviceReadyReceiver,
-            filter,
-            ContextCompat.RECEIVER_NOT_EXPORTED
-        )
-        serviceReadyReceiverRegistered = true
-    }
-
-    private fun unregisterServiceReadyReceiver() {
-        if (!serviceReadyReceiverRegistered) return
-        try {
-            context.unregisterReceiver(serviceReadyReceiver)
-        } catch (_: Exception) {
-        }
-        serviceReadyReceiverRegistered = false
-    }
-
-    private fun stopCaptureInternal(stopService: Boolean) {
-        waitingForServiceReady = false
-        projectionStarting = false
+    private fun stopCaptureOnly() {
         isCapturing.set(false)
-        mainHandler.removeCallbacks(serviceReadyTimeoutRunnable)
-        unregisterServiceReadyReceiver()
-
         try {
-            audioRecord?.stop()
-        } catch (_: Exception) {
-        }
-
-        try {
-            captureThread?.join(500)
+            captureThread?.join(400)
         } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
         }
         captureThread = null
 
         try {
-            audioRecord?.release()
-        } catch (_: Exception) {
+            audioRecord?.stop()
+        } catch (_: IllegalStateException) {
         }
+        audioRecord?.release()
         audioRecord = null
 
-        try {
-            mediaProjection?.unregisterCallback(projectionCallback)
-            mediaProjection?.stop()
-        } catch (_: Exception) {
-        }
+        mediaProjection?.stop()
         mediaProjection = null
-
-        pendingCall = null
-        pendingResultCode = Activity.RESULT_CANCELED
-        pendingResultData = null
-
-        if (stopService) {
-            stopServiceInternal()
-        }
     }
 
-    private fun stopServiceInternal() {
+    private fun stopForegroundServiceForCapture() {
+        val serviceIntent = Intent(context, AudioCaptureForegroundService::class.java).apply {
+            action = AudioCaptureForegroundService.ACTION_STOP
+        }
         try {
-            context.stopService(Intent(context, AudioCaptureForegroundService::class.java))
+            context.stopService(serviceIntent)
         } catch (_: Exception) {
         }
     }
 
     override fun handleOnDestroy() {
-        stopCaptureInternal(stopService = true)
+        stopCaptureOnly()
+        stopForegroundServiceForCapture()
         super.handleOnDestroy()
     }
 }
