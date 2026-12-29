@@ -1391,7 +1391,6 @@ let lastNativeChunkAt = 0;
   }
 
   window.addEventListener("bintoro:racks-mounted", () => {
-    hideManualRoutingControls();
     buildLedMeters();
     build32FaderUI();
     initAllKnobs();
@@ -1406,7 +1405,42 @@ let lastNativeChunkAt = 0;
   } else {
     initApp();
   }
+const HARDWIRED_INPUT_MODE = "auto-phone";
+const HARDWIRED_CHANNEL_MODE = "stereo";
 
+function lockHardwiredRoutingState() {
+  const setVal = (id, val) => {
+    const node = el(id);
+    if (!node) return;
+    if (node.value !== val) node.value = val;
+    if (node.tagName === "BUTTON" || node.tagName === "SELECT") {
+      node.setAttribute("tabindex", "-1");
+      node.setAttribute("aria-hidden", "true");
+    }
+  };
+  setVal("inputSelect", HARDWIRED_INPUT_MODE);
+  setVal("inputModeSelect", HARDWIRED_CHANNEL_MODE);
+  setVal("outputSelect", "default");
+  setVal("outChannelMode", "stereo");
+}
+
+function connectSingleLoopbackToDsp(sourceNode) {
+  if (!sourceNode || !preGainNode) return;
+  try { sourceNode.disconnect(); } catch (_) {}
+  sourceNode.connect(preGainNode);
+  if (audioCtx?.sampleRate) {
+    window.dispatchEvent(
+      new CustomEvent("bintoro:sr-updated", { detail: { sampleRate: audioCtx.sampleRate } })
+    );
+  }
+}
+
+function resetNativeLoopbackBuffer(reason = "") {
+  nativeWriteIdx = 0;
+  nativeReadIdx = 0;
+  try { nativePcmWorkletNode?.port.postMessage({ type: "reset" }); } catch (_) {}
+  if (reason) updateAutoPhoneStatus(reason);
+}
   // --- Native Loopback PCM Bridge & Background Keep-Alive ---
   function decodeBase64Pcm16Stereo(pcmBase64) {
     const bin = atob(pcmBase64);
@@ -1606,12 +1640,38 @@ let lastNativeChunkAt = 0;
     return true;
   }
 
+ let hardwiredWindowListenersBound = false;
+
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState === "visible") {
+      lockHardwiredRoutingState();
       if (audioCtx && engineRunning && audioCtx.state === "suspended") {
-        try { await audioCtx.resume(); } catch (_) {}
+        try {
+          await audioCtx.resume();
+        } catch (_) {}
       }
       await ensureNativeLoopbackBridge().catch(() => {});
     }
   });
+
+  if (!hardwiredWindowListenersBound) {
+    hardwiredWindowListenersBound = true;
+
+    window.addEventListener("bintoro:native-pcm", (ev) => {
+      const base64 = ev?.detail?.pcmBase64 || ev?.detail?.data;
+      if (!base64) return;
+      if (audioCtx && audioCtx.state !== "running") {
+        audioCtx.resume().catch(() => {});
+      }
+      pushNativePcm16Base64(base64);
+    });
+
+    window.addEventListener("bintoro:capture-stopped", (ev) => {
+      resetNativeLoopbackBuffer(`Loopback berhenti (${ev?.detail?.reason || "stopped"})`);
+    });
+
+    window.addEventListener("bintoro:capture-error", (ev) => {
+      resetNativeLoopbackBuffer(`Loopback error: ${ev?.detail?.reason || "unknown"}`);
+    });
+  }
 })();
