@@ -1,8 +1,13 @@
-/* Rack 01: I/O Routing, Master Trim & Brand Display */
+/* Sembunyikan kontrol kompatibilitas agar tidak muncul di UI namun tetap ada di DOM */
+.rack-01 .routing-hidden-compat {
+  display: none !important;
+}
+
 .rack-01 .rack-grid-3col {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 1fr minmax(260px, 340px) 1fr;
+  gap: 12px;
+  align-items: stretch;
 }
 
 .rack-01 .rack-col {
@@ -12,102 +17,156 @@
   min-width: 0;
 }
 
-.rack-01 .knob-row-3 {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding-top: 4px;
-}
-
-.rack-01 .logo-led-frame {
-  position: relative;
+.rack-01 .rack-panel {
   height: 100%;
-  min-height: 185px;
-  border: 2px solid #d4af37;
-  border-radius: 6px;
-  background: radial-gradient(circle at center, #2b2112 0%, #0d0f14 85%);
+  background: linear-gradient(180deg, #131519 0%, #1a1d23 100%);
+  border: 1px solid #0c0d10;
+  border-radius: 5px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 6px;
-  overflow: hidden;
-  box-shadow: 0 0 calc(16px * var(--beat-glow, 0.2)) rgba(212, 175, 55, 0.55);
+  gap: 8px;
 }
 
-.rack-01 .logo-middle-wrap {
+.rack-01 .panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  flex: 1;
-  min-width: 0;
+  flex-wrap: wrap;
 }
 
-.rack-01 .logo-brand-core {
-  text-align: center;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
+.rack-01 .panel-title {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--silkscreen-dim);
+  text-transform: uppercase;
+}
+
+.rack-01 .sr-badge {
+  background: #080a0c;
+  border: 1px solid #2e3440;
+  color: var(--cyan-vfd);
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.rack-01 .knob-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  align-items: center;
+  justify-items: center;
+}
+
+.rack-01 .knob-unit {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  text-align: center;
 }
 
-.rack-01 .brand-main {
-  font-size: clamp(18px, 2.2vw, 30px);
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  line-height: 1.05;
-  white-space: nowrap;
-  color: #e2b857;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-}
-
-.rack-01 .brand-sub {
-  font-size: clamp(10px, 1vw, 13px);
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  line-height: 1.25;
-  white-space: nowrap;
-  color: #f3d27a;
-}
-
-.rack-01 .brand-script {
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: clamp(14px, 1.8vw, 22px);
-  line-height: 1.15;
-  white-space: nowrap;
-  color: #d4af37;
-  margin: 2px 0;
-}
-
-.rack-01 .brand-tag {
-  font-size: clamp(6.5px, 0.72vw, 8.5px);
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: #cbd5e1;
-}
-
-/* Tampilkan gambar logo penuh di dalam frame tanpa terpotong (semua ukuran layar) */
-#logoLedFrame,
-.rack-01 .logo-led-frame {
+.rack-01 .rotary-knob {
   position: relative;
-  overflow: hidden;
-  min-height: 185px;
-}
-
-#logoLedFrame .logo-brand-core,
-#logoLedFrame .bintoro-hero-center,
-#logoLedFrame picture {
-  width: 100%;
-  height: 100%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #1f232b;
+  border: 2px solid #090a0c;
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.rack-01 .knob-cap {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #15171c;
+  border: 1px solid #0b0c0e;
+  position: relative;
+  pointer-events: none;
+}
+
+.rack-01 .knob-cap::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.5px;
+  height: 8px;
+  background: var(--behringer-amber);
+}
+
+.rack-01 .knob-label {
+  font-size: 8.5px;
+  font-weight: 800;
+  color: var(--silkscreen);
+  margin-top: 4px;
+}
+
+.rack-01 .knob-val {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--cyan-vfd);
+}
+
+.rack-01 .inline-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.rack-01 .center-logo-col {
+  justify-content: center;
+}
+
+.rack-01 .logo-led-frame {
+  position: relative;
+  background: #0b0d11;
+  border: 1px solid #2b3240;
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rack-01 .led-mode-badge {
+  align-self: flex-end;
+  background: rgba(10, 12, 16, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: #ffd56b;
+  font-size: 7.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.rack-01 .logo-middle-wrap {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) 8px;
+  gap: 5px;
+  align-items: stretch;
+}
+
+.rack-01 .logo-brand-core {
+  background: #090a0c;
+  border: 1px solid #283244;
+  border-radius: 6px;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #logoLedFrame img,
@@ -123,17 +182,6 @@
   object-position: center !important;
   transform: none !important;
   display: block !important;
-}
-
-/* Sembunyikan kontrol & kompatibilitas routing */
-.rack-01 .routing-hidden-compat,
-.rack-01 #inputSelect,
-.rack-01 #inputModeSelect,
-.rack-01 #outputSelect,
-.rack-01 #outChannelMode,
-.rack-01 #captureTabBtn,
-.rack-01 #scanIoBtn {
-  display: display: revert
 }
 
 @media (max-width: 900px) {
