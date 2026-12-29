@@ -15,9 +15,14 @@ class MainActivity : BridgeActivity() {
     private val runtimePermissionsLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
             val granted = results.values.all { it }
+            val detailJson = results.entries.joinToString(
+                prefix = "{",
+                postfix = "}"
+            ) { (k, v) -> "\"$k\":$v" }
+
             val jsCall = """
                 window.dispatchEvent(new CustomEvent('bintoro:runtime-permissions', {
-                    detail: { granted: $granted }
+                    detail: { granted: $granted, permissions: $detailJson }
                 }));
             """.trimIndent()
             bridge?.webView?.post {
@@ -30,8 +35,8 @@ class MainActivity : BridgeActivity() {
         super.onCreate(savedInstanceState)
     }
 
-    override fun onStart() {
-        super.onStart()
+    override fun onResume() {
+        super.onResume()
         if (!permissionPromptedInSession) {
             permissionPromptedInSession = true
             requestAudioRuntimePermissionsIfNeeded()
@@ -41,18 +46,18 @@ class MainActivity : BridgeActivity() {
     private fun requestAudioRuntimePermissionsIfNeeded() {
         val needed = mutableListOf<String>()
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            needed.add(Manifest.permission.RECORD_AUDIO)
-        }
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED
             ) {
                 needed.add(Manifest.permission.POST_NOTIFICATIONS)
             }
+        }
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.RECORD_AUDIO)
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
