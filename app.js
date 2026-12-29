@@ -142,6 +142,18 @@
   let dynamicFbqOffsets = new Float32Array(32).fill(0);
   let lastFbqCheckMs = 0;
 
+  // Native Loopback PCM Bridge State
+  let nativePcmWorkletNode = null;
+  let nativePcmScriptNode = null;
+  let nativeWorkletReady = false;
+  let nativeListeners = [];
+  let nativeBridgeReady = false;
+  const NATIVE_RING_CAP = 96000;
+  const nativeRingL = new Float32Array(NATIVE_RING_CAP);
+  const nativeRingR = new Float32Array(NATIVE_RING_CAP);
+  let nativeWriteIdx = 0;
+  let nativeReadIdx = 0;
+
   const dbToLinear = (db) => Math.pow(10, db / 20);
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
   const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
@@ -242,12 +254,16 @@
 
   async function stopNativeLoopbackSafe() {
     const plugin = window.Capacitor?.Plugins?.BintoroAudioCapture;
-    if (!plugin || typeof plugin.stopSystemLoopback !== "function") return;
-    try {
-      await plugin.stopSystemLoopback();
-    } catch (_) {}
+    if (plugin && typeof plugin.stopSystemLoopback === "function") {
+      try {
+        await plugin.stopSystemLoopback();
+      } catch (_) {}
+    }
     nativeWriteIdx = 0;
     nativeReadIdx = 0;
+    try {
+      nativePcmWorkletNode?.port.postMessage({ type: "reset" });
+    } catch (_) {}
   }
 
   function makeSoftSatCurve(driveDb = 2.0, samples = 2048) {
@@ -1384,35 +1400,126 @@
   }
 
   // --- Native Loopback PCM Bridge & Background Keep-Alive ---
-  let nativePcmScriptNode = null;
-  let nativeListeners = [];
-  let nativeBridgeReady = false;
-  const NATIVE_RING_CAP = 96000;
-  const nativeRingL = new Float32Array(NATIVE_RING_CAP);
-  const nativeRingR = new Float32Array(NATIVE_RING_CAP);
-  let nativeWriteIdx = 0;
-  let nativeReadIdx = 0;
+  function decodeBase64Pcm16Stereo(pcmBase64) {
+    const bin = atob(pcmBase64);
+    const byteLen = bin.length;
+    if (byteLen < 4) return null;
+    const frameCount = byteLen >> 2;
+    const l = new Float32Array(frameCount);
+    const r = new Float32Array(frameCount);
+    const bytes = new Uint8Array(byteLen);
+    for (let i = 0; i < byteLen; i++) bytes[i] = bin.charCodeAt(i);
+    const view = new DataView(bytes.buffer);
+    for (let i = 0; i < frameCount; i++) {
+      const off = i * 4;
+      l[i] = view.getInt16(off, true) / 32768;
+      r[i] = view.getInt16(off + 2, true) / 32768;
+    }
+    return { l, r };
+  }
 
   function pushNativePcm16Base64(pcmBase64) {
     if (!pcmBase64) return;
-    const bin = atob(pcmBase64);
-    const byteLen = bin.length;
-    if (byteLen < 2) return;
-    const view = new DataView(new ArrayBuffer(byteLen));
-    for (let i = 0; i < byteLen; i++) view.setUint8(i, bin.charCodeAt(i));
+    const decoded = decodeBase64Pcm16Stereo(pcmBase64);
+    if (!decoded) return;
+    const { l, r } = decoded;
 
-    const totalSamples = byteLen >> 1;
-    for (let i = 0; i + 1 < totalSamples; i += 2) {
-      const l = view.getInt16(i * 2, true) / 32768;
-      const r = view.getInt16((i + 1) * 2, true) / 32768;
+    if (nativePcmWorkletNode) {
+      nativePcmWorkletNode.port.postMessage({ type: "pcm", l, r }, [l.buffer, r.buffer]);
+      return;
+    }
+
+    for (let i = 0; i < l.length; i++) {
       const next = (nativeWriteIdx + 1) % NATIVE_RING_CAP;
       if (next === nativeReadIdx) {
         nativeReadIdx = (nativeReadIdx + 1) % NATIVE_RING_CAP;
       }
-      nativeRingL[nativeWriteIdx] = l;
-      nativeRingR[nativeWriteIdx] = r;
+      nativeRingL[nativeWriteIdx] = l[i];
+      nativeRingR[nativeWriteIdx] = r[i];
       nativeWriteIdx = next;
     }
+  }
+
+  async function ensureNativeWorklet(targetInput) {
+    if (nativePcmWorkletNode || !audioCtx?.audioWorklet) return false;
+    if (!nativeWorkletReady) {
+      const code = `
+        class BintoroLoopbackProcessor extends AudioWorkletProcessor {
+          constructor() {
+            super();
+            this.cap = 96000;
+            this.l = new Float32Array(this.cap);
+            this.r = new Float32Array(this.cap);
+            this.w = 0;
+            this.readPos = 0;
+            this.avail = 0;
+            this.primed = false;
+            this.port.onmessage = (e) => {
+              const d = e.data;
+              if (!d) return;
+              if (d.type === "reset") {
+                this.w = 0; this.readPos = 0; this.avail = 0; this.primed = false;
+                return;
+              }
+              if (d.type === "pcm" && d.l && d.r) {
+                const len = Math.min(d.l.length, d.r.length);
+                for (let i = 0; i < len; i++) {
+                  this.l[this.w] = d.l[i];
+                  this.r[this.w] = d.r[i];
+                  this.w = (this.w + 1) % this.cap;
+                  if (this.avail < this.cap) {
+                    this.avail++;
+                  } else {
+                    this.readPos = (this.readPos + 1) % this.cap;
+                  }
+                }
+              }
+            };
+          }
+          process(inputs, outputs) {
+            const out = outputs[0];
+            if (!out || out.length < 2) return true;
+            const outL = out[0];
+            const outR = out[1];
+            const prebuffer = 3600;
+            if (!this.primed && this.avail < prebuffer) {
+              outL.fill(0); outR.fill(0);
+              return true;
+            }
+            this.primed = true;
+            for (let i = 0; i < outL.length; i++) {
+              if (this.avail > 0) {
+                outL[i] = this.l[this.readPos];
+                outR[i] = this.r[this.readPos];
+                this.readPos = (this.readPos + 1) % this.cap;
+                this.avail--;
+              } else {
+                outL[i] = 0; outR[i] = 0;
+              }
+            }
+            return true;
+          }
+        }
+        registerProcessor("bintoro-loopback-processor", BintoroLoopbackProcessor);
+      `;
+      const blob = new Blob([code], { type: "application/javascript" });
+      const url = URL.createObjectURL(blob);
+      try {
+        await audioCtx.audioWorklet.addModule(url);
+        nativeWorkletReady = true;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    const node = new AudioWorkletNode(audioCtx, "bintoro-loopback-processor", {
+      numberOfInputs: 0,
+      numberOfOutputs: 1,
+      outputChannelCount: [2],
+    });
+    node.connect(targetInput);
+    nativePcmWorkletNode = node;
+    return true;
   }
 
   async function ensureNativeLoopbackBridge() {
@@ -1423,24 +1530,32 @@
     const targetInput = preGainNode || micSumNode;
     if (!targetInput || !audioCtx) return false;
 
-    if (!nativePcmScriptNode) {
-      const node = audioCtx.createScriptProcessor(1024, 0, 2);
-      node.onaudioprocess = (ev) => {
-        const outL = ev.outputBuffer.getChannelData(0);
-        const outR = ev.outputBuffer.getChannelData(1);
-        for (let i = 0; i < outL.length; i++) {
-          if (nativeReadIdx !== nativeWriteIdx) {
-            outL[i] = nativeRingL[nativeReadIdx];
-            outR[i] = nativeRingR[nativeReadIdx];
-            nativeReadIdx = (nativeReadIdx + 1) % NATIVE_RING_CAP;
-          } else {
-            outL[i] = 0;
-            outR[i] = 0;
+    if (!nativePcmWorkletNode && !nativePcmScriptNode) {
+      let workletOk = false;
+      try {
+        workletOk = await ensureNativeWorklet(targetInput);
+      } catch (_) {
+        workletOk = false;
+      }
+      if (!workletOk) {
+        const node = audioCtx.createScriptProcessor(2048, 0, 2);
+        node.onaudioprocess = (ev) => {
+          const outL = ev.outputBuffer.getChannelData(0);
+          const outR = ev.outputBuffer.getChannelData(1);
+          for (let i = 0; i < outL.length; i++) {
+            if (nativeReadIdx !== nativeWriteIdx) {
+              outL[i] = nativeRingL[nativeReadIdx];
+              outR[i] = nativeRingR[nativeReadIdx];
+              nativeReadIdx = (nativeReadIdx + 1) % NATIVE_RING_CAP;
+            } else {
+              outL[i] = 0;
+              outR[i] = 0;
+            }
           }
-        }
-      };
-      node.connect(targetInput);
-      nativePcmScriptNode = node;
+        };
+        node.connect(targetInput);
+        nativePcmScriptNode = node;
+      }
     }
 
     if (nativeListeners.length === 0 && typeof plugin.addListener === "function") {
@@ -1458,6 +1573,7 @@
         await plugin.addListener("captureStopped", (payload) => {
           nativeWriteIdx = 0;
           nativeReadIdx = 0;
+          nativePcmWorkletNode?.port.postMessage({ type: "reset" });
           updateAutoPhoneStatus(`Loopback berhenti (${payload?.reason || "stopped"})`);
         })
       );
