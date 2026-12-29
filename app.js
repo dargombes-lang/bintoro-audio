@@ -1335,16 +1335,37 @@ function bindEnginePowerButton() {
     if (el("logoLedModeBtn")) el("logoLedModeBtn").onclick = (e) => { e.stopPropagation(); logoLedMode = (logoLedMode + 1) % LOGO_LED_MODES.length; e.currentTarget.textContent = LOGO_LED_MODES[logoLedMode]; };
     if (el("rtaModeBtn")) el("rtaModeBtn").onclick = (e) => { e.stopPropagation(); rtaModeIndex = (rtaModeIndex + 1) % RTA_MODES.length; e.currentTarget.textContent = RTA_LABELS[rtaModeIndex]; drawEqAndRta(); };
     bindEnginePowerButton();
-    if (el("androidLoopbackBtn")) {
-      el("androidLoopbackBtn").onclick = async () => {
-        await ensureAudioEngine();
-        const bridged = await ensureNativeLoopbackBridge();
-        await bindAutoPhoneAudio(true);
-        if (!bridged) {
-          updateAutoPhoneStatus("Plugin BintoroAudioCapture belum terdeteksi di WebView");
-        }
-      };
+   if (el("androidLoopbackBtn")) {
+  const lbBtn = el("androidLoopbackBtn");
+  lbBtn.style.display = "";
+  lbBtn.disabled = false;
+  lbBtn.onclick = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await ensureAudioEngine();
+      const bridged = await ensureNativeLoopbackBridge();
+      if (!bridged) {
+        updateAutoPhoneStatus("Plugin BintoroAudioCapture belum terdeteksi di WebView");
+        return;
+      }
+      if (lbBtn.dataset.loopbackActive === "1") {
+        await stopNativeLoopbackSafe();
+        lbBtn.dataset.loopbackActive = "0";
+        lbBtn.classList.remove("active-green");
+        updateAutoPhoneStatus("Loopback dihentikan");
+        return;
+      }
+      await bindAutoPhoneAudio(true);
+      lbBtn.dataset.loopbackActive = "1";
+      lbBtn.classList.add("active-green");
+    } catch (err) {
+      lbBtn.dataset.loopbackActive = "0";
+      lbBtn.classList.remove("active-green");
+      updateAutoPhoneStatus("Loopback gagal: " + (err?.message || err));
     }
+  };
+}
     if (el("testToneBtn")) {
       el("testToneBtn").onclick = async (e) => {
         await ensureAudioEngine();
