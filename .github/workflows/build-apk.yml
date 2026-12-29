@@ -47,19 +47,29 @@ jobs:
               rm -rf android.bak
               mv android android.bak
               npx cap add android
-              cp -r android.bak/app/src/main/java android/app/src/main/ 2>/dev/null || true
-              cp -r android.bak/app/src/main/res android/app/src/main/ 2>/dev/null || true
-              cp android.bak/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml 2>/dev/null || true
+              mkdir -p android/app/src/main/java/com/bintoro/audio
+              cp -r android.bak/app/src/main/java/. android/app/src/main/java/ 2>/dev/null || true
+              cp -r android.bak/app/src/main/res/. android/app/src/main/res/ 2>/dev/null || true
+              if [ -f "android.bak/app/src/main/AndroidManifest.xml" ]; then
+                cp android.bak/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+              fi
               rm -rf android.bak
             else
               npx cap add android
             fi
           fi
 
+      - name: Verify native capture files exist
+        run: |
+          ls -la android/app/src/main/java/com/bintoro/audio/
+          test -f android/app/src/main/java/com/bintoro/audio/AudioCaptureForegroundService.kt
+          test -f android/app/src/main/java/com/bintoro/audio/BintoroAudioCapturePlugin.kt
+          test -f android/app/src/main/java/com/bintoro/audio/MainActivity.kt
+
       - name: Sync web assets
         run: npx cap sync android
 
-      - name: Ensure audio & background permissions in AndroidManifest.xml
+      - name: Ensure audio & background permissions and service in AndroidManifest.xml
         run: |
           node -e '
           const fs = require("fs");
@@ -73,15 +83,27 @@ jobs:
             "android.permission.BLUETOOTH_CONNECT",
             "android.permission.WAKE_LOCK",
             "android.permission.FOREGROUND_SERVICE",
-            "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+            "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+            "android.permission.POST_NOTIFICATIONS"
           ];
           const missing = requiredPerms
             .filter((p) => !xml.includes(p))
             .map((p) => `    <uses-permission android:name="${p}" />`);
           if (missing.length > 0) {
             xml = xml.replace("<application", missing.join("\n") + "\n\n    <application");
-            fs.writeFileSync(manifestPath, xml, "utf8");
           }
+          if (!xml.includes("AudioCaptureForegroundService")) {
+            const serviceTag = [
+              "        <service",
+              "            android:name=\".AudioCaptureForegroundService\"",
+              "            android:exported=\"false\"",
+              "            android:foregroundServiceType=\"mediaProjection|microphone\"",
+              "            tools:targetApi=\"q\" />"
+            ].join("\n");
+            xml = xml.replace("</application>", `${serviceTag}\n\n    </application>`);
+          }
+          fs.writeFileSync(manifestPath, xml, "utf8");
           '
 
       - name: Replace ic_launcher_foreground with custom icon
