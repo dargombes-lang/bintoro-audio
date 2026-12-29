@@ -133,7 +133,7 @@
 .rack-01 #outChannelMode,
 .rack-01 #captureTabBtn,
 .rack-01 #scanIoBtn {
-  display: none !important;
+  display: display: revert
 }
 
 @media (max-width: 900px) {
