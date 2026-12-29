@@ -17,8 +17,6 @@ function hideRoutingUI() {
     "#captureTabBtn",
     "#scanIoBtn",
     "#refreshDevicesBtn",
-    "#androidLoopbackBtn",
-    "#routingStatus",
     ".routing-hidden-compat",
     ".routing-bay",
     ".io-routing-panel",
@@ -29,8 +27,8 @@ function hideRoutingUI() {
     ".input-routing",
     ".output-routing",
   ];
-  document.querySelectorAll(selectors.join(",")).forEach((el) => {
-    el.style.setProperty("display", "none", "important");
+  document.querySelectorAll(selectors.join(",")).forEach((node) => {
+    node.style.setProperty("display", "none", "important");
   });
 }
 
