@@ -25,14 +25,17 @@
             <span class="knob-val editable-val" id="finalMasterVal">0.0 dB</span>
           </div>
         </div>
-      </div>
-
-      <!-- Hidden compatibility controls so app.js queries never throw -->
-      <div class="routing-hidden-compat" aria-hidden="true">
-        <button type="button" id="captureTabBtn"></button>
-        <button type="button" id="scanIoBtn"></button>
-        <select id="inputSelect"><option value="auto-phone">Auto Phone Audio</option></select>
-        <select id="inputModeSelect"><option value="stereo">Stereo (L + R)</option></select>
+        <div class="inline-row" style="margin-top: 8px; gap: 6px; flex-wrap: wrap;">
+          <button type="button" class="hw-btn active-amber" id="captureTabBtn">AUTO LOOPBACK</button>
+          <button type="button" class="hw-btn" id="scanIoBtn">REFRESH</button>
+          <select class="hw-select" id="inputSelect" style="flex: 1; min-width: 140px;">
+            <option value="auto-phone">Auto Phone Audio (No Mic)</option>
+          </select>
+          <select class="hw-select" id="inputModeSelect" style="width: 115px;">
+            <option value="stereo">Stereo (L + R)</option>
+            <option value="mono">Mono</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -75,12 +78,21 @@
           <input type="text" class="hw-input" id="customPresetName" placeholder="Simpan preset baru..." />
           <button type="button" class="hw-btn" id="savePresetBtn">STORE</button>
         </div>
+        <div class="inline-row" style="margin-top: 6px; gap: 6px;">
+          <select class="hw-select" id="outputSelect" style="flex: 1;">
+            <option value="default">Default System Output</option>
+          </select>
+          <select class="hw-select" id="outChannelMode" style="width: 120px;">
+            <option value="stereo">Stereo Out (L + R)</option>
+            <option value="mono">Mono Out</option>
+            <option value="left">Left Only</option>
+            <option value="right">Right Only</option>
+          </select>
+        </div>
       </div>
 
       <!-- Hidden compatibility controls so app.js queries never throw -->
       <div class="routing-hidden-compat" aria-hidden="true">
-        <select id="outputSelect"><option value="default">Default System Output</option></select>
-        <select id="outChannelMode"><option value="stereo">Stereo Out (L + R)</option></select>
         <button type="button" id="phaseBtn"></button>
         <button type="button" id="limiterBtn"></button>
       </div>
