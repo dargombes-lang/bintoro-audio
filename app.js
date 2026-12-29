@@ -195,7 +195,7 @@ let lastNativeChunkAt = 0;
   function hideManualRoutingControls() {
     ["inputSelect", "outputSelect", "captureTabBtn", "refreshDevicesBtn"].forEach((id) => {
       const node = el(id);
-      if (node) node.style.display = "none";
+      if (node) node.style.display = "";
     });
   }
 
