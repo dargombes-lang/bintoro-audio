@@ -148,11 +148,19 @@
   let nativeWorkletReady = false;
   let nativeListeners = [];
   let nativeBridgeReady = false;
+  let nativeChunkCount = 0;
+let nativeByteCount = 0;
+let lastNativeChunkAt = 0;
   const NATIVE_RING_CAP = 96000;
   const nativeRingL = new Float32Array(NATIVE_RING_CAP);
   const nativeRingR = new Float32Array(NATIVE_RING_CAP);
   let nativeWriteIdx = 0;
   let nativeReadIdx = 0;
+  function updateLoopbackDiagStatus(prefix) {
+  const secAgo = lastNativeChunkAt ? ((performance.now() - lastNativeChunkAt) / 1000).toFixed(1) : "-";
+  const mode = nativePcmWorkletNode ? "worklet" : nativePcmScriptNode ? "script" : "none";
+  updateAutoPhoneStatus(`${prefix} [${mode} | chunks:${nativeChunkCount} | ${nativeByteCount}B | ${secAgo}s]`);
+}
 
   const dbToLinear = (db) => Math.pow(10, db / 20);
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
@@ -1561,11 +1569,22 @@
     if (nativeListeners.length === 0 && typeof plugin.addListener === "function") {
       nativeListeners.push(
         await plugin.addListener("pcmChunk", (payload) => {
-          if (payload && payload.pcmBase64) pushNativePcm16Base64(payload.pcmBase64);
+          if (payload && payload.pcmBase64) {
+            nativeChunkCount++;
+            nativeByteCount += payload.pcmBase64.length;
+            lastNativeChunkAt = performance.now();
+            pushNativePcm16Base64(payload.pcmBase64);
+            if (nativeChunkCount === 1 || nativeChunkCount % 50 === 0) {
+              updateLoopbackDiagStatus("Native Loopback Aktif");
+            }
+          }
         })
       );
       nativeListeners.push(
         await plugin.addListener("captureStarted", () => {
+          nativeChunkCount = 0;
+          nativeByteCount = 0;
+          lastNativeChunkAt = 0;
           updateAutoPhoneStatus("Native Loopback Aktif (Mic OFF • Auto Out)");
         })
       );
@@ -1574,12 +1593,12 @@
           nativeWriteIdx = 0;
           nativeReadIdx = 0;
           nativePcmWorkletNode?.port.postMessage({ type: "reset" });
-          updateAutoPhoneStatus(`Loopback berhenti (${payload?.reason || "stopped"})`);
+          updateLoopbackDiagStatus(`Loopback berhenti (${payload?.reason || "stopped"})`);
         })
       );
       nativeListeners.push(
         await plugin.addListener("captureError", (payload) => {
-          updateAutoPhoneStatus(`Loopback error: ${payload?.reason || "unknown"}`);
+          updateLoopbackDiagStatus(`Loopback error: ${payload?.reason || "unknown"}`);
         })
       );
     }
