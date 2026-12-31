@@ -3,6 +3,26 @@ export function initRack01(ctx = {}) {
   const root = document.getElementById("rack01");
   if (!root) return null;
 
+  const ensureLogoLeds = () => {
+    const fillStrip = (selector, count, className) => {
+      const strip = root.querySelector(selector);
+      if (!strip || strip.children.length === count) return;
+      strip.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const seg = document.createElement("span");
+        seg.className = className;
+        strip.appendChild(seg);
+      }
+    };
+
+    fillStrip("#logoLedTop", 24, "logo-led-dot");
+    fillStrip("#logoLedBottom", 24, "logo-led-dot");
+    fillStrip("#logoLedLeft", 12, "logo-side-seg");
+    fillStrip("#logoLedRight", 12, "logo-side-seg");
+  };
+
+  ensureLogoLeds();
+
   const lockAutoRouting = () => {
     const inputSelect = root.querySelector("#inputSelect");
     const inputModeSelect = root.querySelector("#inputModeSelect");
@@ -53,12 +73,18 @@ export function initRack01(ctx = {}) {
       modeIdx = (modeIdx + 1) % modes.length;
       modeBtn.textContent = modes[modeIdx];
       root.dataset.ledMode = modes[modeIdx];
+      window.dispatchEvent(
+        new CustomEvent("bintoro:logo-led-mode", {
+          detail: { modeIndex: modeIdx, label: modes[modeIdx] },
+        })
+      );
     });
   }
 
   return {
     root,
     ctx,
+    ensureLogoLeds,
     lockAutoRouting,
     destroy: () => {
       window.removeEventListener("bintoro:sr-updated", onSampleRateUpdated);
