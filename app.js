@@ -118,7 +118,7 @@
   let masterPeqBands = createDefaultMasterPeq();
 
   let logoLedMode = 0;
-  const LOGO_LED_MODES = ["LED: SPECTRUM", "LED: PULSE", "LED: OFF"];
+  const LOGO_LED_MODES = ["LED: SPECTRUM", "LED: BEAT PULSE", "LED: VU METER"];
 
   let rtaModeIndex = 0;
   const RTA_MODES = ["curve", "led-bar", "solid-bar", "mirror", "dots"];
@@ -149,18 +149,19 @@
   let nativeListeners = [];
   let nativeBridgeReady = false;
   let nativeChunkCount = 0;
-let nativeByteCount = 0;
-let lastNativeChunkAt = 0;
+  let nativeByteCount = 0;
+  let lastNativeChunkAt = 0;
   const NATIVE_RING_CAP = 96000;
   const nativeRingL = new Float32Array(NATIVE_RING_CAP);
   const nativeRingR = new Float32Array(NATIVE_RING_CAP);
   let nativeWriteIdx = 0;
   let nativeReadIdx = 0;
+
   function updateLoopbackDiagStatus(prefix) {
-  const secAgo = lastNativeChunkAt ? ((performance.now() - lastNativeChunkAt) / 1000).toFixed(1) : "-";
-  const mode = nativePcmWorkletNode ? "worklet" : nativePcmScriptNode ? "script" : "none";
-  updateAutoPhoneStatus(`${prefix} [${mode} | chunks:${nativeChunkCount} | ${nativeByteCount}B | ${secAgo}s]`);
-}
+    const secAgo = lastNativeChunkAt ? ((performance.now() - lastNativeChunkAt) / 1000).toFixed(1) : "-";
+    const mode = nativePcmWorkletNode ? "worklet" : nativePcmScriptNode ? "script" : "none";
+    updateAutoPhoneStatus(`${prefix} [${mode} | chunks:${nativeChunkCount} | ${nativeByteCount}B | ${secAgo}s]`);
+  }
 
   const dbToLinear = (db) => Math.pow(10, db / 20);
   const linearToDb = (lin) => (lin <= 0.00001 ? -100 : 20 * Math.log10(lin));
@@ -195,7 +196,7 @@ let lastNativeChunkAt = 0;
   function hideManualRoutingControls() {
     ["inputSelect", "outputSelect", "captureTabBtn", "refreshDevicesBtn"].forEach((id) => {
       const node = el(id);
-      if (node) node.style.display = "";
+      if (node) node.style.display = "none";
     });
   }
 
@@ -429,30 +430,30 @@ let lastNativeChunkAt = 0;
   function buildLedMeters() {
     ["inLedSegments", "outLedSegments"].forEach((containerId) => {
       const box = el(containerId);
-      if (!box) return;
+      if (!box || box.children.length === 24) return;
       box.innerHTML = "";
       for (let i = 0; i < 24; i++) {
-        const seg = document.createElement("div");
+        const seg = document.createElement("span");
         seg.className = "led-seg";
         box.appendChild(seg);
       }
     });
     ["logoLedTop", "logoLedBottom"].forEach((id) => {
       const strip = el(id);
-      if (!strip) return;
+      if (!strip || strip.children.length === 24) return;
       strip.innerHTML = "";
       for (let i = 0; i < 24; i++) {
-        const dot = document.createElement("div");
+        const dot = document.createElement("span");
         dot.className = "logo-led-dot";
         strip.appendChild(dot);
       }
     });
     ["logoLedLeft", "logoLedRight"].forEach((id) => {
       const vu = el(id);
-      if (!vu) return;
+      if (!vu || vu.children.length === 12) return;
       vu.innerHTML = "";
       for (let i = 0; i < 12; i++) {
-        const seg = document.createElement("div");
+        const seg = document.createElement("span");
         seg.className = "logo-side-seg";
         vu.appendChild(seg);
       }
@@ -471,8 +472,10 @@ let lastNativeChunkAt = 0;
       frame.style.boxShadow = "none";
     }
     if (!topStrip || !botStrip || !leftVu || !rightVu) return;
+
+    const hasSignal = engineRunning || nativeChunkCount > 0;
     const isOff = finalMasterMuted || finalMasterDb <= FINAL_MASTER_MIN_DB + 0.5;
-    if (logoLedMode === 2 || !engineRunning || isOff) {
+    if (!hasSignal || isOff) {
       for (let i = 0; i < 24; i++) {
         if (topStrip.children[i]) topStrip.children[i].className = "logo-led-dot";
         if (botStrip.children[i]) botStrip.children[i].className = "logo-led-dot";
@@ -483,6 +486,7 @@ let lastNativeChunkAt = 0;
       }
       return;
     }
+
     const effectiveDb = clamp(outDb + finalMasterDb * 0.35, -60, 3);
     const masterNorm = clamp((effectiveDb + 54) / 54, 0, 1);
     const activeSide = Math.round(masterNorm * 12);
@@ -496,9 +500,15 @@ let lastNativeChunkAt = 0;
       if (leftVu.children[i]) leftVu.children[i].className = cls;
       if (rightVu.children[i]) rightVu.children[i].className = cls;
     }
+
     for (let half = 0; half < 12; half++) {
       const bandIdx = Math.min(31, Math.floor((half / 12) * 32));
-      const bNorm = clamp((smoothRtaBins[bandIdx] + 84) / 70, 0, 1) * (0.45 + masterNorm * 0.75);
+      let bNorm = clamp((smoothRtaBins[bandIdx] + 84) / 70, 0, 1) * (0.45 + masterNorm * 0.75);
+      if (logoLedMode === 1) {
+        bNorm = masterNorm;
+      } else if (logoLedMode === 2) {
+        bNorm = half < Math.round(masterNorm * 12) ? 0.85 : 0;
+      }
       let cls = "logo-led-dot";
       if (bNorm > 0.22) {
         if (bNorm > 0.85) cls += " lit-red";
@@ -521,7 +531,8 @@ let lastNativeChunkAt = 0;
     const w = logoCanvas.width;
     const h = logoCanvas.height;
     lctx.clearRect(0, 0, w, h);
-    if (!rtaEnabled || !engineRunning) return;
+    const hasSignal = engineRunning || nativeChunkCount > 0;
+    if (!rtaEnabled || !hasSignal) return;
     const bars = 32;
     const gap = 2;
     const barW = (w - gap * (bars - 1)) / bars;
@@ -851,73 +862,73 @@ let lastNativeChunkAt = 0;
   }
 
   function setEnginePowerState(on) {
-  engineRunning = Boolean(on);
-  const btn = el("engineBtn");
-  if (btn) {
+    engineRunning = Boolean(on);
+    const btn = el("engineBtn");
+    if (btn) {
+      btn.disabled = false;
+      btn.style.pointerEvents = "auto";
+      btn.dataset.active = engineRunning ? "1" : "0";
+      btn.setAttribute("aria-pressed", engineRunning ? "true" : "false");
+
+      btn.classList.toggle("on", engineRunning);
+      btn.classList.toggle("active", engineRunning);
+      btn.classList.toggle("is-on", engineRunning);
+      btn.classList.toggle("active-green", engineRunning);
+      btn.classList.toggle("off", !engineRunning);
+      btn.classList.toggle("is-off", !engineRunning);
+
+      if (engineRunning) {
+        btn.style.removeProperty("background-color");
+        btn.style.removeProperty("box-shadow");
+        btn.style.removeProperty("color");
+        btn.style.removeProperty("border-color");
+      } else {
+        btn.style.setProperty("background-color", "#1f2937", "important");
+        btn.style.setProperty("box-shadow", "none", "important");
+        btn.style.setProperty("color", "#9ca3af", "important");
+        btn.style.setProperty("border-color", "#374151", "important");
+      }
+    }
+    updateAutoPhoneStatus(engineRunning ? "DSP Aktif" : "Standby (OFF)");
+  }
+
+  function bindEnginePowerButton() {
+    const btn = el("engineBtn");
+    if (!btn) return;
     btn.disabled = false;
     btn.style.pointerEvents = "auto";
-    btn.dataset.active = engineRunning ? "1" : "0";
-    btn.setAttribute("aria-pressed", engineRunning ? "true" : "false");
+    setEnginePowerState(engineRunning);
 
-    btn.classList.toggle("on", engineRunning);
-    btn.classList.toggle("active", engineRunning);
-    btn.classList.toggle("is-on", engineRunning);
-    btn.classList.toggle("active-green", engineRunning);
-    btn.classList.toggle("off", !engineRunning);
-    btn.classList.toggle("is-off", !engineRunning);
+    btn.onclick = async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
 
-    if (engineRunning) {
-      btn.style.removeProperty("background-color");
-      btn.style.removeProperty("box-shadow");
-      btn.style.removeProperty("color");
-      btn.style.removeProperty("border-color");
-    } else {
-      btn.style.setProperty("background-color", "#1f2937", "important");
-      btn.style.setProperty("box-shadow", "none", "important");
-      btn.style.setProperty("color", "#9ca3af", "important");
-      btn.style.setProperty("border-color", "#374151", "important");
-    }
-  }
-  updateAutoPhoneStatus(engineRunning ? "DSP Aktif" : "Standby (OFF)");
-}
-
-function bindEnginePowerButton() {
-  const btn = el("engineBtn");
-  if (!btn) return;
-  btn.disabled = false;
-  btn.style.pointerEvents = "auto";
-  setEnginePowerState(engineRunning);
-
-  btn.onclick = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (engineRunning) {
-      if (audioCtx && audioCtx.state === "running") {
-        try {
-          await audioCtx.suspend();
-        } catch (_) {}
-      }
-      await stopNativeLoopbackSafe();
-      setEnginePowerState(false);
-      return;
-    }
-
-    try {
-      await ensureNativeLoopbackBridge();
-      await startAutoLoopbackSilent();
-      setEnginePowerState(true);
-      updateFinalMasterDsp();
-    } catch (_) {
-      try {
-        await ensureAudioEngine();
-        setEnginePowerState(true);
-      } catch (_) {
+      if (engineRunning) {
+        if (audioCtx && audioCtx.state === "running") {
+          try {
+            await audioCtx.suspend();
+          } catch (_) {}
+        }
+        await stopNativeLoopbackSafe();
         setEnginePowerState(false);
+        return;
       }
-    }
-  };
-}
+
+      try {
+        await ensureNativeLoopbackBridge();
+        await startAutoLoopbackSilent();
+        setEnginePowerState(true);
+        updateFinalMasterDsp();
+      } catch (_) {
+        try {
+          await ensureAudioEngine();
+          setEnginePowerState(true);
+        } catch (_) {
+          setEnginePowerState(false);
+        }
+      }
+    };
+  }
 
   async function ensureAudioEngine() {
     installAndroidNoMicGuard();
@@ -931,6 +942,9 @@ function bindEnginePowerButton() {
       buildDspGraph();
     }
     if (audioCtx.state === "suspended") await audioCtx.resume();
+    window.dispatchEvent(
+      new CustomEvent("bintoro:sr-updated", { detail: { sampleRate: audioCtx.sampleRate } })
+    );
     setEnginePowerState(true);
     await bindAutoPhoneAudio(false);
   }
@@ -1126,7 +1140,8 @@ function bindEnginePowerButton() {
   }
 
   function processMeterAndGate() {
-    if (audioCtx && engineRunning && inAnalyser && outAnalyser) {
+    const hasSignal = engineRunning || nativeChunkCount > 0;
+    if (audioCtx && hasSignal && inAnalyser && outAnalyser) {
       inAnalyser.getFloatTimeDomainData(inTimeData);
       outAnalyser.getFloatTimeDomainData(outTimeData);
       const inDb = computeRmsDb(inTimeData);
@@ -1177,7 +1192,8 @@ function bindEnginePowerButton() {
     const minLog = Math.log10(16);
     const maxLog = Math.log10(22000);
     const freqToX = (f) => ((Math.log10(clamp(f, 16, 22000)) - minLog) / (maxLog - minLog)) * w;
-    if (audioCtx && engineRunning && rtaAnalyser) {
+    const hasSignal = engineRunning || nativeChunkCount > 0;
+    if (audioCtx && hasSignal && rtaAnalyser) {
       if (!rtaFreqData || rtaFreqData.length !== rtaAnalyser.frequencyBinCount) {
         rtaFreqData = new Float32Array(rtaAnalyser.frequencyBinCount);
       }
@@ -1303,80 +1319,74 @@ function bindEnginePowerButton() {
     applyAllFiltersToDSP();
   }
 
-  function bindEnginePowerButton() {
-    const btn = el("engineBtn");
-    if (!btn) return;
-    btn.disabled = false;
-    btn.style.pointerEvents = "auto";
-    btn.onclick = async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (engineRunning) {
-        if (audioCtx && audioCtx.state === "running") {
-          try { await audioCtx.suspend(); } catch (_) {}
-        }
-        await stopNativeLoopbackSafe();
-        setEnginePowerState(false);
-        return;
-      }
-      try {
-        await ensureNativeLoopbackBridge();
-        await startAutoLoopbackSilent();
-        setEnginePowerState(true);
-        updateFinalMasterDsp();
-      } catch (_) {
-        await ensureAudioEngine().catch(() => {});
-        setEnginePowerState(true);
-      }
-    };
-  }
-
   function bindControls() {
-    if (el("logoLedModeBtn")) el("logoLedModeBtn").onclick = (e) => { e.stopPropagation(); logoLedMode = (logoLedMode + 1) % LOGO_LED_MODES.length; e.currentTarget.textContent = LOGO_LED_MODES[logoLedMode]; };
-    if (el("rtaModeBtn")) el("rtaModeBtn").onclick = (e) => { e.stopPropagation(); rtaModeIndex = (rtaModeIndex + 1) % RTA_MODES.length; e.currentTarget.textContent = RTA_LABELS[rtaModeIndex]; drawEqAndRta(); };
-    bindEnginePowerButton();
-   if (el("androidLoopbackBtn")) {
-  const lbBtn = el("androidLoopbackBtn");
-  lbBtn.style.display = "";
-  lbBtn.disabled = false;
-  lbBtn.onclick = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    try {
-      await ensureAudioEngine();
-      const bridged = await ensureNativeLoopbackBridge();
-      if (!bridged) {
-        updateAutoPhoneStatus("Plugin BintoroAudioCapture belum terdeteksi di WebView");
-        return;
-      }
-      if (lbBtn.dataset.loopbackActive === "1") {
-        await stopNativeLoopbackSafe();
-        lbBtn.dataset.loopbackActive = "0";
-        lbBtn.classList.remove("active-green");
-        updateAutoPhoneStatus("Loopback dihentikan");
-        return;
-      }
-      await bindAutoPhoneAudio(true);
-      lbBtn.dataset.loopbackActive = "1";
-      lbBtn.classList.add("active-green");
-    } catch (err) {
-      lbBtn.dataset.loopbackActive = "0";
-      lbBtn.classList.remove("active-green");
-      updateAutoPhoneStatus("Loopback gagal: " + (err?.message || err));
+    if (el("logoLedModeBtn")) {
+      el("logoLedModeBtn").onclick = (e) => {
+        e.stopPropagation();
+        logoLedMode = (logoLedMode + 1) % LOGO_LED_MODES.length;
+        e.currentTarget.textContent = LOGO_LED_MODES[logoLedMode];
+      };
     }
-  };
-}
+    if (el("rtaModeBtn")) {
+      el("rtaModeBtn").onclick = (e) => {
+        e.stopPropagation();
+        rtaModeIndex = (rtaModeIndex + 1) % RTA_MODES.length;
+        e.currentTarget.textContent = RTA_LABELS[rtaModeIndex];
+        drawEqAndRta();
+      };
+    }
+    bindEnginePowerButton();
+    if (el("androidLoopbackBtn")) {
+      const lbBtn = el("androidLoopbackBtn");
+      lbBtn.style.display = "";
+      lbBtn.disabled = false;
+      lbBtn.onclick = async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+          await ensureAudioEngine();
+          const bridged = await ensureNativeLoopbackBridge();
+          if (!bridged) {
+            updateAutoPhoneStatus("Plugin BintoroAudioCapture belum terdeteksi di WebView");
+            return;
+          }
+          if (lbBtn.dataset.loopbackActive === "1") {
+            await stopNativeLoopbackSafe();
+            lbBtn.dataset.loopbackActive = "0";
+            lbBtn.classList.remove("active-green");
+            updateAutoPhoneStatus("Loopback dihentikan");
+            return;
+          }
+          await bindAutoPhoneAudio(true);
+          lbBtn.dataset.loopbackActive = "1";
+          lbBtn.classList.add("active-green");
+        } catch (err) {
+          lbBtn.dataset.loopbackActive = "0";
+          lbBtn.classList.remove("active-green");
+          updateAutoPhoneStatus("Loopback gagal: " + (err?.message || err));
+        }
+      };
+    }
     if (el("testToneBtn")) {
       el("testToneBtn").onclick = async (e) => {
         await ensureAudioEngine();
         if (!testRunning) {
-          testOsc = audioCtx.createOscillator(); testGain = audioCtx.createGain();
-          testOsc.type = "sine"; testOsc.frequency.value = 1000; testGain.gain.value = 0.08;
-          testOsc.connect(testGain); testGain.connect(preGainNode); testOsc.start();
-          testRunning = true; e.currentTarget.classList.add("active-amber");
+          testOsc = audioCtx.createOscillator();
+          testGain = audioCtx.createGain();
+          testOsc.type = "sine";
+          testOsc.frequency.value = 1000;
+          testGain.gain.value = 0.08;
+          testOsc.connect(testGain);
+          testGain.connect(preGainNode);
+          testOsc.start();
+          testRunning = true;
+          e.currentTarget.classList.add("active-amber");
         } else {
           try { testOsc?.stop(); testOsc?.disconnect(); testGain?.disconnect(); } catch (_) {}
-          testOsc = null; testGain = null; testRunning = false; e.currentTarget.classList.remove("active-amber");
+          testOsc = null;
+          testGain = null;
+          testRunning = false;
+          e.currentTarget.classList.remove("active-amber");
         }
       };
     }
@@ -1394,13 +1404,16 @@ function bindEnginePowerButton() {
     if (el("rangeBtn")) el("rangeBtn").onclick = (e) => { eqRange = eqRange === 12 ? 6 : 12; e.currentTarget.classList.toggle("active-amber", eqRange === 6); bands.forEach((b) => (b.gain = clamp(b.gain, -eqRange, eqRange))); syncAllUI(); applyAllFiltersToDSP(); };
     if (el("rtaBtn")) el("rtaBtn").onclick = (e) => { rtaEnabled = !rtaEnabled; e.currentTarget.classList.toggle("active-green", rtaEnabled); };
     if (el("peakHoldBtn")) el("peakHoldBtn").onclick = (e) => { peakHoldEnabled = !peakHoldEnabled; e.currentTarget.classList.toggle("active-green", peakHoldEnabled); if (!peakHoldEnabled) peakHoldBins.fill(-100); };
-    if (el("abBtn")) el("abBtn").onclick = (e) => {
-      dynamicFbqOffsets.fill(0);
-      if (activeSlot === "A") { slotABands = JSON.parse(JSON.stringify(bands)); bands = JSON.parse(JSON.stringify(slotBBands)); activeSlot = "B"; }
-      else { slotBBands = JSON.parse(JSON.stringify(bands)); bands = JSON.parse(JSON.stringify(slotABands)); activeSlot = "A"; }
-      e.currentTarget.classList.toggle("active-amber", activeSlot === "B");
-      syncAllUI(); applyAllFiltersToDSP();
-    };
+    if (el("abBtn")) {
+      el("abBtn").onclick = (e) => {
+        dynamicFbqOffsets.fill(0);
+        if (activeSlot === "A") { slotABands = JSON.parse(JSON.stringify(bands)); bands = JSON.parse(JSON.stringify(slotBBands)); activeSlot = "B"; }
+        else { slotBBands = JSON.parse(JSON.stringify(bands)); bands = JSON.parse(JSON.stringify(slotABands)); activeSlot = "A"; }
+        e.currentTarget.classList.toggle("active-amber", activeSlot === "B");
+        syncAllUI();
+        applyAllFiltersToDSP();
+      };
+    }
     if (el("globalBypassBtn")) el("globalBypassBtn").onclick = (e) => { eqBypassed = !eqBypassed; e.currentTarget.classList.toggle("active-amber", !eqBypassed); applyAllFiltersToDSP(); };
     if (el("resetEqBtn")) el("resetEqBtn").onclick = () => { dynamicFbqOffsets.fill(0); bands = createDefaultBands(); syncAllUI(); applyAllFiltersToDSP(); };
     if (el("presetSelect")) el("presetSelect").onchange = (e) => applyPreset(e.target.value);
@@ -1410,7 +1423,13 @@ function bindEnginePowerButton() {
         const name = nameInput ? nameInput.value.trim() : "";
         if (!name) return;
         const saved = getAllSavedPresets();
-        saved[name] = { bands: JSON.parse(JSON.stringify(bands)), hpf: hpfFreq, lpf: lpfFreq, sub: { on: subBoostOn, phaseInv: subPhaseInverted, freq: subFreq, boost: subBoostDb, lpf: subLpfFreq, punch: subPunchDb }, masterPeq: JSON.parse(JSON.stringify(masterPeqBands)) };
+        saved[name] = {
+          bands: JSON.parse(JSON.stringify(bands)),
+          hpf: hpfFreq,
+          lpf: lpfFreq,
+          sub: { on: subBoostOn, phaseInv: subPhaseInverted, freq: subFreq, boost: subBoostDb, lpf: subLpfFreq, punch: subPunchDb },
+          masterPeq: JSON.parse(JSON.stringify(masterPeqBands)),
+        };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
         if (nameInput) nameInput.value = "";
         loadCustomPresetsDropdown();
@@ -1473,47 +1492,44 @@ function bindEnginePowerButton() {
     syncAllUI();
   });
 
+  window.addEventListener("bintoro:logo-led-mode", (ev) => {
+    if (typeof ev?.detail?.modeIndex === "number") {
+      logoLedMode = ev.detail.modeIndex % LOGO_LED_MODES.length;
+    }
+  });
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initApp);
   } else {
     initApp();
   }
-const HARDWIRED_INPUT_MODE = "auto-phone";
-const HARDWIRED_CHANNEL_MODE = "stereo";
 
-function lockHardwiredRoutingState() {
-  const setVal = (id, val) => {
-    const node = el(id);
-    if (!node) return;
-    if (node.value !== val) node.value = val;
-    if (node.tagName === "BUTTON" || node.tagName === "SELECT") {
-      node.setAttribute("tabindex", "-1");
-      node.setAttribute("aria-hidden", "true");
-    }
-  };
-  setVal("inputSelect", HARDWIRED_INPUT_MODE);
-  setVal("inputModeSelect", HARDWIRED_CHANNEL_MODE);
-  setVal("outputSelect", "default");
-  setVal("outChannelMode", "stereo");
-}
+  const HARDWIRED_INPUT_MODE = "auto-phone";
+  const HARDWIRED_CHANNEL_MODE = "stereo";
 
-function connectSingleLoopbackToDsp(sourceNode) {
-  if (!sourceNode || !preGainNode) return;
-  try { sourceNode.disconnect(); } catch (_) {}
-  sourceNode.connect(preGainNode);
-  if (audioCtx?.sampleRate) {
-    window.dispatchEvent(
-      new CustomEvent("bintoro:sr-updated", { detail: { sampleRate: audioCtx.sampleRate } })
-    );
+  function lockHardwiredRoutingState() {
+    const setVal = (id, val) => {
+      const node = el(id);
+      if (!node) return;
+      if (node.value !== val) node.value = val;
+      if (node.tagName === "BUTTON" || node.tagName === "SELECT") {
+        node.setAttribute("tabindex", "-1");
+        node.setAttribute("aria-hidden", "true");
+      }
+    };
+    setVal("inputSelect", HARDWIRED_INPUT_MODE);
+    setVal("inputModeSelect", HARDWIRED_CHANNEL_MODE);
+    setVal("outputSelect", "default");
+    setVal("outChannelMode", "stereo");
   }
-}
 
-function resetNativeLoopbackBuffer(reason = "") {
-  nativeWriteIdx = 0;
-  nativeReadIdx = 0;
-  try { nativePcmWorkletNode?.port.postMessage({ type: "reset" }); } catch (_) {}
-  if (reason) updateAutoPhoneStatus(reason);
-}
+  function resetNativeLoopbackBuffer(reason = "") {
+    nativeWriteIdx = 0;
+    nativeReadIdx = 0;
+    try { nativePcmWorkletNode?.port.postMessage({ type: "reset" }); } catch (_) {}
+    if (reason) updateAutoPhoneStatus(reason);
+  }
+
   // --- Native Loopback PCM Bridge & Background Keep-Alive ---
   function decodeBase64Pcm16Stereo(pcmBase64) {
     const bin = atob(pcmBase64);
@@ -1713,7 +1729,7 @@ function resetNativeLoopbackBuffer(reason = "") {
     return true;
   }
 
- let hardwiredWindowListenersBound = false;
+  let hardwiredWindowListenersBound = false;
 
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState === "visible") {
@@ -1748,3 +1764,4 @@ function resetNativeLoopbackBuffer(reason = "") {
     });
   }
 })();
+```[cite: 1, 4, 6, 8]
